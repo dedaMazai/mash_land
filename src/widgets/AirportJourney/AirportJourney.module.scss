@@ -4,6 +4,7 @@ $panel-width: 440px;
 $card-radius: 18px;
 $mobile-split: 50%;
 $min-height: 680px;
+$panel-bleed: 24px;
 
 // ===================
 // Каркас: один экран — схема на всю ширину, панель слева
@@ -56,7 +57,11 @@ $min-height: 680px;
 }
 
 .panel {
-  max-height: 100%;
+  // Прокручиваемый контейнер обрезает всё за своей рамкой — даём запас под тени
+  // и скругления карточки, а сдвиг компенсируем отрицательным отступом
+  margin: calc(-1 * #{$panel-bleed});
+  padding: $panel-bleed $panel-bleed calc(#{$panel-bleed} + #{$spacing-2});
+  max-height: calc(100% + #{$panel-bleed} * 2);
   overflow-y: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
@@ -193,6 +198,8 @@ $min-height: 680px;
 .card {
   display: flex;
   flex-direction: column;
+  // Фон кнопок навигации внизу повторяет скругление карточки
+  overflow: hidden;
   background: var(--bg-elevated);
   border: 1px solid var(--iso-ink);
   border-radius: $card-radius;
