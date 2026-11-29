@@ -24,8 +24,9 @@
   },
   "nav": {
     "home": "Home",
+    "products": "Products",
     "about": "About",
-    "advantages": "Why us",
+    "documents": "Documentation",
     "faq": "FAQ",
     "contact": "Contact",
     "submitRequest": "Get in touch",
@@ -35,32 +36,6 @@
     "homeAria": "Kod Otkrytiya — home",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
-  },
-  "hero": {
-    "kicker": "Airport software · Moscow",
-    "availability": "Open for projects",
-    "line1": "Software",
-    "line2": "built for",
-    "line3": "airports.",
-    "description": "We build and implement systems for airport operations, ground handling and passenger information.",
-    "cta": {
-      "primary": "Discuss a project",
-      "secondary": "About us"
-    },
-    "metrics": {
-      "consultations": "partner airports",
-      "conversion": "system availability",
-      "routine": "support",
-      "nps": "years on the market"
-    },
-    "ticker": {
-      "web": "Resource management",
-      "mobile": "Passenger services",
-      "design": "Information displays",
-      "ai": "Analytics",
-      "consulting": "Integration",
-      "outsourcing": "Support"
-    }
   },
   "about": {
     "title": "About",
@@ -283,6 +258,365 @@
       "consent": {
         "title": "Consent to Personal Data Processing",
         "description": "Consent to personal data processing when submitting a request on the Kod Otkrytiya website: purposes, data, term and how to withdraw."
+      }
+    }
+  },
+  "journey": {
+    "aria": "Interactive airport map: Kod Otkrytiya products by department",
+    "scrollHint": "Scroll down ↓",
+    "discuss": "Discuss a rollout",
+    "docs": "Documentation",
+    "rail": {
+      "label": "Airport tour steps",
+      "prev": "Previous department",
+      "next": "Next department",
+      "keys": "← → to navigate"
+    },
+    "intro": {
+      "kicker": "IT company supporting Sheremetyevo Airport",
+      "badge": "Digital airport ecosystem",
+      "line1": "The code",
+      "line2": "that runs",
+      "line3": "the airport.",
+      "description": "We build and support the systems that run airport operations: from the flight database and ground handling to passenger information, GIS and AI forecasting.",
+      "ctaPrimary": "Tour the airport",
+      "ctaSecondary": "Discuss a project",
+      "metrics": [
+        {
+          "value": "3 s",
+          "label": "board and notification refresh"
+        },
+        {
+          "value": "1%",
+          "label": "AI forecast deviation from actuals"
+        },
+        {
+          "value": "12+ mo",
+          "label": "process simulation horizon"
+        }
+      ]
+    },
+    "zones": {
+      "overview": {
+        "short": "Whole airport"
+      },
+      "aodb": {
+        "short": "AODB · data",
+        "kicker": "AOS · airport operational database",
+        "title": "AODB and integration of every system",
+        "lead": "A flexible system that collects, stores and processes data for the entire airport complex. Every service gets current, reliable information to react to changes in time.",
+        "features": [
+          "Airport process management systems",
+          "Airport operational database (AODB)",
+          "Unique assumptions engine",
+          "Integration of all airport systems",
+          "Schedule coordination"
+        ],
+        "metrics": [
+          {
+            "value": "1 source",
+            "label": "of flight truth for every service"
+          },
+          {
+            "value": "24/7",
+            "label": "non-stop operations"
+          }
+        ]
+      },
+      "rms": {
+        "short": "RMS · resources",
+        "kicker": "AOS · resource management",
+        "title": "RMS: a digital apron dispatcher",
+        "lead": "Automates management of vehicles and staff. Multi-level monitoring and optimisation: the system assigns tasks itself and calculates travel time to the aircraft.",
+        "features": [
+          "Automatic multi-level optimisation",
+          "Travel time calculation",
+          "Mobile app for staff",
+          "Digital dispatcher"
+        ],
+        "metrics": [
+          {
+            "value": "Auto",
+            "label": "task assignment to vehicles"
+          },
+          {
+            "value": "Live",
+            "label": "control of every crew"
+          }
+        ]
+      },
+      "coreon": {
+        "short": "Coreon · tasks",
+        "kicker": "Coreon · operational planning",
+        "title": "Coreon: shifts, tasks and crews",
+        "lead": "Automates operational resource management: planning, assigning and monitoring tasks, managing shifts and resource groups. Business processes are configured without code.",
+        "features": [
+          "Task assignment by skills, constraints and priorities",
+          "No-code business process configuration",
+          "Gantt chart and crew mobile app",
+          "Load forecasting and shift planning via the digital twin",
+          "AI optimiser for task distribution",
+          "Integrations with HR, waybills, medical checks and access control"
+        ],
+        "metrics": [
+          {
+            "value": "No-code",
+            "label": "process configuration"
+          },
+          {
+            "value": "Audit",
+            "label": "of execution and reporting"
+          }
+        ]
+      },
+      "informing": {
+        "short": "Passenger info",
+        "kicker": "AOS · passenger information",
+        "title": "Boards and announcements, no code",
+        "lead": "A no-code system for visual and audio passenger information about flight status. A visual rule and template editor lets you set up any notification.",
+        "features": [
+          "Visual rule and template editor",
+          "3-second refresh rate",
+          "AI-generated audio announcements",
+          "Boards, screens and PA in one system"
+        ],
+        "metrics": [
+          {
+            "value": "3 s",
+            "label": "from event to board"
+          },
+          {
+            "value": "AI",
+            "label": "announcement voice"
+          }
+        ]
+      },
+      "twin": {
+        "short": "Digital twin",
+        "kicker": "AOS · simulation and monitoring",
+        "title": "The airport's digital twin",
+        "lead": "Automatically simulates every key airport process a year or more ahead. Integrated with the other modules, so calculations always rely on current data.",
+        "features": [
+          "Digital twin",
+          "Short- and long-term simulation",
+          "Detail down to a single flight",
+          "Intuitive interface"
+        ],
+        "metrics": [
+          {
+            "value": "12+ mo",
+            "label": "simulation horizon"
+          },
+          {
+            "value": "1 flight",
+            "label": "finest level of detail"
+          }
+        ]
+      },
+      "forecast": {
+        "short": "AI forecast",
+        "kicker": "AOS · AI forecasting",
+        "title": "Forecasts that match the facts",
+        "lead": "The AI system forecasts the airport's key physical and quantitative indicators, helping to optimise staff costs and improve passenger service.",
+        "features": [
+          "Impact forecast for changes",
+          "Deviation from actuals — 1%",
+          "Models retrained every month",
+          "Passenger flow, flights, service load"
+        ],
+        "metrics": [
+          {
+            "value": "1%",
+            "label": "deviation from actuals"
+          },
+          {
+            "value": "1 mo",
+            "label": "model update cycle"
+          }
+        ]
+      },
+      "gis": {
+        "short": "GIS",
+        "kicker": "Geographic information system",
+        "title": "GIS: the whole airport on one map",
+        "lead": "Visualises and controls operations on a map and records and handles incidents of any severity. Fits airports, plants, railways and other large enterprises.",
+        "features": [
+          "Creating and visualising geo-objects",
+          "Vehicle and aircraft movement",
+          "Aircraft handling management",
+          "Facility condition monitoring",
+          "Repairs, upgrades and bird control"
+        ],
+        "metrics": [
+          {
+            "value": "Live",
+            "label": "aircraft and vehicle movement"
+          },
+          {
+            "value": "Incidents",
+            "label": "logged on the map"
+          }
+        ]
+      },
+      "rosa": {
+        "short": "ROSA · events",
+        "kicker": "ROSA · event registration and handling",
+        "title": "ROSA: when things go off plan",
+        "lead": "A single interface to manage airport and airline staff during deviations, disruptions and adverse weather.",
+        "features": [
+          "One interface for services and airlines",
+          "Real-time control of staff actions",
+          "Database of events, procedures and checklists"
+        ],
+        "metrics": [
+          {
+            "value": "Real time",
+            "label": "event containment"
+          },
+          {
+            "value": "Checklists",
+            "label": "for every situation"
+          }
+        ]
+      },
+      "parking": {
+        "short": "Coparking",
+        "kicker": "Coparking · smart parking",
+        "title": "Coparking sees every space",
+        "lead": "Computer vision monitors space occupancy and records violations and incidents. Drivers find a space faster, and parking owners earn more.",
+        "features": [
+          "Licence plate recognition",
+          "Real-time space monitoring",
+          "Violation records and fines",
+          "Parking navigation and car search by plate",
+          "30-day camera archive",
+          "Analytics and Excel export"
+        ],
+        "metrics": [
+          {
+            "value": "CV",
+            "label": "computer vision"
+          },
+          {
+            "value": "30 days",
+            "label": "video archive"
+          }
+        ]
+      },
+      "erp": {
+        "short": "1C & ERP",
+        "kicker": "1C competence centre · IS support",
+        "title": "Back office: 1C, SAP and more",
+        "lead": "We implement and support enterprise management systems: 1C, SAP ERP, BPC, BI, HCL Lotus and MS Project Server. Full cycle, from business analysis and architecture to integration monitoring and user training.",
+        "features": [
+          "1C: Holding management, Budgeting, Treasury",
+          "1C: Accounting, Payroll & HR, Document management",
+          "SAP ERP, BPC, BO / BW on HANA, FC, S/4HANA",
+          "HCL Lotus (ex IBM Lotus Notes)",
+          "MS Project Server",
+          "Support, enhancements, administration and training"
+        ],
+        "metrics": [
+          {
+            "value": "Full cycle",
+            "label": "from analysis to support"
+          },
+          {
+            "value": "3 industries",
+            "label": "transport, real estate, retail"
+          }
+        ]
+      },
+      "finale": {
+        "short": "Your airport"
+      }
+    },
+    "finale": {
+      "kicker": "A turnkey digital airport",
+      "title": "We'll show how it works on your data",
+      "lead": "Our engineers install the software, and pricing is calculated for the needs of each enterprise. Tell us about your airport and we'll prepare a solution presentation.",
+      "cta": "Send a request",
+      "secondary": "System documentation"
+    },
+    "scene": {
+      "aria": "Isometric airport map with highlighted departments",
+      "departments": {
+        "aodb": "AOS · AODB",
+        "rms": "AOS · RMS",
+        "coreon": "Coreon",
+        "informing": "Passenger info",
+        "twin": "Digital twin",
+        "forecast": "AI forecast",
+        "gis": "GIS",
+        "rosa": "ROSA",
+        "parking": "Coparking",
+        "erp": "1C · ERP"
+      },
+      "aodb": {
+        "schedule": "Schedule slots",
+        "integration": "System integration"
+      },
+      "rms": {
+        "dispatcher": "Digital dispatcher",
+        "travel": "min"
+      },
+      "coreon": {
+        "lanes": [
+          "Tugs",
+          "Fuel",
+          "Baggage"
+        ],
+        "now": "Now"
+      },
+      "informing": {
+        "departures": "DEPARTURES",
+        "boarding": "BOARDING",
+        "gate": "GATE 12",
+        "update": "3 s refresh"
+      },
+      "twin": {
+        "horizon": "+12 mo",
+        "months": [
+          "JAN",
+          "FEB",
+          "MAR",
+          "APR",
+          "MAY",
+          "JUN",
+          "JUL",
+          "AUG",
+          "SEP",
+          "OCT",
+          "NOV",
+          "DEC"
+        ]
+      },
+      "forecast": {
+        "forecast": "Forecast",
+        "fact": "Actual",
+        "accuracy": "±1%"
+      },
+      "gis": {
+        "birds": "Bird control",
+        "layer": "GIS layer"
+      },
+      "rosa": {
+        "event": "Adverse weather",
+        "checklist": "CHECKLIST"
+      },
+      "parking": {
+        "free": "Free",
+        "plate": "A 777 AA 77",
+        "violation": "Violation"
+      },
+      "erp": {
+        "floors": [
+          "1C:PAYROLL",
+          "1C:DOCFLOW",
+          "SAP ERP · BPC",
+          "HCL LOTUS",
+          "MS PROJECT"
+        ]
       }
     }
   }

@@ -1,0 +1,225 @@
+import type { ReactNode } from 'react';
+import { classNames } from '@/src/shared/lib/classNames/classNames';
+import { Beacon, IsoGroup, IsoLabel, IsoLine, Plate, Prism, Wall } from '@/src/shared/ui/Iso';
+import {
+  HANGAR,
+  HUB,
+  OFFICE,
+  OFFICE_FLOORS,
+  OFFICE_FLOOR_H,
+  STANDS,
+  STAND_NOSE_Y,
+  TERMINAL,
+  TERMINAL_ROOF_H,
+  TOWER,
+} from '../../model/layout';
+import cls from '../AirportScene.module.scss';
+
+const MULLION_STEP = 24;
+
+function mullions(x0: number, x1: number, y: number, z0: number, z1: number) {
+  const lines: number[] = [];
+  for (let x = x0 + MULLION_STEP; x < x1; x += MULLION_STEP) lines.push(x);
+  return lines.map((x) => (
+    <IsoLine
+      key={x}
+      ink="hair"
+      points={[
+        [x, y, z0],
+        [x, y, z1],
+      ]}
+    />
+  ));
+}
+
+// ===================
+// Дата-хаб / ситуационный центр (AODB)
+// ===================
+
+export function Hub({ dim }: { dim: boolean }) {
+  const { x, y, w, d, h } = HUB;
+  return (
+    <IsoGroup dim={dim}>
+      <Prism x={x} y={y} w={w} d={d} h={h} r={4} tone="brand" />
+      <Wall from={[x + 8, y + d]} to={[x + w - 8, y + d]} z={14} h={12} tone="glass" ink="hair" />
+      <IsoLabel at={[x + 10, y + d, 10]} face="left" size={8}>
+        AODB · DATA HUB
+      </IsoLabel>
+      {/* Оборудование на кровле */}
+      <Prism x={x + 14} y={y + 16} w={24} d={18} z={h} h={10} r={2} tone="paper" ink="hair" />
+      <Prism x={x + 46} y={y + 16} w={24} d={18} z={h} h={10} r={2} tone="paper" ink="hair" />
+      <Prism x={x + 14} y={y + 50} w={56} d={14} z={h} h={6} r={2} tone="navy" ink="hair" hatch={false} />
+      <IsoLine
+        ink="normal"
+        points={[
+          [x + 90, y + 30, h],
+          [x + 90, y + 30, h + 34],
+        ]}
+      />
+      <Beacon at={[x + 90, y + 30, h + 34]} tone="signal" period={1.4} />
+    </IsoGroup>
+  );
+}
+
+// ===================
+// Терминал: стены, «срез» интерьера, кровля
+// ===================
+
+interface TerminalProps {
+  dim: boolean;
+  /** Кровля приподнята — разнесённый вид для зоны информирования */
+  roofLifted: boolean;
+  /** Слой интерьера, рисуется между стенами и кровлей */
+  interior?: ReactNode;
+}
+
+export function Terminal({ dim, roofLifted, interior }: TerminalProps) {
+  const { x, y, w, d, h } = TERMINAL;
+  const glassZ0 = 8;
+  const glassZ1 = 34;
+  return (
+    <IsoGroup dim={dim}>
+      <Prism x={x} y={y} w={w} d={d} h={h} r={3} />
+      <Wall from={[x + 12, y + d]} to={[x + w - 12, y + d]} z={glassZ0} h={glassZ1 - glassZ0} tone="glass" ink="hair" />
+      {mullions(x + 12, x + w - 12, y + d, glassZ0, glassZ1)}
+      <Wall from={[x + w, y + d - 10]} to={[x + w, y + 10]} z={glassZ0} h={glassZ1 - glassZ0} tone="glass" face="right" ink="hair" />
+      <IsoLabel at={[x + 18, y + d, 6]} face="left" size={7}>
+        GATES 11 — 13
+      </IsoLabel>
+
+      {interior}
+
+      <g className={classNames(cls.roof, { [cls.roofLifted]: roofLifted })}>
+        <Prism x={x - 6} y={y - 6} w={w + 12} d={d + 12} z={h} h={TERMINAL_ROOF_H} r={4} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Plate key={i} x={x + 40 + i * 110} y={y + 30} z={h + TERMINAL_ROOF_H} w={70} d={60} r={3} tone="glass" ink="hair" />
+        ))}
+        <IsoLabel at={[x + 30, y + d - 4, h + TERMINAL_ROOF_H]} face="top" size={16}>
+          TERMINAL
+        </IsoLabel>
+      </g>
+    </IsoGroup>
+  );
+}
+
+// ===================
+// Телетрапы
+// ===================
+
+const BRIDGE = { offset: -26, width: 9, z: 11, h: 8, cabDepth: 12 } as const;
+
+export function JetBridges({ dim }: { dim: boolean }) {
+  const y0 = TERMINAL.y + TERMINAL.d;
+  return (
+    <IsoGroup dim={dim}>
+      {STANDS.map((sx) => {
+        const bx = sx + BRIDGE.offset;
+        const length = STAND_NOSE_Y - y0 - 4;
+        return (
+          <g key={sx}>
+            <Prism x={bx + 2} y={y0 + length - 10} w={4} d={4} h={BRIDGE.z} tone="paper" ink="hair" hatch={false} />
+            <Prism x={bx} y={y0} w={BRIDGE.width} d={length} z={BRIDGE.z} h={BRIDGE.h} r={1} />
+            <Prism x={bx} y={y0 + length} w={BRIDGE.width + 12} d={BRIDGE.cabDepth} z={BRIDGE.z - 1} h={BRIDGE.h + 2} r={2} tone="brand" ink="hair" />
+          </g>
+        );
+      })}
+    </IsoGroup>
+  );
+}
+
+// ===================
+// КДП (диспетчерская вышка)
+// ===================
+
+export function Tower({ dim }: { dim: boolean }) {
+  const { x, y, w, d, h, cabH } = TOWER;
+  const cx = x + w / 2;
+  const cy = y + d / 2;
+  return (
+    <IsoGroup dim={dim}>
+      <Prism x={x - 8} y={y - 8} w={w + 16} d={d + 16} h={10} r={4} />
+      <Prism x={x} y={y} w={w} d={d} h={h} r={12} />
+      <Prism x={x - 10} y={y - 10} w={w + 20} d={d + 20} z={h} h={4} r={14} tone="paper" />
+      <Prism x={x - 8} y={y - 8} w={w + 16} d={d + 16} z={h + 4} h={cabH} r={14} tone="glass" />
+      <Prism x={x - 12} y={y - 12} w={w + 24} d={d + 24} z={h + 4 + cabH} h={4} r={16} tone="navy" hatch={false} />
+      <IsoLine
+        points={[
+          [cx, cy, h + 8 + cabH],
+          [cx, cy, h + 36 + cabH],
+        ]}
+      />
+      <Beacon at={[cx, cy, h + 36 + cabH]} tone="signal" period={1.2} />
+      <IsoLabel at={[x + 2, y + d, 30]} face="left" size={7}>
+        ATC
+      </IsoLabel>
+    </IsoGroup>
+  );
+}
+
+// ===================
+// Ангар
+// ===================
+
+export function Hangar({ dim }: { dim: boolean }) {
+  const { x, y, w, d, h } = HANGAR;
+  return (
+    <IsoGroup dim={dim}>
+      <Prism x={x} y={y} w={w} d={d} h={h} r={3} />
+      <Prism x={x + 8} y={y + 8} w={w - 16} d={d - 16} z={h} h={7} r={10} />
+      <Prism x={x + 24} y={y + 24} w={w - 48} d={d - 48} z={h + 7} h={5} r={14} />
+      <Wall from={[x + 16, y + d]} to={[x + w - 16, y + d]} z={0} h={36} tone="asphalt" ink="hair" />
+      {[1, 2, 3, 4].map((i) => (
+        <IsoLine
+          key={i}
+          ink="hair"
+          points={[
+            [x + 16 + ((w - 32) / 5) * i, y + d, 0],
+            [x + 16 + ((w - 32) / 5) * i, y + d, 36],
+          ]}
+        />
+      ))}
+      <IsoLabel at={[x + 20, y + d, 42]} face="left" size={8}>
+        HANGAR · MRO
+      </IsoLabel>
+    </IsoGroup>
+  );
+}
+
+// ===================
+// Административный корпус (бэк-офис: 1С, SAP, Lotus, MS Project)
+// ===================
+
+interface OfficeProps {
+  dim: boolean;
+  /** Подписи этажей снизу вверх */
+  floors: readonly string[];
+  /** Индекс подсвеченного этажа (−1 — нет) */
+  litFloor: number;
+}
+
+export function Office({ dim, floors, litFloor }: OfficeProps) {
+  const { x, y, w, d } = OFFICE;
+  const top = OFFICE_FLOORS * OFFICE_FLOOR_H;
+  return (
+    <IsoGroup dim={dim}>
+      {Array.from({ length: OFFICE_FLOORS }, (_, i) => {
+        const z = i * OFFICE_FLOOR_H;
+        const lit = i === litFloor;
+        return (
+          <g key={i}>
+            <Prism x={x} y={y} w={w} d={d} z={z} h={OFFICE_FLOOR_H} r={2} ink="hair" />
+            <Wall from={[x + 6, y + d]} to={[x + w - 6, y + d]} z={z + 5} h={10} tone={lit ? 'lit' : 'glass'} ink="hair" />
+            <Wall from={[x + w, y + d - 6]} to={[x + w, y + 6]} z={z + 5} h={10} tone={lit ? 'lit' : 'glass'} face="right" ink="hair" />
+            {floors[i] && (
+              <IsoLabel at={[x + 9, y + d, z + 12.5]} face="left" size={6}>
+                {floors[i]}
+              </IsoLabel>
+            )}
+          </g>
+        );
+      })}
+      <Prism x={x - 4} y={y - 4} w={w + 8} d={d + 8} z={top} h={4} r={3} tone="navy" hatch={false} />
+      <Prism x={x + 20} y={y + 20} w={30} d={24} z={top + 4} h={8} r={2} ink="hair" />
+    </IsoGroup>
+  );
+}

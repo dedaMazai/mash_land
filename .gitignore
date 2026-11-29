@@ -39,3 +39,4 @@ next-env.d.ts
 
 # local news storage (bot preview / import)
 /content/news-local
+.playwright-mcp/

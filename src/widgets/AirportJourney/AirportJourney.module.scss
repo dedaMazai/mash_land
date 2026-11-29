@@ -1,0 +1,576 @@
+@use '@/src/app/styles/variables' as *;
+
+$card-width: 430px;
+$card-radius: 16px;
+$rail-height: 64px;
+$rail-height-mobile: 56px;
+$mobile-panel-top: 47svh;
+$intro-max: 640px;
+$stair-h: 42px;
+$dot-size: 9px;
+
+// ===================
+// Каркас: высокая секция + закреплённая сцена
+// ===================
+
+.journey {
+  position: relative;
+  height: calc(var(--journey-steps) * 100svh);
+  background: var(--iso-floor);
+}
+
+.anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  top: calc((var(--step) + 0.5) / var(--journey-steps) * (100% - 100svh));
+  pointer-events: none;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.veil {
+  display: none;
+
+  @include lg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--iso-floor) 26%, color-mix(in srgb, var(--iso-floor) 70%, transparent) 40%, transparent 56%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+}
+
+.veilOn {
+  opacity: 1;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: calc(#{$header-height-mobile} + #{$spacing-4}) $spacing-4 $spacing-4;
+
+  @include lg {
+    padding: calc(#{$header-height} + #{$spacing-6}) clamp(#{$spacing-8}, 4vw, #{$spacing-20}) $spacing-8;
+  }
+
+  // На мобильных под текстом — бумажная подложка, чтобы сцена не спорила с текстом
+  &::before {
+    content: '';
+    position: absolute;
+    inset: calc(#{$mobile-panel-top} - #{$spacing-8}) 0 0;
+    background: linear-gradient(to bottom, transparent, var(--iso-floor) #{$spacing-8});
+    pointer-events: none;
+
+    @include lg {
+      display: none;
+    }
+  }
+}
+
+.textSlot,
+.cardSlot {
+  position: absolute;
+  pointer-events: auto;
+  left: $spacing-4;
+  right: $spacing-4;
+  top: $mobile-panel-top;
+  bottom: calc(#{$rail-height-mobile} + #{$spacing-4});
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// framer-motion управляет transform у слотов, поэтому центрируем flex-ом, а не translate
+@include lg {
+  .textSlot,
+  .cardSlot {
+    top: $header-height;
+    bottom: calc(#{$rail-height} + #{$spacing-8});
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: visible;
+  }
+
+  .textSlot {
+    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+    right: auto;
+    width: min(#{$intro-max}, 40vw);
+  }
+
+  .cardSlot {
+    left: auto;
+    right: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+    width: min(#{$card-width}, 34vw);
+  }
+}
+
+// ===================
+// Типографика интро и финала
+// ===================
+
+.intro,
+.finale {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+
+  @include lg {
+    gap: $spacing-6;
+  }
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3 $spacing-5;
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.badge {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-1 $spacing-3;
+  border: 1px solid var(--iso-ink);
+  border-radius: $radius-full;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.badgeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: $radius-full;
+  background: var(--iso-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--iso-ok) 25%, transparent);
+}
+
+.title {
+  font-size: clamp(2.5rem, 4.4vw, 4.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--text-primary);
+}
+
+.finaleTitle {
+  font-size: clamp(2rem, 3.6vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 52ch;
+  font-size: $font-size-base;
+  color: var(--text-secondary);
+
+  @include lg {
+    font-size: $font-size-lg;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-4 $spacing-6;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  font-weight: $font-weight-medium;
+  color: var(--text-primary);
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-4;
+  padding-top: $spacing-5;
+  border-top: 1px solid var(--border);
+}
+
+.metric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: $spacing-1;
+}
+
+.metricValue {
+  font-family: $font-heading;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.metricLabel {
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  line-height: $line-height-snug;
+}
+
+// ===================
+// Карточка продукта
+// ===================
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding: $spacing-5;
+  background: var(--bg-elevated);
+  border: 1px solid var(--iso-ink);
+  border-radius: $card-radius;
+  box-shadow:
+    0 2px 0 var(--iso-ink),
+    var(--shadow-lg);
+
+  @include lg {
+    padding: $spacing-6 $spacing-6 $spacing-5;
+  }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+.cardKicker {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.cardCounter {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.cardTitle {
+  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cardLead {
+  font-size: $font-size-sm;
+  line-height: $line-height-relaxed;
+
+  @include lg {
+    font-size: $font-size-base;
+  }
+}
+
+.features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  list-style: none;
+}
+
+.feature {
+  padding: $spacing-1 $spacing-3;
+  font-size: $font-size-xs;
+  line-height: $line-height-snug;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+}
+
+.cardMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+  padding-top: $spacing-4;
+  border-top: 1px dashed var(--border);
+}
+
+.cardMetric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.cardMetricValue {
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  color: var(--brand-ink);
+}
+
+.cardMetricLabel {
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  line-height: $line-height-snug;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3;
+  font-size: $font-size-sm;
+}
+
+.docsLink {
+  @include mono-label;
+  display: inline-flex;
+  gap: $spacing-1;
+  color: var(--text-muted);
+
+  &:hover {
+    color: var(--accent-ink);
+  }
+}
+
+// ===================
+// Лента шагов
+// ===================
+
+.rail {
+  position: absolute;
+  left: $spacing-4;
+  right: $spacing-4;
+  bottom: $spacing-3;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  height: $rail-height-mobile;
+  padding: 0 $spacing-3;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--iso-ink);
+  border-radius: $radius-full;
+
+  @include lg {
+    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+    right: auto;
+    bottom: $spacing-6;
+    height: $rail-height;
+    padding: 0 $spacing-5 0 $spacing-3;
+    gap: $spacing-5;
+  }
+}
+
+.stairs {
+  display: none;
+  width: auto;
+  height: $stair-h;
+  flex: none;
+
+  @include md {
+    display: block;
+  }
+}
+
+.stair {
+  --stair-top: var(--iso-top);
+  --stair-left: var(--iso-left);
+  --stair-right: var(--iso-right);
+}
+
+.stairDone {
+  --stair-top: var(--iso-brand-top);
+  --stair-left: var(--iso-brand-side);
+  --stair-right: var(--iso-brand-side);
+}
+
+.stairCurrent {
+  --stair-top: var(--iso-signal);
+  --stair-left: var(--iso-signal);
+  --stair-right: var(--accent-active);
+}
+
+.stairTread {
+  fill: var(--stair-top);
+  transition: fill 0.4s;
+}
+
+.stairRiser {
+  fill: var(--stair-left);
+  transition: fill 0.4s;
+}
+
+.stairSide {
+  fill: var(--stair-right);
+  transition: fill 0.4s;
+}
+
+.stairInk {
+  fill: none;
+  stroke: var(--iso-ink);
+  stroke-width: 0.8px;
+  stroke-linejoin: round;
+}
+
+.railBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+
+  @include lg {
+    flex: none;
+  }
+}
+
+.railNow {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-2;
+  min-width: 0;
+}
+
+.railNum {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.railName {
+  overflow: hidden;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+
+.railDots {
+  display: flex;
+  gap: 5px;
+  list-style: none;
+}
+
+.railDot {
+  display: block;
+  width: $dot-size;
+  height: $dot-size;
+  padding: 0;
+  border: 1px solid var(--iso-ink);
+  border-radius: 2px;
+  background: transparent;
+  transform: skewY(-25deg);
+  transition:
+    background-color 0.3s,
+    transform 0.3s;
+
+  &:hover {
+    background: var(--iso-brand-top);
+  }
+}
+
+.railDotDone {
+  background: var(--iso-brand-side);
+}
+
+.railDotActive {
+  background: var(--iso-signal);
+  transform: skewY(-25deg) scale(1.25);
+}
+
+.railArrows {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  flex: none;
+}
+
+.railArrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: $font-size-base;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--iso-ink);
+  border-radius: $radius-full;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+
+  &:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.railKeys {
+  display: none;
+  @include mono-label;
+  color: var(--text-muted);
+
+  @include xl {
+    display: inline;
+  }
+}
+
+.scrollHint {
+  @include mono-label;
+  position: absolute;
+  right: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+  bottom: $spacing-8;
+  display: none;
+  color: var(--text-muted);
+  animation: hint-bob 2.4s ease-in-out infinite;
+
+  @include lg {
+    display: block;
+  }
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes hint-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(6px);
+  }
+}

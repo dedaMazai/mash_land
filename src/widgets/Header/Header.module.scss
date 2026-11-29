@@ -59,7 +59,7 @@
 // Logo
 .logo {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   font-family: $font-heading;
   font-size: $font-size-xl;
   font-weight: $font-weight-bold;
@@ -74,20 +74,6 @@
   }
 }
 
-.logoText {
-  color: var(--text-primary);
-}
-
-.logoAccent {
-  color: var(--accent-ink);
-}
-
-.logoMark {
-  @include mono-label;
-  color: var(--text-muted);
-  margin-left: 3px;
-  align-self: flex-start;
-}
 
 // Desktop Navigation
 .nav {

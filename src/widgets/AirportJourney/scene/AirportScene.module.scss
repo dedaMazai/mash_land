@@ -1,0 +1,231 @@
+@use '@/src/app/styles/variables' as *;
+
+$layer-fade: 0.6s;
+$roof-lift: -190px;
+$grain-size: 180px;
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--iso-floor);
+  transition: background-color $transition-slow;
+
+  // Зерно бумаги: статичная текстура поверх сцены, не перерисовывается при движении камеры
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.15 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: $grain-size $grain-size;
+    opacity: var(--iso-grain-opacity);
+    mix-blend-mode: var(--iso-grain-blend);
+  }
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+}
+
+// Слой зоны: проявляется только когда зона активна
+.layer {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity $layer-fade ease,
+    visibility 0s linear $layer-fade;
+}
+
+.layerOn {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity $layer-fade ease 0.25s,
+    visibility 0s linear 0s;
+}
+
+.roof {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.roofLifted {
+  transform: translateY($roof-lift);
+}
+
+path.forecastLine {
+  stroke: var(--iso-brand);
+}
+
+.shadow {
+  opacity: 0.12;
+}
+
+// Появление «снизу» — для элементов слоёв (табло, чек-листы, бары Ганта)
+.rise {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.5s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--rise-delay, 0s);
+
+  @include reduced-motion {
+    transform: none;
+  }
+}
+
+.layerOn .rise {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.flash {
+  animation: flash 3.2s steps(1, end) infinite;
+
+  @include reduced-motion {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+path.rain {
+  fill: none;
+  stroke: var(--iso-brand);
+  stroke-width: 1px;
+  stroke-dasharray: 5 9;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+  animation: rain-fall 0.7s linear infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.bolt {
+  fill: var(--iso-warn);
+  stroke: var(--iso-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.beam {
+  fill: var(--iso-signal);
+  opacity: 0.16;
+  animation: beam 2.4s ease-in-out infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.scan {
+  stroke: var(--iso-signal);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  animation: scan 1.6s ease-in-out infinite alternate;
+  transform-box: fill-box;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.bird {
+  fill: none;
+  stroke: var(--iso-ink);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+text.boardText {
+  fill: var(--iso-glass-lit);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.boardTextFresh {
+  animation: flip 0.5s ease;
+}
+
+.check {
+  fill: none;
+  stroke: var(--iso-ok);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes flash {
+  0%,
+  84% {
+    opacity: 0;
+  }
+
+  85%,
+  88% {
+    opacity: 1;
+  }
+
+  89%,
+  91% {
+    opacity: 0;
+  }
+
+  92%,
+  95% {
+    opacity: 1;
+  }
+
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rain-fall {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+@keyframes beam {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translate(-6px, -3px);
+  }
+
+  to {
+    transform: translate(6px, 3px);
+  }
+}
+
+@keyframes flip {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}

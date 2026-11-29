@@ -1,0 +1,446 @@
+@use '@/src/app/styles/variables' as *;
+
+$iso-fade: 0.45s;
+$ink-width: 1.25px;
+$ink-width-hair: 0.8px;
+$ink-width-bold: 1.8px;
+
+// ===================
+// Сцена
+// ===================
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  font-family: $font-mono;
+  shape-rendering: geometricPrecision;
+}
+
+.floor {
+  fill: var(--iso-floor);
+  transition: fill $iso-fade;
+}
+
+.floorDots {
+  fill: url(#ko-dots);
+}
+
+.dot {
+  fill: var(--iso-grid);
+}
+
+.hatchLine {
+  stroke: var(--iso-ink);
+  stroke-width: 0.7px;
+  opacity: 0.35;
+}
+
+// ===================
+// Тона: каждый задаёт локальные переменные заливки граней
+// ===================
+
+.body {
+  --f-top: var(--iso-top);
+  --f-left: var(--iso-left);
+  --f-right: var(--iso-right);
+  --f-ink: var(--iso-ink);
+  --f-hatch: 1;
+}
+
+.tonePaper {
+  --f-top: var(--iso-top);
+  --f-left: var(--iso-left);
+  --f-right: var(--iso-right);
+}
+
+.toneBrand {
+  --f-top: var(--iso-brand-top);
+  --f-left: var(--iso-brand-side);
+  --f-right: var(--iso-brand-side);
+}
+
+.toneNavy {
+  --f-top: var(--iso-brand);
+  --f-left: var(--brand);
+  --f-right: var(--brand);
+}
+
+.toneSignal {
+  --f-top: var(--iso-signal);
+  --f-left: var(--iso-signal);
+  --f-right: var(--accent-active);
+  --f-hatch: 0;
+}
+
+.toneSignalSoft {
+  --f-top: var(--iso-signal-soft);
+  --f-left: var(--iso-signal-soft);
+  --f-right: var(--iso-signal-soft);
+}
+
+.toneGlass {
+  --f-top: var(--iso-glass);
+  --f-left: var(--iso-glass);
+  --f-right: var(--iso-glass);
+  --f-hatch: 0;
+}
+
+.toneLit {
+  --f-top: var(--iso-glass-lit);
+  --f-left: var(--iso-glass-lit);
+  --f-right: var(--iso-glass-lit);
+  --f-hatch: 0;
+}
+
+.toneAsphalt {
+  --f-top: var(--iso-asphalt);
+  --f-left: var(--iso-asphalt-side);
+  --f-right: var(--iso-asphalt-side);
+  --f-hatch: 0;
+}
+
+.toneGrass {
+  --f-top: var(--iso-grass);
+  --f-left: var(--iso-grass);
+  --f-right: var(--iso-grass);
+  --f-hatch: 0;
+}
+
+.toneMark {
+  --f-top: var(--iso-mark);
+  --f-left: var(--iso-mark);
+  --f-right: var(--iso-mark);
+  --f-hatch: 0;
+}
+
+.toneOk {
+  --f-top: var(--iso-ok);
+  --f-left: var(--iso-ok);
+  --f-right: var(--iso-ok);
+  --f-hatch: 0;
+}
+
+.toneWarn {
+  --f-top: var(--iso-warn);
+  --f-left: var(--iso-warn);
+  --f-right: var(--iso-warn);
+  --f-hatch: 0;
+}
+
+.toneAlert {
+  --f-top: var(--iso-alert);
+  --f-left: var(--iso-alert);
+  --f-right: var(--iso-alert);
+  --f-hatch: 0;
+}
+
+.toneInk {
+  --f-top: var(--iso-ink);
+  --f-left: var(--iso-ink);
+  --f-right: var(--iso-ink);
+  --f-hatch: 0;
+}
+
+.toneGhost {
+  --f-top: transparent;
+  --f-left: transparent;
+  --f-right: transparent;
+  --f-ink: var(--iso-brand);
+  --f-hatch: 0;
+}
+
+// Погашенный объект (не в фокусе текущего шага) — меняем переменные, а не opacity:
+// так браузеру не нужен offscreen-буфер на каждую группу при движении камеры.
+.dim .body,
+.dim.body {
+  --f-top: var(--iso-out-top);
+  --f-left: var(--iso-out-left);
+  --f-right: var(--iso-out-right);
+  --f-ink: var(--iso-out-ink);
+  --f-hatch: 0.4;
+}
+
+.dim .body.toneGhost,
+.dim.body.toneGhost {
+  --f-top: transparent;
+  --f-left: transparent;
+  --f-right: transparent;
+}
+
+// «Рентген»: объект на переднем плане не заслоняет зону в фокусе — остаётся только контур
+.ghost .body,
+.ghost.body {
+  --f-top: transparent;
+  --f-left: transparent;
+  --f-right: transparent;
+  --f-ink: var(--iso-out-ink);
+  --f-hatch: 0;
+}
+
+.ghost .label {
+  fill: transparent;
+}
+
+// ===================
+// Грани и обводка
+// ===================
+
+.top,
+.left,
+.right {
+  stroke: none;
+  transition: fill $iso-fade;
+}
+
+.top {
+  fill: var(--f-top);
+}
+
+.left {
+  fill: var(--f-left);
+}
+
+.right {
+  fill: var(--f-right);
+}
+
+.hatch {
+  fill: url(#ko-hatch);
+  pointer-events: none;
+  opacity: var(--f-hatch);
+  transition: opacity $iso-fade;
+}
+
+.ink {
+  fill: none;
+  stroke: var(--f-ink, var(--iso-ink));
+  stroke-width: $ink-width;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke $iso-fade;
+  vector-effect: non-scaling-stroke;
+}
+
+.inkHair {
+  stroke-width: $ink-width-hair;
+}
+
+.inkBold {
+  stroke-width: $ink-width-bold;
+}
+
+.dashed {
+  stroke-dasharray: 4 4;
+}
+
+// ===================
+// Подписи
+// ===================
+
+.label {
+  fill: var(--f-ink, var(--iso-ink));
+  font-size: var(--label-size, 9px);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: fill $iso-fade;
+}
+
+.dim .label {
+  fill: var(--iso-out-ink);
+}
+
+.tag {
+  transform-box: view-box;
+  transform-origin: var(--ox, 0) var(--oy, 0);
+  scale: calc(1 / var(--zoom, 1));
+  font-family: $font-mono;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.tagBox {
+  fill: var(--bg-elevated);
+  stroke: var(--iso-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.tagText {
+  fill: var(--iso-ink);
+}
+
+.tagSignal .tagBox {
+  fill: var(--iso-signal);
+  stroke: var(--iso-signal);
+}
+
+.tagSignal .tagText {
+  fill: var(--accent-contrast);
+}
+
+.tagBrand .tagBox {
+  fill: var(--iso-brand);
+  stroke: var(--iso-brand);
+}
+
+.tagBrand .tagText {
+  fill: var(--brand-contrast);
+}
+
+// ===================
+// Частицы-бусины
+// ===================
+
+.track {
+  fill: none;
+  stroke: var(--iso-ink-soft);
+  stroke-width: 1px;
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.trackRun {
+  animation: track-run 1.2s linear infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.bead {
+  stroke: var(--iso-ink);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.beadSignal {
+  fill: var(--iso-signal);
+}
+
+.beadBrand {
+  fill: var(--iso-brand);
+}
+
+.beadOk {
+  fill: var(--iso-ok);
+}
+
+.beadPaper {
+  fill: var(--iso-top);
+}
+
+.beadGroup {
+  transition: opacity 0.4s;
+}
+
+.beadHidden {
+  opacity: 0;
+}
+
+// ===================
+// Пульс (spot) и маяки
+// ===================
+
+.pulse {
+  fill: none;
+  stroke: var(--iso-signal);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.pulseOn {
+  animation: pulse-ring var(--pulse-period, 2.4s) cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  animation-delay: var(--pulse-delay, 0s);
+
+  @include reduced-motion {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.pulseBrand {
+  stroke: var(--iso-brand);
+}
+
+.pulseOk {
+  stroke: var(--iso-ok);
+}
+
+.pulseAlert {
+  stroke: var(--iso-alert);
+}
+
+.beacon {
+  fill: var(--iso-signal);
+  animation: beacon-blink var(--beacon-period, 1.6s) steps(1, end) infinite;
+  animation-delay: var(--beacon-delay, 0s);
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.beaconGlow {
+  fill: var(--iso-signal);
+  opacity: calc(var(--iso-glow) * 0.35);
+  animation: beacon-blink var(--beacon-period, 1.6s) steps(1, end) infinite;
+  animation-delay: var(--beacon-delay, 0s);
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+.beaconOk {
+  fill: var(--iso-ok);
+}
+
+.beaconLit {
+  fill: var(--iso-glass-lit);
+}
+
+.beaconBrand {
+  fill: var(--iso-brand);
+}
+
+@keyframes pulse-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+
+  70% {
+    opacity: 0.15;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes beacon-blink {
+  0%,
+  55% {
+    opacity: 1;
+  }
+
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes track-run {
+  to {
+    stroke-dashoffset: -12;
+  }
+}

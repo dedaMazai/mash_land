@@ -9,28 +9,33 @@ import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { ThemeToggle } from '@/src/shared/ui/ThemeToggle';
 import { LanguageSwitch } from '@/src/shared/ui/LanguageSwitch';
 import { Container } from '@/src/shared/ui/Container';
+import { BrandMark } from '@/src/shared/ui/BrandMark';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { scrollToSection, splitHref, useActiveSection } from '@/src/shared/lib/scroll';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Header.module.scss';
 
-type NavKey = 'about' | 'advantages' | 'faq' | 'contact';
+type NavKey = 'products' | 'about' | 'documents' | 'faq' | 'contact';
 
 interface NavItem {
   key: NavKey;
   href: string;
   /** Префикс пути, на котором пункт считается активным (для отдельных страниц) */
   route?: string;
+  /** id секции для scroll-spy, если якорь ссылки указывает внутрь неё */
+  spy?: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
+  { key: 'products', href: '/#aodb', spy: 'journey' },
   { key: 'about', href: '/#about' },
-  { key: 'advantages', href: '/#advantages' },
+  { key: 'documents', href: '/#documents' },
   { key: 'faq', href: '/#faq' },
   { key: 'contact', href: '/#contact' },
 ];
 
-const SPY_SECTIONS = NAV_ITEMS.map((item) => splitHref(item.href).hash).filter(Boolean);
+const spyId = (item: NavItem) => item.spy ?? splitHref(item.href).hash;
+const SPY_SECTIONS = NAV_ITEMS.map(spyId).filter(Boolean);
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -46,13 +51,14 @@ export function Header() {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const t = useTranslations('nav');
+  const tMeta = useTranslations('metadata');
   const pathname = usePathname();
   const isHome = pathname === '/';
 
   const activeSection = useActiveSection(SPY_SECTIONS, isHome);
   const activeKey = NAV_ITEMS.find((item) =>
     isHome
-      ? activeSection !== '' && splitHref(item.href).hash === activeSection
+      ? activeSection !== '' && spyId(item) === activeSection
       : item.route !== undefined && pathname.startsWith(item.route),
   )?.key;
 
@@ -130,9 +136,7 @@ export function Header() {
       >
         <Container maxWidth="xxxl" className={cls.container}>
           <Link href="/" className={cls.logo} onClick={() => closeMobileMenu()} aria-label={t('homeAria')}>
-            <span className={cls.logoText}>GAIN</span>
-            <span className={cls.logoAccent}>AD</span>
-            <span className={cls.logoMark} aria-hidden="true">®</span>
+            <BrandMark name={tMeta('siteName')} />
           </Link>
 
           <nav className={cls.nav} aria-label={t('mainNav')}>

@@ -1,0 +1,26 @@
+/** Переведённые подписи, которые сцена рисует внутри SVG */
+export interface SceneLabels {
+  sceneAria: string;
+  departments: {
+    aodb: string;
+    rms: string;
+    coreon: string;
+    informing: string;
+    twin: string;
+    forecast: string;
+    gis: string;
+    rosa: string;
+    parking: string;
+    erp: string;
+  };
+  aodb: { schedule: string; integration: string };
+  rms: { dispatcher: string; travel: string };
+  coreon: { lanes: readonly string[]; now: string };
+  informing: { departures: string; boarding: string; gate: string; update: string };
+  twin: { horizon: string; months: readonly string[] };
+  forecast: { forecast: string; fact: string; accuracy: string };
+  gis: { birds: string; layer: string };
+  rosa: { event: string; checklist: string };
+  parking: { free: string; plate: string; violation: string };
+  erp: { floors: readonly string[] };
+}

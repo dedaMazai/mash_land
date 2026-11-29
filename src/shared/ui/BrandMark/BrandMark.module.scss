@@ -1,0 +1,48 @@
+@use '@/src/app/styles/variables' as *;
+
+.BrandMark {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+.mark {
+  width: 30px;
+  height: auto;
+  flex: none;
+  overflow: visible;
+}
+
+.top {
+  fill: var(--iso-top);
+}
+
+.left {
+  fill: var(--iso-brand-side);
+}
+
+.right {
+  fill: var(--brand);
+}
+
+.lidTop {
+  fill: var(--accent);
+}
+
+.lidSide {
+  fill: var(--accent-active);
+}
+
+.ink {
+  fill: none;
+  stroke: var(--iso-ink);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+
+.name {
+  font-family: $font-heading;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}

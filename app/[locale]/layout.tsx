@@ -3,6 +3,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter_Tight, Inter, JetBrains_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/src/app/providers/theme-provider';
+import { SmoothScrollProvider } from '@/src/app/providers/smooth-scroll-provider';
 import { Header } from '@/src/widgets/Header';
 import { Footer } from '@/src/widgets/Footer';
 import { notFound } from 'next/navigation';
@@ -319,13 +320,15 @@ export default async function RootLayout({
             <a href="#main-content" className="skip-to-content">
               {messages.a11y.skipLink}
             </a>
-            <ScrollToTop />
-            <Header />
-            <main id="main-content" tabIndex={-1}>
-              {children}
-            </main>
-            <Footer />
-            <CookieConsent />
+            <SmoothScrollProvider>
+              <ScrollToTop />
+              <Header />
+              <main id="main-content" tabIndex={-1}>
+                {children}
+              </main>
+              <Footer />
+              <CookieConsent />
+            </SmoothScrollProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
