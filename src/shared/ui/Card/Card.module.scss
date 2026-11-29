@@ -1,0 +1,68 @@
+@use '@/src/app/styles/variables' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  transition: $transition-colors;
+  border-radius: $radius-none;
+}
+
+// Variants - using CSS custom properties for theme support
+.default {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+
+.bordered {
+  background: transparent;
+  border: 2px solid var(--border);
+}
+
+.elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--card-border);
+}
+
+.flat {
+  background: var(--bg-accent);
+  border: none;
+}
+
+// Padding
+.padding-none {
+  padding: 0;
+}
+
+.padding-sm {
+  padding: $spacing-3;
+}
+
+.padding-md {
+  padding: $spacing-6;
+}
+
+.padding-lg {
+  padding: $spacing-8;
+}
+
+// States
+.hoverable {
+  &:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+@media (max-width: $breakpoint-md) {
+  .padding-md {
+    padding: $spacing-4;
+  }
+
+  .padding-lg {
+    padding: $spacing-6;
+  }
+}
+

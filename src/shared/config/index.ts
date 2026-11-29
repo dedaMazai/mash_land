@@ -1,0 +1,4 @@
+export { CONTACTS } from './contacts';
+export { OPERATOR, PRIVACY_POLICY_VERSION, PD_CONSENT_VERSION, COOKIE_CONSENT_VERSION } from './legal';
+export type { LegalVersion } from './legal';
+export { IS_STATIC_EXPORT } from './deploy';

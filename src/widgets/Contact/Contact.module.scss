@@ -1,0 +1,790 @@
+@use '@/src/app/styles/variables' as *;
+
+.contact {
+  background-color: var(--bg-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-12;
+
+  @include lg {
+    grid-template-columns: 1fr 1.2fr;
+    gap: $spacing-16;
+    align-items: start;
+  }
+}
+
+// Info Column
+.info {
+  @include lg {
+    position: sticky;
+    top: calc($header-height + $spacing-8);
+  }
+}
+
+.title {
+  margin-bottom: $spacing-4;
+}
+
+.tagline {
+  margin-bottom: $spacing-8;
+  max-width: 400px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.detailItem {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-3;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    color $transition-base $ease-default,
+    transform $transition-base $ease-default;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--accent-ink);
+  }
+
+  @include hover {
+    color: var(--accent-ink);
+    transform: translateX(4px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 4px;
+  }
+}
+
+.detailLink {
+  border-bottom: 1px solid transparent;
+  transition: border-color $transition-base $ease-default;
+
+  .detailItem:hover & {
+    border-bottom-color: currentColor;
+  }
+}
+
+.responseNote {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin-top: $spacing-8;
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+// Пульсирующая точка «на связи»
+.responseDot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--success);
+  flex-shrink: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-color: var(--success);
+    animation: responsePulse 2s $ease-default infinite;
+  }
+
+  @include reduced-motion {
+    &::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes responsePulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.requiredMark {
+  color: var(--accent-ink);
+}
+
+// Темы обращения
+.topics {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.topicList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
+.topicChip {
+  padding: $spacing-2 $spacing-4;
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: $font-body;
+  font-size: $font-size-sm;
+  cursor: pointer;
+  transition:
+    background-color $transition-base $ease-default,
+    border-color $transition-base $ease-default,
+    color $transition-base $ease-default;
+
+  @include hover {
+    border-color: var(--text-primary);
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.topicChipActive {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+
+  @include hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-contrast);
+  }
+}
+
+.formNote {
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+// Form Wrapper
+.formWrapper {
+  background-color: transparent;
+  border: 1px solid var(--border);
+  border-radius: $radius-none;
+  padding: $spacing-8;
+  position: relative;
+  overflow: hidden;
+
+  @include lg {
+    padding: $spacing-10;
+  }
+}
+
+// Method Tabs
+.methodTabs {
+  display: flex;
+  gap: $spacing-2;
+  margin-bottom: $spacing-6;
+  position: relative;
+  background-color: var(--bg-secondary);
+  border-radius: $radius-sm;
+  padding: $spacing-1;
+
+  :global(.dark) & {
+    background-color: var(--bg-accent);
+  }
+}
+
+.methodTab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-4;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border-radius: $radius-sm;
+  transition: color $transition-base $ease-default;
+  position: relative;
+  z-index: 1;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &.active {
+    color: var(--text-primary);
+  }
+
+  @include hover {
+    color: var(--text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabIndicator {
+  position: absolute;
+  top: $spacing-1;
+  left: $spacing-1;
+  width: calc(50% - $spacing-1);
+  height: calc(100% - $spacing-2);
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  z-index: 0;
+}
+
+// Content area - adaptive on mobile, fixed on desktop to prevent jumping
+.formContent {
+  display: flex;
+  flex-direction: column;
+  // Высота по содержимому: форма видна целиком, без внутреннего скролла.
+  // min-height сглаживает скачок при переключении на более короткую вкладку Telegram
+  min-height: 400px;
+  position: relative;
+
+  @include lg {
+    min-height: 560px;
+  }
+}
+
+// Form
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+  flex: 1;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-5;
+
+  @include md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.label {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: $spacing-3 0;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--input-border);
+  border-radius: 0;
+  font-size: $font-size-base;
+  color: var(--text-primary);
+  transition: border-color $transition-base $ease-default;
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  // Видимое кольцо фокуса: линия утолщается до 2px цвета --border-focus
+  &:focus-visible,
+  &:focus {
+    border-bottom-color: var(--border-focus);
+    box-shadow: 0 1px 0 0 var(--border-focus);
+  }
+
+  &.inputError {
+    border-bottom-color: var(--error);
+  }
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.error {
+  font-size: $font-size-xs;
+  color: var(--error);
+}
+
+// Checkbox
+.checkboxGroup {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.checkboxRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 0.3em;
+  font-size: $font-size-sm;
+  line-height: 1.5;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-3;
+  cursor: pointer;
+}
+
+.checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.checkboxCustom {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin-top: 2px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 
+    background-color $transition-base $ease-default,
+    border-color $transition-base $ease-default;
+  background-color: transparent;
+
+  .checkbox:checked + & {
+    background-color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .checkbox:focus-visible + & {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  &.checkboxInvalid {
+    border-color: var(--error);
+  }
+
+  svg {
+    color: var(--accent-contrast);
+  }
+}
+
+.checkboxText {
+  font-size: $font-size-sm;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.privacyLink {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  
+  @include hover {
+    text-decoration: none;
+  }
+}
+
+// Отсылка к политике — отдельно от согласия, мельче и без чекбокса
+.policyNote {
+  font-size: $font-size-xs;
+  line-height: $line-height-normal;
+  color: var(--text-muted);
+}
+
+// Submit Button
+.submitButton {
+  width: 100%;
+  margin-top: $spacing-4;
+  padding: $spacing-4 $spacing-6;
+  background: var(--accent);
+  border: none;
+  border-radius: $radius-sm;
+  color: var(--accent-contrast);
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color $transition-base $ease-default,
+    color $transition-base $ease-default,
+    transform $transition-base $ease-default;
+
+  @include hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+
+    @include hover {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+  }
+}
+
+.buttonContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+}
+
+// Отправка: кнопка темнеет, по нижнему краю бежит лаймовая полоса
+.submitButton[aria-busy='true'],
+.submitButton[aria-busy='true']:hover {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  opacity: 1;
+  cursor: progress;
+}
+
+.stageIndex {
+  @include mono-label;
+  opacity: 0.6;
+}
+
+.progressBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: $spacing-1;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: var(--accent);
+    animation: submit-progress 1.1s $ease-in-out infinite;
+  }
+
+  @include reduced-motion {
+    &::after {
+      width: 100%;
+      animation: none;
+    }
+  }
+}
+
+@keyframes submit-progress {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+// Success — лаймовый «плакат» поверх всего блока формы (вместе с вкладками).
+// Лайм только заливкой, текст поверх — --accent-contrast: одинаково в обеих темах
+.successPanel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  overflow-y: auto;
+  outline: none;
+}
+
+.successBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-6;
+  padding: $spacing-8;
+
+  @include lg {
+    padding: $spacing-10;
+  }
+}
+
+// Глобальный p { color: var(--text-secondary) } дал бы серый на лайме
+.successMeta {
+  @include mono-label;
+  margin: 0;
+  color: inherit;
+}
+
+// Заголовок прижат к низу — сверху остаётся только моно-«шапка» квитанции.
+// Селектор через .successBody: перебивает margin: 0 из TextReveal независимо от порядка CSS-чанков,
+// а color — глобальный h3 { color: var(--text-primary) }, иначе в тёмной теме белый текст на лайме
+.successBody > .successTitle {
+  margin-top: auto;
+  padding-top: $spacing-8;
+  color: var(--accent-contrast);
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-bold;
+  line-height: 0.95;
+  letter-spacing: $letter-spacing-tighter;
+
+  @include lg {
+    font-size: $font-size-5xl;
+  }
+}
+
+.successSteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-contrast) 30%, transparent);
+}
+
+.successStep {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-4;
+  padding: $spacing-3 0;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+}
+
+.successStepLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent-contrast) 30%, transparent);
+  transform-origin: left center;
+}
+
+.successStepIndex {
+  @include mono-label;
+  min-width: $spacing-6;
+}
+
+.successTopics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.successTopic {
+  @include mono-label;
+  padding: $spacing-1 $spacing-3;
+  border: 1px solid var(--accent-contrast);
+}
+
+.successActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-4 $spacing-6;
+}
+
+.successTelegram {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-5;
+  background: var(--accent-contrast);
+  color: var(--accent);
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--accent-contrast);
+  transition: $transition-colors;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @include hover {
+    background: transparent;
+    color: var(--accent-contrast);
+  }
+}
+
+.successReset {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+
+  @include hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.successTelegram,
+.successReset {
+  &:focus-visible {
+    outline: 2px solid var(--accent-contrast);
+    outline-offset: 3px;
+  }
+}
+
+// Бегущая строка вместо конфетти
+.successMarquee {
+  @include mono-label;
+  flex-shrink: 0;
+  padding: $spacing-3 0;
+  background: var(--accent-contrast);
+  color: var(--accent);
+}
+
+.successMarqueeItem {
+  padding-right: $spacing-4;
+  white-space: nowrap;
+}
+
+// Telegram CTA
+.telegramCta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: $spacing-8 $spacing-4;
+  flex: 1;
+  min-height: 100%;
+
+  @include lg {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.telegramIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: $spacing-6;
+
+  svg {
+    width: 32px;
+    height: 32px;
+    color: var(--accent-contrast);
+  }
+}
+
+.telegramTitle {
+  margin-bottom: $spacing-3;
+  color: var(--text-primary);
+}
+
+.telegramDescription {
+  margin-bottom: $spacing-6;
+  max-width: 320px;
+  text-align: center;
+}
+
+.telegramButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-4 $spacing-8;
+  background: var(--accent);
+  border: none;
+  border-radius: $radius-sm;
+  color: var(--accent-contrast);
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color $transition-base $ease-default,
+    color $transition-base $ease-default;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @include hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+  }
+}

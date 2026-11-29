@@ -1,0 +1,623 @@
+@use '@/src/app/styles/variables' as *;
+
+// Комфортная длина строки для длинного юридического текста
+$measure: 72ch;
+$toc-width: 260px;
+$operator-max-width: 880px;
+// Ширина колонки подписей в мобильной карточке таблицы
+$table-label-width: 7.5rem;
+// Шапка сайта фиксированная — якоря не должны уходить под неё
+$anchor-offset: calc(#{$header-height} + #{$spacing-6});
+
+.LegalDocument {
+  padding-top: calc(#{$header-height-mobile} + #{$spacing-10});
+  padding-bottom: $spacing-20;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+
+  @include lg {
+    padding-top: calc(#{$header-height} + #{$spacing-16});
+    padding-bottom: $spacing-32;
+  }
+}
+
+.link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--text-primary);
+  }
+
+  @include focus-visible;
+}
+
+// ========================
+// Header
+// ========================
+.header {
+  scroll-margin-top: $anchor-offset;
+  padding-bottom: $spacing-10;
+  margin-bottom: $spacing-10;
+  border-bottom: 1px solid var(--border);
+
+  @include lg {
+    padding-bottom: $spacing-16;
+    margin-bottom: $spacing-16;
+  }
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--accent-ink);
+  margin-bottom: $spacing-6;
+}
+
+.title {
+  font-family: $font-heading;
+  font-size: $font-size-section;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  max-width: 20ch;
+  margin-bottom: $spacing-6;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.lead {
+  font-size: $font-size-lg;
+  line-height: $line-height-relaxed;
+  color: var(--text-secondary);
+  max-width: $measure;
+  margin-bottom: $spacing-8;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3 $spacing-6;
+  margin-bottom: $spacing-8;
+}
+
+.metaItem {
+  @include mono-label;
+  color: var(--text-muted);
+
+  time {
+    color: var(--text-primary);
+  }
+}
+
+.metaButton {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2 $spacing-3;
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color $transition-base $ease-default, background-color $transition-base $ease-default;
+
+  @include hover {
+    border-color: var(--border-hover);
+  }
+
+  @include focus-visible;
+}
+
+.operator {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-4 $spacing-6;
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border);
+  max-width: $operator-max-width;
+
+  @include md {
+    grid-template-columns: repeat(4, minmax(0, auto));
+    justify-content: start;
+    column-gap: $spacing-10;
+  }
+
+  dt {
+    @include mono-label;
+    color: var(--text-muted);
+    margin-bottom: $spacing-1;
+  }
+
+  dd {
+    font-size: $font-size-sm;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+.note {
+  margin-top: $spacing-6;
+  padding: $spacing-4 $spacing-5;
+  border-left: 3px solid var(--accent);
+  background: var(--bg-secondary);
+  font-size: $font-size-sm;
+  line-height: $line-height-relaxed;
+  color: var(--text-secondary);
+  max-width: $measure;
+}
+
+// ========================
+// Layout
+// ========================
+.layout {
+  display: block;
+
+  @include lg {
+    display: grid;
+    grid-template-columns: $toc-width minmax(0, 1fr);
+    gap: $spacing-16;
+    align-items: start;
+  }
+}
+
+.aside {
+  display: none;
+
+  @include lg {
+    display: block;
+    position: sticky;
+    top: $anchor-offset;
+    max-height: calc(100vh - #{$anchor-offset} - #{$spacing-6});
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.body {
+  min-width: 0;
+  max-width: $measure;
+}
+
+// ========================
+// Table of contents
+// ========================
+.toc {
+  padding-right: $spacing-2;
+}
+
+.tocLabel {
+  @include mono-label;
+  color: var(--text-muted);
+  padding-bottom: $spacing-3;
+  margin-bottom: $spacing-3;
+  border-bottom: 1px solid var(--border);
+}
+
+.tocList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tocLink {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: $spacing-1;
+  padding: $spacing-2 0 $spacing-2 $spacing-3;
+  border-left: 2px solid transparent;
+  font-size: $font-size-sm;
+  line-height: $line-height-snug;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color $transition-base $ease-default, border-color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--text-primary);
+  }
+
+  @include focus-visible;
+}
+
+.tocLinkActive {
+  color: var(--text-primary);
+  border-left-color: var(--accent);
+  font-weight: $font-weight-medium;
+
+  .tocNumber {
+    color: var(--accent-ink);
+  }
+}
+
+.tocNumber {
+  font-family: $font-mono;
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  padding-top: 0.15em;
+}
+
+.mobileToc {
+  margin-bottom: $spacing-10;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+
+  @include lg {
+    display: none;
+  }
+
+  summary {
+    @include mono-label;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-4 0;
+    cursor: pointer;
+    list-style: none;
+    color: var(--text-primary);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      font-size: $font-size-lg;
+      line-height: 1;
+      color: var(--accent-ink);
+    }
+
+    @include focus-visible;
+  }
+
+  &[open] summary::after {
+    content: '−';
+  }
+
+  .tocList {
+    padding-bottom: $spacing-4;
+  }
+
+  .tocLink {
+    padding-left: 0;
+    border-left: none;
+  }
+}
+
+// ========================
+// Summary (layered notice)
+// ========================
+.summary {
+  margin-bottom: $spacing-12;
+  padding: $spacing-6;
+  border-radius: $radius-md;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+
+  @include md {
+    padding: $spacing-8;
+  }
+}
+
+.summaryTitle {
+  @include mono-label;
+  color: var(--accent-ink);
+  margin-bottom: $spacing-4;
+}
+
+.summaryList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $spacing-3;
+
+  li {
+    position: relative;
+    padding-left: $spacing-6;
+    line-height: $line-height-relaxed;
+    color: var(--text-primary);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.6em;
+      width: $spacing-2;
+      height: $spacing-2;
+      border-radius: $radius-full;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+  }
+}
+
+// ========================
+// Sections
+// ========================
+.section {
+  scroll-margin-top: $anchor-offset;
+  padding-top: $spacing-8;
+  margin-bottom: $spacing-12;
+  border-top: 1px solid var(--border);
+
+  @include lg {
+    margin-bottom: $spacing-16;
+  }
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: $spacing-2 $spacing-4;
+  margin-bottom: $spacing-6;
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  line-height: $line-height-snug;
+
+  @include md {
+    font-size: $font-size-3xl;
+  }
+
+  @include hover {
+    .anchor {
+      opacity: 1;
+    }
+  }
+}
+
+.sectionNumber {
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: var(--accent-ink);
+  letter-spacing: 0.04em;
+}
+
+.anchor {
+  font-family: $font-mono;
+  font-size: $font-size-lg;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity $transition-base $ease-default, color $transition-base $ease-default;
+
+  // На тач-устройствах наведения нет — якорь виден всегда
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  @include focus-visible;
+}
+
+.sectionBody {
+  display: grid;
+  gap: $spacing-5;
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+
+  strong {
+    color: var(--text-primary);
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.paragraph {
+  overflow-wrap: break-word;
+}
+
+.list {
+  margin: 0;
+  padding-left: $spacing-5;
+  display: grid;
+  gap: $spacing-2;
+
+  li::marker {
+    color: var(--accent-ink);
+  }
+}
+
+.definitions {
+  display: grid;
+  gap: $spacing-4;
+  margin: 0;
+}
+
+.definition {
+  display: grid;
+  gap: $spacing-1;
+  padding-left: $spacing-4;
+  border-left: 2px solid var(--border);
+
+  dt {
+    font-weight: $font-weight-semibold;
+    color: var(--text-primary);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+// ========================
+// Tables
+// ========================
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+  line-height: $line-height-normal;
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: $spacing-3 $spacing-4 $spacing-3 0;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      padding-right: 0;
+    }
+  }
+
+  th {
+    @include mono-label;
+    color: var(--text-muted);
+    border-bottom-color: var(--border-hover);
+  }
+
+  td:first-child {
+    color: var(--text-primary);
+    font-weight: $font-weight-medium;
+  }
+
+  // Узкий экран: каждая строка — карточка с подписями колонок
+  @media (max-width: #{$breakpoint-md - 1px}) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    tr {
+      display: block;
+      padding: $spacing-4 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      display: grid;
+      grid-template-columns: minmax(0, $table-label-width) minmax(0, 1fr);
+      gap: $spacing-3;
+      padding: $spacing-1 0;
+      border-bottom: none;
+
+      &::before {
+        content: attr(data-label);
+        @include mono-label;
+        color: var(--text-muted);
+        padding-top: 0.2em;
+      }
+    }
+  }
+}
+
+.tableCaption {
+  @include mono-label;
+  caption-side: top;
+  text-align: left;
+  color: var(--text-primary);
+  padding-bottom: $spacing-3;
+}
+
+// ========================
+// Document footer
+// ========================
+.docFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $spacing-4;
+  padding-top: $spacing-8;
+  border-top: 1px solid var(--border);
+}
+
+.relatedLink,
+.backToTop {
+  @include mono-label;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  @include focus-visible;
+}
+
+.backToTop {
+  color: var(--text-muted);
+}
+
+// ========================
+// Print
+// ========================
+@media print {
+  .LegalDocument {
+    padding: 0;
+    background: none;
+    color: #000;
+  }
+
+  .aside,
+  .mobileToc,
+  .metaButton,
+  .anchor,
+  .docFooter {
+    display: none;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .body {
+    max-width: none;
+  }
+
+  .title {
+    font-size: 24pt;
+  }
+
+  .lead,
+  .sectionBody,
+  .summaryList li,
+  .operator dd {
+    color: #000;
+  }
+
+  .summary {
+    background: none;
+    border: 1px solid #000;
+  }
+
+  .section {
+    break-inside: auto;
+    padding-top: 12pt;
+    margin-bottom: 12pt;
+  }
+
+  .sectionTitle {
+    break-after: avoid;
+    font-size: 14pt;
+  }
+
+  .table tr {
+    break-inside: avoid;
+  }
+
+  .link[href^='http']::after,
+  .link[href^='mailto']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+  }
+}

@@ -1,0 +1,24 @@
+@use '@/src/app/styles/variables' as *;
+
+.faq {
+  background-color: var(--bg-primary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  @include lg {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: $spacing-16;
+    align-items: start;
+  }
+}
+
+// Заголовок прилипает слева, пока листаются вопросы
+.heading {
+  @include lg {
+    position: sticky;
+    top: calc($header-height + $spacing-8);
+  }
+}

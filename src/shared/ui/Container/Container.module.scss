@@ -1,0 +1,59 @@
+@use '@/src/app/styles/variables' as *;
+
+.container {
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.padding {
+  padding-left: 90px;
+  padding-right: 90px;
+
+  @media (max-width: 1200px) {
+    padding-left: 60px;
+    padding-right: 60px;
+  }
+
+  @media (max-width: $breakpoint-md) {
+    padding-left: $spacing-6;
+    padding-right: $spacing-6;
+  }
+
+  @media (max-width: 480px) {
+    padding-left: $spacing-4;
+    padding-right: $spacing-4;
+  }
+}
+
+.sm {
+  max-width: $container-max-sm;
+}
+
+.md {
+  max-width: $container-max-md;
+}
+
+.lg {
+  max-width: $container-max-lg;
+}
+
+.xl {
+  max-width: $container-max-xl;
+}
+
+.xxl {
+  max-width: $container-max-2xl;
+}
+
+.xxxl {
+  max-width: $container-max-3xl;
+}
+
+.full {
+  max-width: 100%;
+}
+

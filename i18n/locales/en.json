@@ -1,0 +1,289 @@
+{
+  "metadata": {
+    "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
+    "description": "We develop and implement software for airports: resource management, passenger information, ground handling integration.",
+    "keywords": "airport software, AODB, RMS, FIDS, airport automation, aviation IT",
+    "author": "Kod Otkrytiya",
+    "siteName": "Kod Otkrytiya",
+    "openGraph": {
+      "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
+      "description": "Airport software development and implementation.",
+      "siteName": "Kod Otkrytiya",
+      "imageAlt": "Kod Otkrytiya — airport software"
+    },
+    "twitter": {
+      "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
+      "description": "Airport software development and implementation."
+    },
+    "structuredData": {
+      "name": "Kod Otkrytiya",
+      "authorName": "Kod Otkrytiya",
+      "foundingDate": "",
+      "numberOfEmployees": ""
+    }
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "advantages": "Why us",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "submitRequest": "Get in touch",
+    "language": "Language",
+    "theme": "Theme",
+    "mainNav": "Main navigation",
+    "homeAria": "Kod Otkrytiya — home",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "kicker": "Airport software · Moscow",
+    "availability": "Open for projects",
+    "line1": "Software",
+    "line2": "built for",
+    "line3": "airports.",
+    "description": "We build and implement systems for airport operations, ground handling and passenger information.",
+    "cta": {
+      "primary": "Discuss a project",
+      "secondary": "About us"
+    },
+    "metrics": {
+      "consultations": "partner airports",
+      "conversion": "system availability",
+      "routine": "support",
+      "nps": "years on the market"
+    },
+    "ticker": {
+      "web": "Resource management",
+      "mobile": "Passenger services",
+      "design": "Information displays",
+      "ai": "Analytics",
+      "consulting": "Integration",
+      "outsourcing": "Support"
+    }
+  },
+  "about": {
+    "title": "About",
+    "subtitle": "Who we are",
+    "description": "Kod Otkrytiya is an engineering team building software for airports.",
+    "mission": "We make airports run precisely and predictably.",
+    "stats": {
+      "years": {
+        "value": "",
+        "label": "years of experience"
+      },
+      "projects": {
+        "value": "",
+        "label": "projects"
+      },
+      "clients": {
+        "value": "",
+        "label": "airports"
+      },
+      "experts": {
+        "value": "",
+        "label": "specialists"
+      }
+    }
+  },
+  "advantages": {
+    "title": "Why us",
+    "subtitle": "Our strengths",
+    "items": {
+      "expertise": {
+        "title": "Industry expertise",
+        "description": "We understand airport processes and aviation requirements."
+      },
+      "fullCycle": {
+        "title": "Full cycle",
+        "description": "From analysis and design to implementation and support."
+      },
+      "ai": {
+        "title": "Data & analytics",
+        "description": "Decisions based on operational data."
+      },
+      "flexibleTeams": {
+        "title": "Flexible team",
+        "description": "Team composition tailored to project scope."
+      },
+      "custom": {
+        "title": "Custom solutions",
+        "description": "Adapted to each airport's infrastructure."
+      },
+      "transparency": {
+        "title": "Transparency",
+        "description": "Regular demos and clear stage reporting."
+      },
+      "support": {
+        "title": "24/7 support",
+        "description": "We support systems in continuous operation."
+      }
+    }
+  },
+  "contact": {
+    "title": "Shall we talk?",
+    "tagline": "Tell us about your task — we'll come back with a plan and estimate.",
+    "location": "Moscow, Russia",
+    "form": {
+      "methodEmail": "Email",
+      "methodTelegram": "Telegram",
+      "name": "Your name",
+      "namePlaceholder": "How should we call you?",
+      "email": "Email",
+      "emailPlaceholder": "email@example.com",
+      "phone": "Phone",
+      "phonePlaceholder": "+1 (___) ___-____",
+      "company": "Company",
+      "companyPlaceholder": "Company name",
+      "contact": "Contact info",
+      "contactPlaceholder": "Email or phone",
+      "message": "Message",
+      "messagePlaceholder": "Tell us about your project...",
+      "submit": "Send message",
+      "stageVerify": "Verifying",
+      "stageSend": "Sending",
+      "privacy": "I give my",
+      "privacyLink": "consent to the processing of my personal data",
+      "successLabel": "Request {id}",
+      "successTitle1": "Got it.",
+      "successTitle2": "Ball's in our court.",
+      "successStep1": "We read it ourselves — no autoresponders",
+      "successStep2": "We reply by email within one business day",
+      "successStep3": "If needed, we call and estimate the project",
+      "successUrgent": "Urgent? Message us on Telegram",
+      "successMarquee": "Request received",
+      "successTimezone": "MSK",
+      "sendAnother": "Send another",
+      "error": "Couldn't send your request. Your data is saved — try again or message us on Telegram.",
+      "captchaError": "Verification failed. Refresh the page and try again.",
+      "required": "Required field",
+      "invalidEmail": "Invalid email address",
+      "telegramTitle": "Write to us on Telegram",
+      "telegramDescription": "Fast and convenient way to communicate. We usually respond within an hour during business hours.",
+      "telegramButton": "Open Telegram",
+      "methodLabel": "Contact method",
+      "topicsLabel": "What do you need?",
+      "topics": {
+        "web": "Airport resource management",
+        "mobile": "Passenger services",
+        "design": "Information displays",
+        "consulting": "Integration",
+        "outsourcing": "Support",
+        "ai": "Analytics"
+      },
+      "privacyRequired": "We can’t accept the request without consent to data processing",
+      "requiredNote": "— required fields. We reply within one business day.",
+      "errorRateLimit": "Too many attempts in a row. Wait a minute and try again — your form data is saved.",
+      "errorValidation": "Please check the form: some fields look invalid.",
+      "errorNetwork": "Couldn't send — looks like the connection dropped. Your data is saved; try again or message us on Telegram.",
+      "policyNote": "How we handle data is described in our <link>Privacy Policy</link>.",
+      "captchaUnavailable": "Couldn’t load spam protection — a browser extension may be blocking it. Disable the blocker for this site or message us on Telegram — your form data is saved."
+    },
+    "responseTime": "We reply within one business day"
+  },
+  "footer": {
+    "description": "IT company supporting Sheremetyevo Airport",
+    "links": {
+      "about": "About",
+      "privacy": "Privacy Policy",
+      "company": "Company",
+      "consent": "Personal data consent",
+      "cookieSettings": "Cookie settings",
+      "advantages": "Why us",
+      "faq": "FAQ"
+    },
+    "address": "Moscow, Russia",
+    "hours": "Mon–Fri 10:00–19:00",
+    "copyright": "© {year} Kod Otkrytiya. All rights reserved.",
+    "disclaimer": "The materials on this site do not constitute a public offer",
+    "madeWith": "",
+    "operator": "{name} · TIN {inn} · OGRN {ogrnip}"
+  },
+  "cookieConsent": {
+    "message": "Necessary cookies are always on. Analytics (Yandex Metrica) runs only with your consent.",
+    "accept": "Accept",
+    "decline": "Necessary only",
+    "learnMore": "About cookies",
+    "ariaLabel": "Cookie consent"
+  },
+  "common": {
+    "learnMore": "Learn more",
+    "getStarted": "Get started",
+    "contactUs": "Contact us",
+    "viewAll": "View all",
+    "back": "Back",
+    "loading": "Loading...",
+    "error": "Error",
+    "success": "Success"
+  },
+  "404": {
+    "title": "This page doesn't exist",
+    "description": "The link may be outdated or there's a typo in the address. Everything else is right where it should be.",
+    "backHome": "Back to home",
+    "helpful": "Maybe you were looking for"
+  },
+  "a11y": {
+    "skipLink": "Skip to content",
+    "themeToLight": "Switch to light theme",
+    "themeToDark": "Switch to dark theme",
+    "themeLoading": "Theme switcher",
+    "switchLanguage": "Переключить на русский",
+    "closeNotification": "Close notification",
+    "footerNav": "Footer navigation",
+    "required": "required field"
+  },
+  "errorPage": {
+    "kicker": "Error",
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Please try refreshing the page.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "homeFaq": {
+    "title": "FAQ",
+    "subtitle": "Short and to the point",
+    "items": [
+      {
+        "q": "Which systems do you work with?",
+        "a": "We build and integrate resource management, passenger information and ground handling systems."
+      },
+      {
+        "q": "Can you integrate with existing infrastructure?",
+        "a": "Yes, integration with the airport's existing systems is part of every project."
+      },
+      {
+        "q": "Do you provide post-launch support?",
+        "a": "Yes, we maintain the systems and provide 24/7 support."
+      },
+      {
+        "q": "Do you sign NDAs?",
+        "a": "Yes, before discussing project details."
+      }
+    ]
+  },
+  "legal": {
+    "kicker": "Legal",
+    "version": "Version {version}",
+    "effective": "Effective from",
+    "print": "Print / PDF",
+    "operator": "Operator",
+    "inn": "INN",
+    "ogrnip": "OGRNIP",
+    "email": "Email",
+    "toc": "Contents",
+    "sectionLink": "Link to section “{title}”",
+    "backToTop": "Back to top",
+    "relatedConsent": "Consent to Personal Data Processing",
+    "relatedPolicy": "Privacy Policy",
+    "meta": {
+      "privacy": {
+        "title": "Privacy Policy",
+        "description": "Kod Otkrytiya personal data policy: operator details, purposes, retention periods, analytics services, cookies, cross-border transfers and user rights."
+      },
+      "consent": {
+        "title": "Consent to Personal Data Processing",
+        "description": "Consent to personal data processing when submitting a request on the Kod Otkrytiya website: purposes, data, term and how to withdraw."
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+@use '@/src/app/styles/variables' as *;
+
+// Общие стили для 404 и страницы ошибки
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 80vh;
+  padding: calc($header-height + $spacing-12) 0 $spacing-20;
+}
+
+.code {
+  font-family: $font-heading;
+  font-size: clamp(7.5rem, 28vw, 17.5rem);
+  font-weight: $font-weight-bold;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--accent-ink);
+  margin: 0 0 $spacing-8;
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--accent-ink);
+  margin-bottom: $spacing-4;
+}
+
+.title {
+  font-family: $font-heading;
+  font-size: $font-size-section;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-primary);
+  margin: 0 0 $spacing-4;
+}
+
+.text {
+  font-size: $font-size-lg;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 48ch;
+  margin: 0 0 $spacing-10;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-4;
+}
+
+.linksTitle {
+  @include mono-label;
+  color: var(--text-muted);
+  margin: $spacing-16 0 $spacing-4;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3 $spacing-6;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.link {
+  font-family: $font-heading;
+  font-weight: $font-weight-semibold;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  @include focus-visible;
+}

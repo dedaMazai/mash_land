@@ -1,0 +1,79 @@
+@use '@/src/app/styles/variables' as *;
+
+.formInput {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.label {
+  @include mono-label;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  margin-bottom: $spacing-1;
+}
+
+.required {
+  color: var(--error);
+  margin-left: 4px;
+}
+
+.input {
+  width: 100%;
+  height: 48px;
+  padding: $spacing-3 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--input-border);
+  border-radius: 0;
+  font-family: $font-body;
+  font-size: $font-size-base;
+  font-weight: $font-weight-normal;
+  line-height: 1.5;
+  color: var(--text-primary);
+  transition: border-color $transition-base $ease-default;
+
+  &::placeholder {
+    color: var(--text-muted);
+    font-size: $font-size-base;
+    line-height: 1.5;
+  }
+
+  &:focus {
+    outline: none;
+    border-bottom-color: var(--accent-ink);
+  }
+
+  &:hover:not(:focus) {
+    border-bottom-color: var(--border-hover);
+  }
+
+  &.error {
+    border-bottom-color: var(--error);
+  }
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 120px;
+  height: auto;
+  padding: $spacing-3 0;
+}
+
+.errorText {
+  font-size: $font-size-xs;
+  color: var(--error);
+  margin-top: $spacing-1;
+}
+
+@media (max-width: $breakpoint-md) {
+  .input {
+    padding: $spacing-3;
+    font-size: $font-size-sm;
+  }
+}
+

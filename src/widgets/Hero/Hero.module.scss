@@ -1,0 +1,212 @@
+@use '@/src/app/styles/variables' as *;
+
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: calc($header-height + $spacing-8);
+  padding-bottom: $spacing-8;
+}
+
+// Meta row
+.metaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-4;
+  padding-bottom: $spacing-4;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: $spacing-10;
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.availability {
+  @include mono-label;
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: var(--text-secondary);
+}
+
+.availabilityDot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-full;
+  background-color: var(--accent);
+  animation: availability-pulse 2s ease-in-out infinite;
+
+  @include reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes availability-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+// Kinetic headline
+.title {
+  font-family: $font-heading;
+  font-size: var(--font-size-display);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: var(--text-primary);
+  margin-bottom: $spacing-12;
+
+  // Асимметрия: вторая строка со сдвигом вправо
+  > span:nth-child(2) {
+    margin-left: clamp(2rem, 12vw, 16rem);
+  }
+}
+
+// Description + CTA row
+.subRow {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-8;
+  margin-bottom: $spacing-16;
+
+  @include lg {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.description {
+  max-width: 38ch;
+  font-size: $font-size-lg;
+  line-height: 1.6;
+  color: var(--text-secondary);
+
+  @include lg {
+    // Смещение вправо под асимметрию заголовка
+    margin-left: auto;
+    order: 2;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-6;
+  flex-wrap: wrap;
+
+  @include lg {
+    order: 1;
+  }
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  font-family: $font-heading;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+  color: var(--text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--text-primary);
+  padding-bottom: 2px;
+  transition: color $transition-base $ease-default, border-color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+    border-color: var(--accent-ink);
+
+    .arrow {
+      transform: translateX(4px);
+    }
+  }
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform $transition-base $ease-default;
+}
+
+// Metrics strip
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--border);
+
+  @include lg {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  padding: $spacing-6 $spacing-4 0 0;
+
+  &:nth-child(even) {
+    border-left: 1px solid var(--border);
+    padding-left: $spacing-4;
+
+    @include lg {
+      padding-left: $spacing-6;
+    }
+  }
+
+  @include lg {
+    &:not(:first-child) {
+      border-left: 1px solid var(--border);
+      padding-left: $spacing-6;
+    }
+  }
+}
+
+.metricValue {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  color: var(--text-primary);
+}
+
+.metricLabel {
+  @include mono-label;
+  color: var(--text-muted);
+  max-width: 22ch;
+}
+
+// Services ticker
+.ticker {
+  border-top: 1px solid var(--border);
+  padding: $spacing-4 0;
+}
+
+.tickerItem {
+  display: inline-flex;
+  align-items: center;
+  font-family: $font-heading;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  font-weight: $font-weight-medium;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tickerSep {
+  color: var(--accent-ink);
+  margin: 0 $spacing-6;
+}

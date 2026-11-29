@@ -1,0 +1,49 @@
+@use '@/src/app/styles/variables' as *;
+
+.SectionHeading {
+  @include rule-line;
+  padding-top: $spacing-4;
+  margin-bottom: $spacing-12;
+
+  @include md {
+    margin-bottom: $spacing-16;
+  }
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-4;
+  margin-bottom: $spacing-6;
+}
+
+.number {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.title {
+  font-family: $font-heading;
+  font-size: $font-size-section;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text-primary);
+  max-width: 18ch;
+}
+
+.right {
+  .meta {
+    justify-content: flex-end;
+  }
+
+  .title {
+    margin-left: auto;
+    text-align: right;
+  }
+}

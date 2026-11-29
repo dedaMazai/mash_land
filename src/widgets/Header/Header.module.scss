@@ -1,0 +1,352 @@
+@use '@/src/app/styles/variables' as *;
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: $z-index-header;
+  padding: $spacing-4 0;
+  transition:
+    background-color $transition-normal $ease-default,
+    backdrop-filter $transition-normal $ease-default,
+    padding $transition-normal $ease-default,
+    box-shadow $transition-normal $ease-default;
+
+  &.scrolled {
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: $spacing-3 0;
+    box-shadow: 0 1px 0 var(--border);
+  }
+
+  &.menuOpen {
+    background-color: var(--bg-primary);
+    box-shadow: none;
+  }
+}
+
+// Прогресс чтения страницы — тонкая лаймовая линия по нижней кромке шапки
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity $transition-normal $ease-default;
+
+  .scrolled & {
+    opacity: 1;
+  }
+
+  .menuOpen & {
+    opacity: 0;
+  }
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-6;
+}
+
+// Logo
+.logo {
+  display: flex;
+  align-items: baseline;
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: opacity $transition-base $ease-default;
+  z-index: 10;
+
+  @include hover {
+    opacity: 0.85;
+  }
+}
+
+.logoText {
+  color: var(--text-primary);
+}
+
+.logoAccent {
+  color: var(--accent-ink);
+}
+
+.logoMark {
+  @include mono-label;
+  color: var(--text-muted);
+  margin-left: 3px;
+  align-self: flex-start;
+}
+
+// Desktop Navigation
+.nav {
+  display: none;
+
+  @include lg {
+    display: block;
+  }
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: $spacing-8;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navItem {
+  margin: 0;
+}
+
+.navLink {
+  position: relative;
+  @include mono-label;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: $spacing-2 0;
+  transition: color $transition-base $ease-default;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--text-primary);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform $transition-base $ease-default;
+  }
+
+  @include hover {
+    color: var(--text-primary);
+
+    &::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+}
+
+.navLinkActive {
+  color: var(--text-primary);
+
+  &::after {
+    display: none;
+  }
+}
+
+// Активный пункт: лаймовая черта, «переезжающая» между пунктами (layoutId)
+.navIndicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background-color: var(--accent);
+}
+
+// Actions
+.actions {
+  display: none;
+  align-items: center;
+  gap: $spacing-3;
+
+  @include lg {
+    display: flex;
+  }
+}
+
+.themeToggle {
+  // Custom styles if needed
+}
+
+.langSwitch {
+  // Custom styles if needed
+}
+
+.ctaButton {
+  // Custom styles if needed
+}
+
+// Mobile Menu Button
+.menuButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+
+  @include lg {
+    display: none;
+  }
+}
+
+.menuIcon {
+  position: relative;
+  width: 24px;
+  height: 18px;
+}
+
+.menuLine {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--text-primary);
+  transition:
+    transform $transition-base $ease-default,
+    opacity $transition-base $ease-default;
+
+  &:nth-child(1) {
+    top: 0;
+  }
+
+  &:nth-child(2) {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  &:nth-child(3) {
+    bottom: 0;
+  }
+
+  .menuButton.active & {
+    &:nth-child(1) {
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+    }
+
+    &:nth-child(3) {
+      bottom: 50%;
+      transform: translateY(50%) rotate(-45deg);
+    }
+  }
+}
+
+// Mobile Menu — full-screen takeover
+.mobileMenu {
+  position: fixed;
+  inset: 0;
+  // Под шапкой: кнопка-крестик остаётся видимой и кликабельной
+  z-index: $z-index-header - 1;
+  background-color: var(--bg-primary);
+  padding: calc($header-height-mobile + $spacing-10) $spacing-6 $spacing-6;
+  overflow-y: auto;
+
+  @include lg {
+    display: none;
+  }
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.mobileNavList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+}
+
+.mobileNavItem {
+  border-bottom: 1px solid var(--border);
+}
+
+.mobileNavClip {
+  display: block;
+  overflow: hidden;
+}
+
+.mobileNavReveal {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-4;
+  padding: $spacing-4 0;
+  will-change: transform;
+}
+
+.mobileNavIndex {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.mobileNavLink {
+  display: block;
+  font-family: $font-heading;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+}
+
+.mobileNavLinkActive {
+  color: var(--accent-ink);
+}
+
+.mobileCta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: $spacing-5 $spacing-6;
+  font-family: $font-heading;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: var(--accent-contrast);
+  background-color: var(--accent);
+  text-decoration: none;
+  transition: background-color $transition-base $ease-default;
+
+  @include hover {
+    background-color: var(--accent-hover);
+  }
+}
+
+.mobileActions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
+.mobileActionsRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}

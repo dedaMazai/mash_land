@@ -1,0 +1,22 @@
+@use '@/src/app/styles/variables' as *;
+
+.TextReveal {
+  margin: 0;
+}
+
+.lineWrap {
+  display: block;
+  overflow: hidden;
+  // Обрезка по строке, не по буквам с выносными элементами
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line {
+  display: block;
+  will-change: transform;
+}
+
+.accent {
+  color: var(--accent-ink);
+}

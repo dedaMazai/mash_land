@@ -1,0 +1,122 @@
+@use '@/src/app/styles/variables' as *;
+
+.Accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  border-top: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.trigger {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: $spacing-4;
+  width: 100%;
+  padding: $spacing-6 $spacing-2;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: color $transition-base $ease-default;
+
+  @include md {
+    gap: $spacing-8;
+    padding: $spacing-8 $spacing-4;
+  }
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.index {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.title {
+  font-family: $font-heading;
+  font-size: clamp(1.125rem, 2.2vw, 1.625rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+// Плюс из двух линий; в открытом состоянии поворачивается в крест
+.icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  align-self: center;
+  transition: transform $transition-normal $ease-default;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    margin-top: -1px;
+    background-color: currentColor;
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+
+  .open & {
+    transform: rotate(45deg);
+  }
+}
+
+// Плавное раскрытие на высоту контента через grid-template-rows
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows $transition-normal $ease-default;
+
+  .open & {
+    grid-template-rows: 1fr;
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.panelInner {
+  overflow: hidden;
+}
+
+.content {
+  padding: 0 $spacing-2 $spacing-8;
+  font-size: $font-size-base;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  max-width: 72ch;
+
+  @include md {
+    // Выравниваем текст ответа по колонке заголовка (после номера)
+    padding: 0 $spacing-4 $spacing-8 calc(#{$spacing-4} + 2ch + #{$spacing-8});
+  }
+}

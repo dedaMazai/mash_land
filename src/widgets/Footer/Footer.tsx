@@ -1,0 +1,134 @@
+"use client";
+
+import { useLocale, useTranslations } from 'next-intl';
+import { Container } from '@/src/shared/ui/Container';
+import { AnchorLink } from '@/src/shared/ui/AnchorLink';
+import { openCookieSettings } from '@/src/shared/ui/CookieConsent';
+import { CONTACTS, OPERATOR } from '@/src/shared/config';
+import cls from './Footer.module.scss';
+
+/**
+ * Footer - редакционный подвал: моно-навигация, контакты
+ * и огромный контурный wordmark КОД ОТКРЫТИЯ внизу
+ */
+export function Footer() {
+  const t = useTranslations('footer');
+  const locale = useLocale();
+  const tNav = useTranslations('nav');
+  const tA11y = useTranslations('a11y');
+  const currentYear = new Date().getFullYear();
+
+  const companyLinks = [
+    { label: t('links.about'), href: '/#about' },
+    { label: t('links.advantages'), href: '/#advantages' },
+    { label: t('links.faq'), href: '/#faq' },
+    { label: tNav('contact'), href: '/#contact' },
+  ];
+
+  const legalLinks = [
+    { label: t('links.privacy'), href: '/privacy_policy' },
+    { label: t('links.consent'), href: '/personal_data_consent' },
+  ];
+
+  const socialLinks = [
+    { name: 'Telegram', href: CONTACTS.telegramChannel, icon: <TelegramIcon /> },
+    { name: 'VK', href: CONTACTS.vk, icon: <VKIcon /> },
+  ];
+
+  return (
+    <footer className={cls.footer}>
+      <Container maxWidth="xxxl">
+        <div className={cls.topRow}>
+          <nav className={cls.nav} aria-label={tA11y('footerNav')}>
+            <div className={cls.navColumn}>
+              <span className={cls.navTitle}>{t('links.company')}</span>
+              <ul className={cls.navList}>
+                {companyLinks.map((link) => (
+                  <li key={link.href}>
+                    <AnchorLink href={link.href} className={cls.navLink}>{link.label}</AnchorLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+
+          <div className={cls.contacts}>
+            <a href={`mailto:${CONTACTS.email}`} className={cls.contactLink}>
+              {CONTACTS.email}
+            </a>
+            <a href={CONTACTS.phoneHref} className={cls.contactLink}>
+              {CONTACTS.phone}
+            </a>
+            <div className={cls.socialLinks}>
+              {socialLinks.map((social) => (
+                <a
+                  key={social.name}
+                  href={social.href}
+                  className={cls.socialLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={cls.metaRow}>
+          <address className={cls.address}>
+            {t('address')} · {t('hours')}
+          </address>
+          <span className={cls.copyright}>{t('copyright', { year: currentYear })}</span>
+          <span className={cls.madeWith}>{t('madeWith')}</span>
+        </div>
+
+        <div className={cls.legalRow}>
+          <span className={cls.operator}>
+            {t('operator', {
+              name: locale === 'ru' ? OPERATOR.shortNameRu : OPERATOR.shortNameEn,
+              inn: OPERATOR.inn,
+              ogrnip: OPERATOR.ogrnip,
+            })}
+          </span>
+          <ul className={cls.legalList}>
+            {legalLinks.map((link) => (
+              <li key={link.href}>
+                <AnchorLink href={link.href} className={cls.legalLink}>{link.label}</AnchorLink>
+              </li>
+            ))}
+            <li>
+              <button type="button" className={cls.legalLink} onClick={openCookieSettings}>
+                {t('links.cookieSettings')}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <p className={cls.disclaimer}>{t('disclaimer')}</p>
+      </Container>
+
+      <div className={cls.wordmarkWrap} aria-hidden="true">
+        <span className={cls.wordmark}>КОД ОТКРЫТИЯ</span>
+      </div>
+    </footer>
+  );
+}
+
+// Social Icons
+function TelegramIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+    </svg>
+  );
+}
+
+function VKIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.862-.525-2.049-1.714-1.033-1.01-1.49-1.135-1.744-1.135-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4 8.69 4 8.276c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.678.864 2.495 2.303 4.675 2.896 4.675.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.743c.372 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.254-1.406 2.151-3.574 2.151-3.574.119-.254.322-.491.762-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.203 1.253.745.847 1.32 1.558 1.473 2.049.17.475-.085.728-.576.728z"/>
+    </svg>
+  );
+}

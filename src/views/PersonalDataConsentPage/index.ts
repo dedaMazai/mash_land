@@ -1,0 +1,1 @@
+export { PersonalDataConsentView } from './PersonalDataConsentPage';
