@@ -16,6 +16,9 @@ import {
 import cls from '../AirportScene.module.scss';
 
 const MULLION_STEP = 24;
+/** Лента остекления этажа бэк-офиса */
+const BAND_INSET = 6;
+const BAND_H = 12;
 
 function mullions(x0: number, x1: number, y: number, z0: number, z1: number) {
   const lines: number[] = [];
@@ -206,21 +209,24 @@ export function Office({ dim, floors, litFloor }: OfficeProps) {
       {Array.from({ length: OFFICE_FLOORS }, (_, i) => {
         const z = i * OFFICE_FLOOR_H;
         const lit = i === litFloor;
+        const bandZ = z + BAND_INSET;
         return (
           <g key={i}>
             <Prism x={x} y={y} w={w} d={d} z={z} h={OFFICE_FLOOR_H} r={2} ink="hair" />
-            <Wall from={[x + 6, y + d]} to={[x + w - 6, y + d]} z={z + 5} h={10} tone={lit ? 'lit' : 'glass'} ink="hair" />
-            <Wall from={[x + w, y + d - 6]} to={[x + w, y + 6]} z={z + 5} h={10} tone={lit ? 'lit' : 'glass'} face="right" ink="hair" />
+            <Wall from={[x + 6, y + d]} to={[x + w - 6, y + d]} z={bandZ} h={BAND_H} tone={lit ? 'lit' : 'glass'} ink="hair" />
+            <Wall from={[x + w, y + d - 6]} to={[x + w, y + 6]} z={bandZ} h={BAND_H} tone={lit ? 'lit' : 'glass'} face="right" ink="hair" />
             {floors[i] && (
-              <IsoLabel at={[x + 9, y + d, z + 12.5]} face="left" size={6}>
+              // Подпись по центру своей ленты: базовая линия на трети высоты ленты
+              <IsoLabel at={[x + 12, y + d, bandZ + BAND_H * 0.3]} face="left" size={7}>
                 {floors[i]}
               </IsoLabel>
             )}
           </g>
         );
       })}
-      <Prism x={x - 4} y={y - 4} w={w + 8} d={d + 8} z={top} h={4} r={3} tone="navy" hatch={false} />
-      <Prism x={x + 20} y={y + 20} w={30} d={24} z={top + 4} h={8} r={2} ink="hair" />
+      {/* Лёгкая кровля вместо тяжёлой плиты */}
+      <Prism x={x - 2} y={y - 2} w={w + 4} d={d + 4} z={top} h={3} r={3} />
+      <Prism x={x + 18} y={y + 18} w={26} d={20} z={top + 3} h={7} r={2} ink="hair" />
     </IsoGroup>
   );
 }

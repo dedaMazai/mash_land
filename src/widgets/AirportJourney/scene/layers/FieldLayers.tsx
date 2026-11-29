@@ -405,34 +405,19 @@ export function ParkedCars({ showTarget }: { showTarget: boolean }) {
 
 export function ErpLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const top = OFFICE_FLOORS * OFFICE_FLOOR_H;
-  const fx = OFFICE.x + OFFICE.w + 10;
-  const fy = OFFICE.y + OFFICE.d - 20;
+  // Один стояк данных вдоль правого фасада вместо пунктиров с кругами
+  const rx = OFFICE.x + OFFICE.w + 8;
+  const ry = OFFICE.y + OFFICE.d / 2;
+  const riser: Vec3[] = [
+    [rx, ry, 2],
+    [rx, ry, top - 4],
+  ];
   return (
     <Layer active={active}>
-      <Beads
-        route={[
-          [fx, fy, 6],
-          [fx, fy, top - 6],
-        ]}
-        count={2}
-        speed={24}
-        tone="signal"
-        active={active}
-      />
-      <Beads
-        route={[
-          [fx + 8, fy - 30, top - 6],
-          [fx + 8, fy - 30, 6],
-        ]}
-        count={2}
-        speed={22}
-        tone="paper"
-        active={active}
-        phase={0.5}
-      />
-      <Pulse at={[OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, 0]} r={64} tone="brand" active={active} />
+      <IsoLine className={cls.dataLine} points={riser} />
+      <Beads route={riser} count={2} speed={26} size={4} tone="signal" track={false} active={active} />
       <Rise delay={0.3}>
-        <IsoTag at={[OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, top + 12]} tone="signal" lift={22}>
+        <IsoTag at={[OFFICE.x + 31, OFFICE.y + 28, top + 10]} tone="signal" lift={20}>
           {labels.departments.erp}
         </IsoTag>
       </Rise>

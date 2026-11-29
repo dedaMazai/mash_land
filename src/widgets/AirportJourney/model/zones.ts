@@ -130,7 +130,7 @@ export const PRODUCTS: readonly Product[] = [
   },
   {
     id: 'erp',
-    camera: { x: 1010, y: 40, w: 170, d: 150, h: 130 },
+    camera: { x: 1010, y: 40, w: 175, d: 150, h: 150 },
     focus: ['office'],
     hotspot: { ...OFFICE, h: OFFICE_TOP + 12 },
     pin: [OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, OFFICE_TOP + 34],
