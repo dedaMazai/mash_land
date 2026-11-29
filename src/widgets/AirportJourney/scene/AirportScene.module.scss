@@ -349,8 +349,10 @@ text.boardText {
   opacity: 1;
 }
 
+// Активная метка — графит с янтарной обводкой в обеих темах: --iso-ink ночью серый и сливается
 .pinOn .pinDot {
-  fill: var(--iso-ink);
+  fill: #131313;
+  stroke: var(--iso-signal);
 }
 
 .pinOn .pinNum {
