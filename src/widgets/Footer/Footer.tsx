@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { openCookieSettings } from '@/src/shared/ui/CookieConsent';
-import { CONTACTS, OPERATOR } from '@/src/shared/config';
+import { CONTACTS, OPERATOR, operatorIds } from '@/src/shared/config';
 import cls from './Footer.module.scss';
 
 /**
@@ -20,7 +20,8 @@ export function Footer() {
 
   const companyLinks = [
     { label: t('links.about'), href: '/#about' },
-    { label: t('links.advantages'), href: '/#advantages' },
+    { label: tNav('products'), href: '/#aodb' },
+    { label: t('links.documents'), href: '/#documents' },
     { label: t('links.faq'), href: '/#faq' },
     { label: tNav('contact'), href: '/#contact' },
   ];
@@ -30,10 +31,11 @@ export function Footer() {
     { label: t('links.consent'), href: '/personal_data_consent' },
   ];
 
+  // Соцсети без заданного адреса не показываются
   const socialLinks = [
     { name: 'Telegram', href: CONTACTS.telegramChannel, icon: <TelegramIcon /> },
     { name: 'VK', href: CONTACTS.vk, icon: <VKIcon /> },
-  ];
+  ].filter((link) => link.href.length > 0);
 
   return (
     <footer className={cls.footer}>
@@ -59,26 +61,28 @@ export function Footer() {
             <a href={CONTACTS.phoneHref} className={cls.contactLink}>
               {CONTACTS.phone}
             </a>
-            <div className={cls.socialLinks}>
-              {socialLinks.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  className={cls.socialLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.name}
-                >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
+            {socialLinks.length > 0 && (
+              <div className={cls.socialLinks}>
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    className={cls.socialLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.name}
+                  >
+                    {social.icon}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         <div className={cls.metaRow}>
           <address className={cls.address}>
-            {t('address')} · {t('hours')}
+            {t('address')}
           </address>
           <span className={cls.copyright}>{t('copyright', { year: currentYear })}</span>
           <span className={cls.madeWith}>{t('madeWith')}</span>
@@ -88,8 +92,7 @@ export function Footer() {
           <span className={cls.operator}>
             {t('operator', {
               name: locale === 'ru' ? OPERATOR.shortNameRu : OPERATOR.shortNameEn,
-              inn: OPERATOR.inn,
-              ogrnip: OPERATOR.ogrnip,
+              ids: operatorIds(locale === 'ru' ? 'ru' : 'en'),
             })}
           </span>
           <ul className={cls.legalList}>
@@ -105,6 +108,11 @@ export function Footer() {
             </li>
           </ul>
         </div>
+
+        <p className={cls.fraud} role="note">
+          <strong className={cls.fraudTitle}>{t('fraudTitle')}</strong>
+          {t('fraud')}
+        </p>
 
         <p className={cls.disclaimer}>{t('disclaimer')}</p>
       </Container>

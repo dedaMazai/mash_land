@@ -1,4 +1,4 @@
-import { OPERATOR } from '@/src/shared/config';
+import { OPERATOR, operatorIds } from '@/src/shared/config';
 import type { LegalDocument } from '@/src/shared/lib/legal';
 
 const email = { text: OPERATOR.email, href: `mailto:${OPERATOR.email}` };
@@ -34,7 +34,7 @@ export const privacyPolicyRu: LegalDocument = {
           text: [
             'Оператор персональных данных (далее — Оператор, мы): ',
             { strong: OPERATOR.fullNameRu },
-            `, ИНН ${OPERATOR.inn}, ОГРНИП ${OPERATOR.ogrnip}, ${OPERATOR.regionRu}. Адрес электронной почты для обращений по вопросам персональных данных: `,
+            `, ${operatorIds('ru')}, ${OPERATOR.regionRu}. Адрес электронной почты для обращений по вопросам персональных данных: `,
             email,
             '.',
           ],
@@ -391,7 +391,7 @@ export const privacyPolicyRu: LegalDocument = {
           type: 'paragraph',
           text: [
             { strong: OPERATOR.fullNameRu },
-            `. ИНН ${OPERATOR.inn}, ОГРНИП ${OPERATOR.ogrnip}. ${OPERATOR.regionRu}.`,
+            `. ${operatorIds('ru')}. ${OPERATOR.regionRu}.`,
           ],
         },
         {

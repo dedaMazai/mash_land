@@ -18,12 +18,12 @@ const CONSENT_VERSION_PATTERN = /^\d{1,3}\.\d{1,3}$/;
 
 // Темы обращения из формы — только из белого списка
 const TOPIC_LABELS: Record<string, string> = {
-  web: 'Сайт / веб-платформа',
-  mobile: 'Мобильное приложение',
-  design: 'UI/UX дизайн',
-  consulting: 'Аудит и консалтинг',
-  outsourcing: 'Усиление команды',
-  ai: 'Внедрение AI',
+  aos: 'AOS: AODB, ресурсы, информирование, моделирование',
+  coreon: 'Coreon: планирование задач и смен',
+  gis: 'ГИС аэропорта',
+  rosa: 'РОСА: события и сбойные ситуации',
+  parking: 'Копаркинг',
+  erp: '1С / SAP / поддержка ИС',
 };
 
 function parseTopics(raw: unknown): string[] {

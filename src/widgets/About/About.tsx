@@ -9,24 +9,30 @@ import { AnimatedNumber } from '@/src/shared/ui/AnimatedNumber';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './About.module.scss';
 
+// Показатели продуктов с cd-it.ru
 const STATS = [
-  { key: 'years', value: 5, suffix: '+' },
-  { key: 'projects', value: 50, suffix: '+' },
-  { key: 'clients', value: 30, suffix: '+' },
-  { key: 'experts', value: 15, suffix: '+' },
+  { key: 'modules', value: 10, suffix: '' },
+  { key: 'refresh', value: 3, suffix: '' },
+  { key: 'accuracy', value: 1, suffix: '%' },
+  { key: 'support', value: 24, suffix: '/7' },
 ] as const;
+
+interface AboutProps {
+  number: string;
+}
 
 /**
  * About - о компании: описание, миссия крупной pull-quote
  * и композиция из анимированных цифр
  */
-export function About() {
+export function About({ number }: AboutProps) {
   const t = useTranslations('about');
+  const details = t.raw('details') as string[];
 
   return (
     <Section id="about" className={cls.about} padding="lg">
       <Container maxWidth="xxxl">
-        <SectionHeading number="07" kicker={t('subtitle')} title={t('title')} />
+        <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
 
         <div className={cls.grid}>
           <motion.p
@@ -49,6 +55,22 @@ export function About() {
             {t('mission')}
           </motion.blockquote>
         </div>
+
+        <ul className={cls.details}>
+          {details.map((item, index) => (
+            <motion.li
+              key={item}
+              className={cls.detail}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={viewportOnce}
+              transition={{ duration: 0.5, delay: 0.05 * index, ease: EASE_EDITORIAL }}
+            >
+              <span className={cls.detailIndex}>{String(index + 1).padStart(2, '0')}</span>
+              {item}
+            </motion.li>
+          ))}
+        </ul>
 
         <div className={cls.stats}>
           {STATS.map((stat) => (

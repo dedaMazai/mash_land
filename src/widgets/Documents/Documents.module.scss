@@ -1,0 +1,104 @@
+@use '@/src/app/styles/variables' as *;
+
+$card-min-h: 260px;
+
+.documents {
+  background: var(--bg-primary);
+}
+
+.head {
+  display: grid;
+  gap: $spacing-6;
+  margin-bottom: $spacing-12;
+
+  @include lg {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.lead {
+  max-width: 48ch;
+  font-size: $font-size-lg;
+}
+
+.grid {
+  display: grid;
+  gap: $spacing-4;
+  list-style: none;
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include xl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  height: 100%;
+  min-height: $card-min-h;
+  padding: $spacing-6;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--iso-ink);
+  border-radius: $radius-xl;
+  box-shadow: 0 2px 0 var(--iso-ink);
+  transition:
+    transform $transition-base $ease-default,
+    box-shadow $transition-base $ease-default;
+
+  @include hover {
+    color: var(--text-primary);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 var(--iso-ink);
+  }
+}
+
+.code {
+  font-family: $font-heading;
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.03em;
+  color: var(--brand-ink);
+}
+
+.title {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+}
+
+.docs {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: var(--text-muted);
+  line-height: $line-height-relaxed;
+}
+
+.open {
+  @include mono-label;
+  display: inline-flex;
+  gap: $spacing-1;
+  color: var(--accent-ink);
+}
+
+.procurement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2 $spacing-4;
+  margin-top: $spacing-8;
+  padding-top: $spacing-6;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.procurementLabel {
+  @include mono-label;
+  color: var(--text-muted);
+}

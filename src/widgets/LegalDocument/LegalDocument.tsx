@@ -75,10 +75,12 @@ export const LegalDocument: FC<LegalDocumentProps> = (props) => {
               <dt>{t('inn')}</dt>
               <dd>{OPERATOR.inn}</dd>
             </div>
-            <div>
-              <dt>{t('ogrnip')}</dt>
-              <dd>{OPERATOR.ogrnip}</dd>
-            </div>
+            {OPERATOR.ogrn && (
+              <div>
+                <dt>{t('ogrn')}</dt>
+                <dd>{OPERATOR.ogrn}</dd>
+              </div>
+            )}
             <div>
               <dt>{t('email')}</dt>
               <dd>

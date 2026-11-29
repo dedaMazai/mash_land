@@ -38,26 +38,27 @@
     "closeMenu": "Close menu"
   },
   "about": {
-    "title": "About",
+    "title": "About us",
     "subtitle": "Who we are",
-    "description": "Kod Otkrytiya is an engineering team building software for airports.",
-    "mission": "We make airports run precisely and predictably.",
+    "description": "Kod Otkrytiya is the IT company supporting Sheremetyevo Airport. We build a digital ecosystem that runs airport operations automatically by processing large volumes of data. Our projects help clients optimise processes, cut costs and improve efficiency.",
+    "mission": "We make Sheremetyevo Airport run precisely, predictably and without waste.",
+    "details": [
+      "A team of experienced engineers who know airport processes in depth",
+      "A tailored approach: we adapt solutions to each enterprise's needs",
+      "OKVED 62.01 — software development; IT activities per the Ministry of Digital Development list"
+    ],
     "stats": {
-      "years": {
-        "value": "",
-        "label": "years of experience"
+      "modules": {
+        "label": "products and modules"
       },
-      "projects": {
-        "value": "",
-        "label": "projects"
+      "refresh": {
+        "label": "seconds — board refresh"
       },
-      "clients": {
-        "value": "",
-        "label": "airports"
+      "accuracy": {
+        "label": "AI forecast deviation"
       },
-      "experts": {
-        "value": "",
-        "label": "specialists"
+      "support": {
+        "label": "system support"
       }
     }
   },
@@ -66,39 +67,39 @@
     "subtitle": "Our strengths",
     "items": {
       "expertise": {
-        "title": "Industry expertise",
-        "description": "We understand airport processes and aviation requirements."
+        "title": "We know airports from the inside",
+        "description": "We work at Sheremetyevo every day — processes, regulations and peak loads are not theory to us."
       },
       "fullCycle": {
         "title": "Full cycle",
-        "description": "From analysis and design to implementation and support."
+        "description": "Business analysis, architecture, development, rollout, training and support — by one team."
       },
       "ai": {
-        "title": "Data & analytics",
-        "description": "Decisions based on operational data."
+        "title": "Data and AI",
+        "description": "Forecast models with about 1% deviation from actuals and a digital twin a year ahead."
       },
       "flexibleTeams": {
-        "title": "Flexible team",
-        "description": "Team composition tailored to project scope."
+        "title": "Integrates with everything",
+        "description": "AODB links airport and vendor systems into one picture, with no manual reconciliation."
       },
       "custom": {
-        "title": "Custom solutions",
-        "description": "Adapted to each airport's infrastructure."
+        "title": "No-code configuration",
+        "description": "Information rules and Coreon business processes change in visual editors, without releases."
       },
       "transparency": {
-        "title": "Transparency",
-        "description": "Regular demos and clear stage reporting."
+        "title": "Installed by our team",
+        "description": "Our engineers deploy the software. No installation is needed on the client side."
       },
       "support": {
         "title": "24/7 support",
-        "description": "We support systems in continuous operation."
+        "description": "Monitoring, DBMS maintenance, updates and incident handling in non-stop operation."
       }
     }
   },
   "contact": {
-    "title": "Shall we talk?",
-    "tagline": "Tell us about your task — we'll come back with a plan and estimate.",
-    "location": "Moscow, Russia",
+    "title": "Let's talk about your airport",
+    "tagline": "Tell us about your task — we'll prepare a solution presentation and a rollout estimate.",
+    "location": "47A Pokrovka St., Moscow",
     "form": {
       "methodEmail": "Email",
       "methodTelegram": "Telegram",
@@ -137,14 +138,14 @@
       "telegramDescription": "Fast and convenient way to communicate. We usually respond within an hour during business hours.",
       "telegramButton": "Open Telegram",
       "methodLabel": "Contact method",
-      "topicsLabel": "What do you need?",
+      "topicsLabel": "What are you interested in?",
       "topics": {
-        "web": "Airport resource management",
-        "mobile": "Passenger services",
-        "design": "Information displays",
-        "consulting": "Integration",
-        "outsourcing": "Support",
-        "ai": "Analytics"
+        "aos": "AOS: AODB, resources, passenger info",
+        "coreon": "Coreon: tasks and shifts",
+        "gis": "GIS",
+        "rosa": "ROSA: events",
+        "parking": "Coparking",
+        "erp": "1C / SAP / IS support"
       },
       "privacyRequired": "We can’t accept the request without consent to data processing",
       "requiredNote": "— required fields. We reply within one business day.",
@@ -152,7 +153,8 @@
       "errorValidation": "Please check the form: some fields look invalid.",
       "errorNetwork": "Couldn't send — looks like the connection dropped. Your data is saved; try again or message us on Telegram.",
       "policyNote": "How we handle data is described in our <link>Privacy Policy</link>.",
-      "captchaUnavailable": "Couldn’t load spam protection — a browser extension may be blocking it. Disable the blocker for this site or message us on Telegram — your form data is saved."
+      "captchaUnavailable": "Couldn’t load spam protection — a browser extension may be blocking it. Disable the blocker for this site or message us on Telegram — your form data is saved.",
+      "successUrgentPhone": "Urgent? Give us a call"
     },
     "responseTime": "We reply within one business day"
   },
@@ -164,15 +166,16 @@
       "company": "Company",
       "consent": "Personal data consent",
       "cookieSettings": "Cookie settings",
-      "advantages": "Why us",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "documents": "Documentation"
     },
-    "address": "Moscow, Russia",
-    "hours": "Mon–Fri 10:00–19:00",
+    "address": "47A Pokrovka St., Moscow 101000",
     "copyright": "© {year} Kod Otkrytiya. All rights reserved.",
     "disclaimer": "The materials on this site do not constitute a public offer",
     "madeWith": "",
-    "operator": "{name} · TIN {inn} · OGRN {ogrnip}"
+    "operator": "{name} · {ids}",
+    "fraudTitle": "Notice",
+    "fraud": "Kod Otkrytiya LLC does not sign paid internship contracts with individuals. Such offers, including from codofdis.ru, are made by fraudsters; a police report was filed in Moscow on 26 Sep 2025."
   },
   "cookieConsent": {
     "message": "Necessary cookies are always on. Analytics (Yandex Metrica) runs only with your consent.",
@@ -219,20 +222,28 @@
     "subtitle": "Short and to the point",
     "items": [
       {
-        "q": "Which systems do you work with?",
-        "a": "We build and integrate resource management, passenger information and ground handling systems."
+        "q": "How is the software installed?",
+        "a": "Our systems are complex, so Kod Otkrytiya engineers deploy them. No installation is needed on the user side."
       },
       {
-        "q": "Can you integrate with existing infrastructure?",
-        "a": "Yes, integration with the airport's existing systems is part of every project."
+        "q": "How much does a rollout cost?",
+        "a": "Pricing is calculated individually, depending on the modules, the size of the enterprise and the integrations. Send a request and we'll prepare an estimate and a presentation."
       },
       {
-        "q": "Do you provide post-launch support?",
-        "a": "Yes, we maintain the systems and provide 24/7 support."
+        "q": "Can you integrate with existing systems?",
+        "a": "Yes. AODB and Coreon integrate with external planning, accounting and control systems: HR, waybills, medical checks, access control and others."
       },
       {
-        "q": "Do you sign NDAs?",
-        "a": "Yes, before discussing project details."
+        "q": "Are the solutions only for airports?",
+        "a": "GIS and Coparking fit large industrial plants, railways and city infrastructure, and the 1C competence centre works with transport, real estate and retail."
+      },
+      {
+        "q": "Do you support systems after launch?",
+        "a": "Yes: monitoring, DBMS maintenance, updates, account administration, incident handling and user training."
+      },
+      {
+        "q": "Do you sign internship contracts with individuals?",
+        "a": "No. Kod Otkrytiya LLC does not sign paid internship contracts with individuals. Such offers, including from codofdis.ru, are made by fraudsters."
       }
     ]
   },
@@ -243,7 +254,6 @@
     "print": "Print / PDF",
     "operator": "Operator",
     "inn": "INN",
-    "ogrnip": "OGRNIP",
     "email": "Email",
     "toc": "Contents",
     "sectionLink": "Link to section “{title}”",
@@ -259,7 +269,8 @@
         "title": "Consent to Personal Data Processing",
         "description": "Consent to personal data processing when submitting a request on the Kod Otkrytiya website: purposes, data, term and how to withdraw."
       }
-    }
+    },
+    "ogrn": "OGRN"
   },
   "journey": {
     "aria": "Interactive airport map: Kod Otkrytiya products by department",
@@ -619,5 +630,40 @@
         ]
       }
     }
+  },
+  "documents": {
+    "title": "Documentation",
+    "subtitle": "Specifications and manuals",
+    "lead": "Functional specifications and operating manuals for our systems are published on the company website (in Russian).",
+    "open": "Open",
+    "items": [
+      {
+        "code": "AOS",
+        "title": "Airport operations information system",
+        "docs": "Functional specification · Assumptions · Schedule · Dispatching · Simulation · Passenger information",
+        "href": "https://cd-it.ru/documents/aos"
+      },
+      {
+        "code": "GIS",
+        "title": "Airport geographic information system",
+        "docs": "Functional specification · Dispatching · Mobile app · Bird control · Assumptions",
+        "href": "https://cd-it.ru/documents/gis"
+      },
+      {
+        "code": "Coreon",
+        "title": "Operational resource management",
+        "docs": "Functional specification · Assumptions · Dispatching · Mobile app",
+        "href": "https://cd-it.ru/documents/coreon"
+      },
+      {
+        "code": "ROSA",
+        "title": "Airport event registration and handling",
+        "docs": "System description and rollout procedure",
+        "href": "https://cd-it.ru/documents/rosa"
+      }
+    ],
+    "procurement": "Procurement",
+    "procurementText": "Procurement regulations and procurement plan of Kod Otkrytiya LLC",
+    "procurementHref": "https://cd-it.ru/documents"
   }
 }

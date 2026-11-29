@@ -21,7 +21,11 @@ const ADVANTAGE_KEYS = [
  * Advantages - манифест: sticky-заголовок слева,
  * нумерованные тезисы с линиями-разделителями справа
  */
-export function Advantages() {
+interface AdvantagesProps {
+  number: string;
+}
+
+export function Advantages({ number }: AdvantagesProps) {
   const t = useTranslations('advantages');
 
   return (
@@ -37,7 +41,7 @@ export function Advantages() {
               transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
             >
               <div className={cls.meta}>
-                <span className={cls.number}>06</span>
+                <span className={cls.number}>{number}</span>
                 <span className={cls.kicker}>{t('subtitle')}</span>
               </div>
               <h2 className={cls.title}>{t('title')}</h2>
@@ -54,7 +58,7 @@ export function Advantages() {
                 viewport={viewportOnce}
                 transition={{ duration: 0.5, delay: 0.05, ease: EASE_EDITORIAL }}
               >
-                <span className={cls.itemIndex}>05.{index + 1}</span>
+                <span className={cls.itemIndex}>{`${number}.${index + 1}`}</span>
                 <div className={cls.itemBody}>
                   <h3 className={cls.itemTitle}>{t(`items.${key}.title`)}</h3>
                   <p className={cls.itemDescription}>{t(`items.${key}.description`)}</p>

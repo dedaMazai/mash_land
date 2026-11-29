@@ -43,6 +43,33 @@
 }
 
 // Композиция цифр
+.details {
+  display: grid;
+  gap: $spacing-4;
+  margin-top: $spacing-12;
+  list-style: none;
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $spacing-6;
+  }
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding-top: $spacing-4;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+}
+
+.detailIndex {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

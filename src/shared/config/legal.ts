@@ -9,13 +9,22 @@ export const OPERATOR = {
   shortNameRu: 'ООО «Код открытия»',
   fullNameEn: 'Kod Otkrytiya LLC',
   shortNameEn: 'Kod Otkrytiya LLC',
-  inn: '0000000000', // TODO
-  ogrnip: '0000000000000', // TODO
-  regionRu: 'г. Москва',
-  regionEn: 'Moscow, Russia',
+  inn: '9704032083',
+  /** ОГРН юрлица; пустая строка — не выводится в документах */
+  ogrn: '',
+  okved: '62.01',
+  regionRu: '101000, г. Москва, ул. Покровка, д. 47А',
+  regionEn: '47A Pokrovka St., Moscow 101000, Russia',
   email: CONTACTS.email,
   site: 'cd-it.ru',
 } as const;
+
+/** Регистрационные номера оператора одной строкой: «ИНН …, ОГРН …» */
+export function operatorIds(locale: 'ru' | 'en'): string {
+  const inn = locale === 'ru' ? `ИНН ${OPERATOR.inn}` : `Taxpayer ID (INN) ${OPERATOR.inn}`;
+  if (!OPERATOR.ogrn) return inn;
+  return locale === 'ru' ? `${inn}, ОГРН ${OPERATOR.ogrn}` : `${inn}, OGRN ${OPERATOR.ogrn}`;
+}
 
 export interface LegalVersion {
   version: string;

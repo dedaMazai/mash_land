@@ -11,7 +11,7 @@ import { Section } from '@/src/shared/ui/Section';
 import { Toast } from '@/src/shared/ui/Toast';
 import { Marquee } from '@/src/shared/ui/Marquee';
 import { TextReveal } from '@/src/shared/ui/TextReveal';
-import { CONTACTS, IS_STATIC_EXPORT, PD_CONSENT_VERSION } from '@/src/shared/config';
+import { CONTACTS, HAS_TELEGRAM, IS_STATIC_EXPORT, PD_CONSENT_VERSION } from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Contact.module.scss';
@@ -27,7 +27,7 @@ type FieldName = keyof FormData | 'privacy';
 type FormErrors = Partial<Record<FieldName, string>>;
 
 /** Темы обращения — чипы над формой. Совпадают со slug услуг + отдельное AI-направление */
-export const CONTACT_TOPICS = ['web', 'mobile', 'design', 'consulting', 'outsourcing', 'ai'] as const;
+export const CONTACT_TOPICS = ['aos', 'coreon', 'gis', 'rosa', 'parking', 'erp'] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
 function isContactTopic(value: string): value is ContactTopic {
@@ -201,15 +201,22 @@ function SuccessState({ requestId, sentAt, topics, onReset, t }: SuccessStatePro
         )}
 
         <motion.div className={cls.successActions} {...appear(1.15)}>
-          <a
-            href={CONTACTS.telegramManager}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cls.successTelegram}
-          >
-            <TelegramIcon />
-            {t('form.successUrgent')}
-          </a>
+          {HAS_TELEGRAM ? (
+            <a
+              href={CONTACTS.telegramManager}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cls.successTelegram}
+            >
+              <TelegramIcon />
+              {t('form.successUrgent')}
+            </a>
+          ) : (
+            <a href={CONTACTS.phoneHref} className={cls.successTelegram}>
+              <PhoneIcon />
+              {t('form.successUrgentPhone')}
+            </a>
+          )}
           <button type="button" className={cls.successReset} onClick={onReset}>
             {t('form.sendAnother')}
           </button>
@@ -292,7 +299,7 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
   const tA11y = useTranslations('a11y');
   const locale = useLocale();
   // В статическом зеркале нет /api/contact — заявки только через Telegram
-  const [contactMethod, setContactMethod] = useState<ContactMethod>(IS_STATIC_EXPORT ? 'telegram' : 'email');
+  const [contactMethod, setContactMethod] = useState<ContactMethod>(IS_STATIC_EXPORT && HAS_TELEGRAM ? 'telegram' : 'email');
   const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
   const [topics, setTopics] = useState<ContactTopic[]>(() => [...defaultTopics]);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
@@ -637,12 +644,14 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
                   <span className={cls.detailLink}>{CONTACTS.phone}</span>
                 </a>
               </li>
-              <li>
-                <a href={CONTACTS.telegramManager} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
-                  <TelegramIcon />
-                  <span className={cls.detailLink}>{CONTACTS.telegramManagerHandle}</span>
-                </a>
-              </li>
+              {HAS_TELEGRAM && (
+                <li>
+                  <a href={CONTACTS.telegramManager} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
+                    <TelegramIcon />
+                    <span className={cls.detailLink}>{CONTACTS.telegramManagerHandle}</span>
+                  </a>
+                </li>
+              )}
               <li>
                 <a href={CONTACTS.mapUrl} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
                   <LocationIcon />
@@ -665,7 +674,7 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            {!IS_STATIC_EXPORT && (
+            {!IS_STATIC_EXPORT && HAS_TELEGRAM && (
               <div
                 className={cls.methodTabs}
                 role="tablist"
@@ -714,8 +723,8 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
             <div
               className={cls.formContent}
               id="contact-panel"
-              role={IS_STATIC_EXPORT ? undefined : 'tabpanel'}
-              aria-labelledby={IS_STATIC_EXPORT ? undefined : contactMethod === 'email' ? 'contact-tab-email' : 'contact-tab-telegram'}
+              role={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : 'tabpanel'}
+              aria-labelledby={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : contactMethod === 'email' ? 'contact-tab-email' : 'contact-tab-telegram'}
               inert={showSuccess}
             >
               <AnimatePresence mode="wait">

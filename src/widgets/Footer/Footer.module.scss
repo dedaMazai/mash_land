@@ -215,3 +215,22 @@
   opacity: 0.35;
   transform: translateY(18%);
 }
+
+.fraud {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  margin: $spacing-6 0 $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  font-size: $font-size-sm;
+  line-height: $line-height-relaxed;
+  color: var(--text-secondary);
+  background: var(--warning-bg);
+  border-left: 3px solid var(--warning);
+  border-radius: $radius-md;
+}
+
+.fraudTitle {
+  @include mono-label;
+  color: var(--text-primary);
+}
