@@ -33,7 +33,7 @@ export const OFFICE: Box = { x: 1040, y: 60, w: 110, d: 100, h: 0 };
 export const OFFICE_FLOORS = 5;
 export const OFFICE_FLOOR_H = 20;
 
-export const ROAD = { x: 0, y: 220, w: 1320, d: 30 } as const;
+export const ROAD = { x: 0, y: 218, w: 1320, d: 42 } as const;
 
 export const HUB: Box = { x: 140, y: 290, w: 110, d: 100, h: 40 };
 export const TERMINAL: Box = { x: 300, y: 280, w: 600, d: 120, h: 44 };

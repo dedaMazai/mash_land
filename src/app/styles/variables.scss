@@ -23,13 +23,12 @@ $gray-800: #262626;
 $gray-900: #171717;
 $gray-950: #0A0A0A;
 
-// Accent colors — бренд-навигатор + сигнальный оранжевый
+// Accent colors — палитра Шереметьево (svo.su): янтарь + графит
 // Рантайм-цвета берутся из CSS-переменных (globals.css), здесь — для SCSS-расчётов
-$brand-navy: #00063C;
-$brand-ink: #1B2A8C;
-$accent-signal: #FF5B1F;
-$accent-signal-hover: #FF7038;
-$accent-signal-ink: #B83A08;
+$brand-graphite: #131313;
+$accent-amber: #FFAC02;
+$accent-amber-hover: #FFBE38;
+$accent-amber-deep: #E07500;
 $accent-green: #10B981;
 $accent-green-light: #34D399;
 
@@ -143,8 +142,8 @@ $shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 $shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
 
 // Glow effects for dark theme (legacy — flat editorial style avoids glows)
-$glow-accent: 0 0 20px rgba(255, 91, 31, 0.2);
-$glow-accent-lg: 0 0 40px rgba(255, 91, 31, 0.25);
+$glow-accent: 0 0 20px rgba(255, 172, 2, 0.2);
+$glow-accent-lg: 0 0 40px rgba(255, 172, 2, 0.25);
 
 // ===================
 // Transitions
@@ -352,8 +351,8 @@ $header-height-mobile: 64px;
 $background-color: $gray-950;
 $text-primary: $gray-50;
 $text-secondary: $gray-400;
-$accent-color: $accent-signal;
-$primary-color: $brand-navy;
+$accent-color: $accent-amber;
+$primary-color: $brand-graphite;
 $secondary-color: $gray-700;
 
 // Container max-width aliases

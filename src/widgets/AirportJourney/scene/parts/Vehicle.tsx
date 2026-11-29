@@ -23,6 +23,8 @@ interface Spec {
 }
 
 const Z_WEIGHT = 10;
+/** Техника крупнее «реального» масштаба — чтобы на крупных планах её было видно */
+const SCALE = 1.5;
 
 const SPECS: Record<VehicleKind, Spec> = {
   tug: {
@@ -81,16 +83,28 @@ export function Vehicle({ kind, pose, tone }: VehicleProps) {
   return (
     <g>
       {sorted.map((part, index) => {
-        const a = part.u0 * pose.sign;
-        const b = part.u1 * pose.sign;
+        const a = part.u0 * SCALE * pose.sign;
+        const b = part.u1 * SCALE * pose.sign;
+        const half = part.half * SCALE;
         const lo = Math.min(a, b);
         const len = Math.abs(b - a);
         const box =
           pose.axis === 'x'
-            ? { x: lo, y: -part.half, w: len, d: part.half * 2 }
-            : { x: -part.half, y: lo, w: part.half * 2, d: len };
+            ? { x: lo, y: -half, w: len, d: half * 2 }
+            : { x: -half, y: lo, w: half * 2, d: len };
         const partTone = index === 0 && tone && kind === 'car' ? tone : part.tone;
-        return <Prism key={index} {...box} z={part.z} h={part.h} r={part.r} tone={partTone} ink="hair" hatch={false} />;
+        return (
+          <Prism
+            key={index}
+            {...box}
+            z={part.z * SCALE}
+            h={part.h * SCALE}
+            r={part.r === undefined ? undefined : part.r * SCALE}
+            tone={partTone}
+            ink="hair"
+            hatch={false}
+          />
+        );
       })}
     </g>
   );

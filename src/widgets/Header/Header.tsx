@@ -27,7 +27,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { key: 'products', href: '/#aodb', spy: 'journey' },
+  { key: 'products', href: '/#journey' },
   { key: 'about', href: '/#about' },
   { key: 'documents', href: '/#documents' },
   { key: 'faq', href: '/#faq' },

@@ -20,7 +20,7 @@ export function Footer() {
 
   const companyLinks = [
     { label: t('links.about'), href: '/#about' },
-    { label: tNav('products'), href: '/#aodb' },
+    { label: tNav('products'), href: '/#journey' },
     { label: t('links.documents'), href: '/#documents' },
     { label: t('links.faq'), href: '/#faq' },
     { label: tNav('contact'), href: '/#contact' },

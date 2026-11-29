@@ -1,4 +1,4 @@
-export { IsoScene, FLOOR_GRID } from './IsoScene';
+export { IsoScene } from './IsoScene';
 export type { IsoSceneProps } from './IsoScene';
 export {
   Extrude,

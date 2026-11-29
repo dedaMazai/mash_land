@@ -1,8 +1,8 @@
 @use '@/src/app/styles/variables' as *;
 
-$layer-fade: 0.6s;
+$layer-fade-out: 0.3s;
+$layer-fade-in: 0.5s;
 $roof-lift: -190px;
-$grain-size: 180px;
 
 .stage {
   position: relative;
@@ -11,18 +11,6 @@ $grain-size: 180px;
   overflow: hidden;
   background: var(--iso-floor);
   transition: background-color $transition-slow;
-
-  // Зерно бумаги: статичная текстура поверх сцены, не перерисовывается при движении камеры
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.15 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: $grain-size $grain-size;
-    // Без mix-blend-mode: смешивание на каждом кадре вдвое снижало FPS
-    opacity: var(--iso-grain-opacity);
-  }
 }
 
 .svg {
@@ -40,15 +28,15 @@ $grain-size: 180px;
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity $layer-fade ease,
-    visibility 0s linear $layer-fade;
+    opacity $layer-fade-out ease,
+    visibility 0s linear $layer-fade-out;
 }
 
 .layerOn {
   opacity: 1;
   visibility: visible;
   transition:
-    opacity $layer-fade ease 0.25s,
+    opacity $layer-fade-in ease,
     visibility 0s linear 0s;
 }
 
@@ -233,4 +221,123 @@ text.boardText {
   100% {
     opacity: 1;
   }
+}
+
+// ===================
+// Карта кликов
+// ===================
+
+.hotspot {
+  cursor: pointer;
+}
+
+.hotspotArea {
+  fill: var(--iso-signal);
+  fill-opacity: 0;
+  stroke: none;
+  pointer-events: all;
+  transition: fill-opacity 0.25s ease;
+}
+
+.hotspotRim {
+  fill: none;
+  stroke: var(--iso-signal);
+  stroke-width: 2.5px;
+  stroke-dasharray: 6 5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.hotspotOn .hotspotArea {
+  fill-opacity: 0.18;
+}
+
+.hotspotOn .hotspotRim {
+  opacity: 1;
+}
+
+.pin {
+  cursor: pointer;
+  outline: none;
+  // Постоянный экранный размер — масштаб обратный зуму камеры, вокруг точки метки
+  transform-box: view-box;
+  transform-origin: var(--ox, 0) var(--oy, 0);
+  scale: calc(var(--pin-k) / var(--zoom, 1));
+  transition: scale 0.2s ease;
+
+  // На телефоне карта мельче — метки тоже компактнее
+  --pin-k: 0.72;
+
+  @include lg {
+    --pin-k: 1;
+  }
+}
+
+.pinOn {
+  scale: calc(var(--pin-k) * 1.12 / var(--zoom, 1));
+}
+
+.pinGhost {
+  pointer-events: none;
+}
+
+// Подпись видна только у копии поверх соседей — у самой метки она скрыта, чтобы не двоилась
+// opacity, а не visibility: скрытая плашка должна оставаться «кликабельной», иначе наведение мерцает
+.pinOn:not(.pinGhost) .pinLabel,
+.pinOn:not(.pinGhost) .pinName {
+  opacity: 0;
+}
+
+.pinStem {
+  stroke: var(--iso-ink);
+  stroke-width: 1.5px;
+}
+
+.pinLabel {
+  fill: var(--iso-signal);
+  stroke: var(--iso-ink);
+  stroke-width: 1.2px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.pinName {
+  fill: #131313;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-family: $font-body;
+  font-size: 13px;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0;
+}
+
+.pinDot {
+  fill: var(--iso-signal);
+  stroke: var(--iso-ink);
+  stroke-width: 1.5px;
+}
+
+.pinNum {
+  fill: #131313;
+  font-family: $font-mono;
+  font-size: 13px;
+  font-weight: $font-weight-bold;
+}
+
+.pinOn .pinLabel,
+.pin:focus-visible .pinLabel,
+.pinOn .pinName,
+.pin:focus-visible .pinName {
+  opacity: 1;
+}
+
+.pinOn .pinDot {
+  fill: var(--iso-ink);
+}
+
+.pinOn .pinNum {
+  fill: var(--iso-signal);
 }

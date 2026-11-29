@@ -3,7 +3,7 @@
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, Wall } from '@/src/shared/ui/Iso';
 import type { Vec3 } from '@/src/shared/lib/iso';
-import { APRON, STANDS, STAND_CENTER_Y, TERMINAL } from '../../model/layout';
+import { TERMINAL } from '../../model/layout';
 import type { SceneLabels } from '../../model/labels';
 import { Layer, Rise, useStepper } from './common';
 import cls from '../AirportScene.module.scss';
@@ -13,9 +13,9 @@ import cls from '../AirportScene.module.scss';
 // ===================
 
 const SLICE_Z = TERMINAL.h + 20;
-const BOARD_H = 34;
+const BOARD_H = 54;
 const BOARD_ROWS = 4;
-const ROW_STEP = 7;
+const ROW_STEP = 10;
 const FLIP_MS = 3000;
 
 const FLIGHTS = [
@@ -28,15 +28,15 @@ const FLIGHTS = [
   ['SU 1812', 'MRV', '12:05'],
 ] as const;
 
+// Два крупных табло в кадре крупного плана
 const BOARDS = [
-  { x0: TERMINAL.x + 50, x1: TERMINAL.x + 170, y: TERMINAL.y + 54 },
-  { x0: TERMINAL.x + 240, x1: TERMINAL.x + 360, y: TERMINAL.y + 54 },
-  { x0: TERMINAL.x + 430, x1: TERMINAL.x + 550, y: TERMINAL.y + 54 },
+  { x0: TERMINAL.x + 60, x1: TERMINAL.x + 200, y: TERMINAL.y + 50 },
+  { x0: TERMINAL.x + 230, x1: TERMINAL.x + 370, y: TERMINAL.y + 50 },
 ] as const;
 
 const SPEAKERS: readonly Vec3[] = [
-  [TERMINAL.x + 205, TERMINAL.y + 90, SLICE_Z],
-  [TERMINAL.x + 395, TERMINAL.y + 90, SLICE_Z],
+  [TERMINAL.x + 130, TERMINAL.y + 92, SLICE_Z],
+  [TERMINAL.x + 300, TERMINAL.y + 92, SLICE_Z],
 ];
 
 const PAX_ROUTES: readonly (readonly Vec3[])[] = [
@@ -46,9 +46,9 @@ const PAX_ROUTES: readonly (readonly Vec3[])[] = [
     [TERMINAL.x + 290, TERMINAL.y + 100, SLICE_Z + 1],
   ],
   [
-    [TERMINAL.x + 320, TERMINAL.y + 14, SLICE_Z + 1],
-    [TERMINAL.x + 320, TERMINAL.y + 108, SLICE_Z + 1],
-    [TERMINAL.x + 570, TERMINAL.y + 108, SLICE_Z + 1],
+    [TERMINAL.x + 215, TERMINAL.y + 14, SLICE_Z + 1],
+    [TERMINAL.x + 215, TERMINAL.y + 108, SLICE_Z + 1],
+    [TERMINAL.x + 380, TERMINAL.y + 108, SLICE_Z + 1],
   ],
 ];
 
@@ -78,7 +78,7 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
       {BOARDS.map((board, b) => (
         <Rise key={b} delay={0.3 + b * 0.15}>
           <Wall from={[board.x0, board.y]} to={[board.x1, board.y]} z={SLICE_Z} h={BOARD_H} tone="screen" ink="normal" />
-          <IsoLabel at={[board.x0 + 6, board.y, SLICE_Z + BOARD_H - 5]} face="left" size={6} className={cls.boardText}>
+          <IsoLabel at={[board.x0 + 8, board.y, SLICE_Z + BOARD_H - 8]} face="left" size={9} className={cls.boardText}>
             {labels.informing.departures}
           </IsoLabel>
           {Array.from({ length: BOARD_ROWS }, (_, r) => {
@@ -87,9 +87,9 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
             return (
               <IsoLabel
                 key={`${tick}-${r}`}
-                at={[board.x0 + 6, board.y, SLICE_Z + BOARD_H - 12 - r * ROW_STEP]}
+                at={[board.x0 + 8, board.y, SLICE_Z + BOARD_H - 19 - r * ROW_STEP]}
                 face="left"
-                size={5.2}
+                size={7.5}
                 className={classNames(cls.boardText, cls.boardTextFresh)}
               >
                 {`${flight[0]} ${flight[1]} ${flight[2]} ${status}`}
@@ -101,11 +101,11 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
       {SPEAKERS.map((at, i) => (
         <g key={i}>
           <Prism x={at[0] - 4} y={at[1] - 4} z={SLICE_Z} w={8} d={8} h={14} r={4} tone="brand" ink="hair" hatch={false} />
-          <Pulse at={[at[0], at[1], SLICE_Z + 1]} r={36} tone="brand" active={active} rings={3} period={2.2} delay={i * 0.6} />
+          <Pulse at={[at[0], at[1], SLICE_Z + 1]} r={34} tone="signal" active={active} delay={i * 1.2} />
         </g>
       ))}
       {PAX_ROUTES.map((route, i) => (
-        <Beads key={i} route={route} count={6} speed={36} size={2.4} tone={i === 0 ? 'paper' : 'brand'} active={active} track={false} phase={i * 0.4} />
+        <Beads key={i} route={route} count={3} speed={28} size={3.6} tone="paper" active={active} track={false} phase={i * 0.4} />
       ))}
       <Rise delay={0.8}>
         <IsoTag at={[BOARDS[1].x1, BOARDS[1].y, SLICE_Z + BOARD_H]} tone="signal" lift={12}>
@@ -121,7 +121,7 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
 // ===================
 
 const TWIN_Z = 172;
-const TIMELINE = { x: APRON.x, y: APRON.y + APRON.d + 24, w: APRON.w, d: 14 } as const;
+const TIMELINE = { x: TERMINAL.x, y: TERMINAL.y + TERMINAL.d + 14, w: TERMINAL.w, d: 18 } as const;
 
 export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const months = labels.twin.months;
@@ -129,8 +129,7 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
   const corners: Vec3[] = [
     [TERMINAL.x, TERMINAL.y + TERMINAL.d, 0],
     [TERMINAL.x + TERMINAL.w, TERMINAL.y + TERMINAL.d, 0],
-    [APRON.x, APRON.y + APRON.d, 0],
-    [APRON.x + APRON.w, APRON.y + APRON.d, 0],
+    [TERMINAL.x + TERMINAL.w, TERMINAL.y, 0],
   ];
 
   return (
@@ -141,14 +140,10 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
           ink="hair"
           dashed
           points={[
-            [x, y, i < 2 ? TERMINAL.h : 0],
+            [x, y, TERMINAL.h + 6],
             [x, y, TWIN_Z],
           ]}
         />
-      ))}
-      <Plate x={APRON.x} y={APRON.y} z={TWIN_Z} w={APRON.w} d={APRON.d} r={6} tone="ghost" dashed />
-      {STANDS.map((sx) => (
-        <Plate key={sx} x={sx - 50} y={STAND_CENTER_Y - 55} z={TWIN_Z} w={100} d={110} r={20} tone="ghost" ink="hair" dashed />
       ))}
       <Prism x={TERMINAL.x} y={TERMINAL.y} z={TWIN_Z} w={TERMINAL.w} d={TERMINAL.d} h={TERMINAL.h} r={3} tone="ghost" dashed hatch={false} />
       {/* Смоделированные потоки пассажиров и ресурсов */}
@@ -157,29 +152,15 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
           [TERMINAL.x + 40, TERMINAL.y + 60, TWIN_Z + TERMINAL.h],
           [TERMINAL.x + TERMINAL.w - 40, TERMINAL.y + 60, TWIN_Z + TERMINAL.h],
         ]}
-        count={8}
-        speed={60}
-        tone="brand"
+        count={4}
+        speed={40}
+        tone="signal"
         active={active}
       />
-      {STANDS.map((sx, i) => (
-        <Beads
-          key={sx}
-          route={[
-            [sx, TERMINAL.y + TERMINAL.d, TWIN_Z + TERMINAL.h / 2],
-            [sx, STAND_CENTER_Y, TWIN_Z],
-          ]}
-          count={3}
-          speed={40}
-          tone="signal"
-          active={active}
-          phase={i * 0.25}
-        />
-      ))}
       {/* Шкала горизонта моделирования */}
       <Plate x={TIMELINE.x} y={TIMELINE.y} z={TWIN_Z} w={TIMELINE.w} d={TIMELINE.d} r={3} tone="paper" />
       {months.map((month, i) => (
-        <IsoLabel key={month} at={[TIMELINE.x + i * monthStep + 8, TIMELINE.y + TIMELINE.d - 4, TWIN_Z]} face="top" size={7}>
+        <IsoLabel key={month} at={[TIMELINE.x + i * monthStep + 8, TIMELINE.y + TIMELINE.d - 5, TWIN_Z]} face="top" size={10}>
           {month}
         </IsoLabel>
       ))}
@@ -188,10 +169,10 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
           [TIMELINE.x + 4, 0, 0],
           [TIMELINE.x + TIMELINE.w - 8, 0, 0],
         ]}
-        duration={12}
+        duration={16}
         active={active}
       >
-        {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={4} d={TIMELINE.d + 6} h={10} r={2} tone="signal" hatch={false} />}
+        {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={6} d={TIMELINE.d + 6} h={12} r={3} tone="signal" hatch={false} />}
       </Mover>
       <Rise delay={0.4}>
         <IsoTag at={[TERMINAL.x + TERMINAL.w - 60, TERMINAL.y, TWIN_Z + TERMINAL.h]} tone="brand" lift={16}>

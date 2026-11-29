@@ -3,7 +3,6 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter_Tight, Inter, JetBrains_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/src/app/providers/theme-provider';
-import { SmoothScrollProvider } from '@/src/app/providers/smooth-scroll-provider';
 import { Header } from '@/src/widgets/Header';
 import { Footer } from '@/src/widgets/Footer';
 import { notFound } from 'next/navigation';
@@ -251,8 +250,8 @@ export default async function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0A0D1F" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#F7F7F7" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }}
@@ -282,15 +281,13 @@ export default async function RootLayout({
             <a href="#main-content" className="skip-to-content">
               {messages.a11y.skipLink}
             </a>
-            <SmoothScrollProvider>
-              <ScrollToTop />
-              <Header />
-              <main id="main-content" tabIndex={-1}>
-                {children}
-              </main>
-              <Footer />
-              <CookieConsent />
-            </SmoothScrollProvider>
+            <ScrollToTop />
+            <Header />
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
+            <Footer />
+            <CookieConsent />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

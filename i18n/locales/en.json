@@ -273,46 +273,21 @@
     "ogrn": "OGRN"
   },
   "journey": {
-    "aria": "Interactive airport map: Kod Otkrytiya products by department",
-    "scrollHint": "Scroll down ↓",
+    "aria": "Interactive airport map: click a department to learn about the product",
     "discuss": "Discuss a rollout",
     "docs": "Documentation",
-    "rail": {
-      "label": "Airport tour steps",
-      "prev": "Previous department",
-      "next": "Next department",
-      "keys": "← → to navigate"
-    },
     "intro": {
       "kicker": "IT company supporting Sheremetyevo Airport",
-      "badge": "Digital airport ecosystem",
       "line1": "The code",
       "line2": "that runs",
       "line3": "the airport.",
-      "description": "We build and support the systems that run airport operations: from the flight database and ground handling to passenger information, GIS and AI forecasting.",
-      "ctaPrimary": "Tour the airport",
-      "ctaSecondary": "Discuss a project",
-      "metrics": [
-        {
-          "value": "3 s",
-          "label": "board and notification refresh"
-        },
-        {
-          "value": "1%",
-          "label": "AI forecast deviation from actuals"
-        },
-        {
-          "value": "12+ mo",
-          "label": "process simulation horizon"
-        }
-      ]
+      "description": "We build and support the systems Sheremetyevo Airport runs on. Every department on the map is one of our products.",
+      "hint": "Click a department on the map or in the list",
+      "legendLabel": "Airport departments"
     },
     "zones": {
-      "overview": {
-        "short": "Whole airport"
-      },
       "aodb": {
-        "short": "AODB · data",
+        "short": "AODB & integration",
         "kicker": "AOS · airport operational database",
         "title": "AODB and integration of every system",
         "lead": "A flexible system that collects, stores and processes data for the entire airport complex. Every service gets current, reliable information to react to changes in time.",
@@ -335,7 +310,7 @@
         ]
       },
       "rms": {
-        "short": "RMS · resources",
+        "short": "RMS · vehicles",
         "kicker": "AOS · resource management",
         "title": "RMS: a digital apron dispatcher",
         "lead": "Automates management of vehicles and staff. Multi-level monitoring and optimisation: the system assigns tasks itself and calculates travel time to the aircraft.",
@@ -537,31 +512,21 @@
             "label": "transport, real estate, retail"
           }
         ]
-      },
-      "finale": {
-        "short": "Your airport"
       }
-    },
-    "finale": {
-      "kicker": "A turnkey digital airport",
-      "title": "We'll show how it works on your data",
-      "lead": "Our engineers install the software, and pricing is calculated for the needs of each enterprise. Tell us about your airport and we'll prepare a solution presentation.",
-      "cta": "Send a request",
-      "secondary": "System documentation"
     },
     "scene": {
       "aria": "Isometric airport map with highlighted departments",
       "departments": {
-        "aodb": "AOS · AODB",
-        "rms": "AOS · RMS",
-        "coreon": "Coreon",
+        "aodb": "AODB & integration",
+        "rms": "RMS · vehicles",
+        "coreon": "Coreon · tasks",
         "informing": "Passenger info",
         "twin": "Digital twin",
         "forecast": "AI forecast",
         "gis": "GIS",
-        "rosa": "ROSA",
+        "rosa": "ROSA · events",
         "parking": "Coparking",
-        "erp": "1C · ERP"
+        "erp": "1C & ERP"
       },
       "aodb": {
         "schedule": "Schedule slots",
@@ -628,7 +593,14 @@
           "HCL LOTUS",
           "MS PROJECT"
         ]
-      }
+      },
+      "openDepartment": "Open department"
+    },
+    "nav": {
+      "label": "Neighbouring departments",
+      "back": "Airport map",
+      "prev": "Back",
+      "next": "Next"
     }
   },
   "documents": {

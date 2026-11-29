@@ -1,38 +1,20 @@
 @use '@/src/app/styles/variables' as *;
 
-$card-width: 430px;
-$card-radius: 16px;
-$rail-height: 64px;
-$rail-height-mobile: 56px;
-$mobile-panel-top: 47svh;
-$intro-max: 640px;
-$stair-h: 42px;
-$dot-size: 9px;
+$panel-width: 440px;
+$card-radius: 18px;
+$mobile-split: 50%;
+$min-height: 680px;
 
 // ===================
-// Каркас: высокая секция + закреплённая сцена
+// Каркас: один экран — схема на всю ширину, панель слева
 // ===================
 
 .journey {
   position: relative;
-  height: calc(var(--journey-steps) * 100svh);
-  background: var(--iso-floor);
-}
-
-.anchor {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  top: calc((var(--step) + 0.5) / var(--journey-steps) * (100% - 100svh));
-  pointer-events: none;
-}
-
-.stage {
-  position: sticky;
-  top: 0;
   height: 100svh;
+  min-height: $min-height;
   overflow: hidden;
+  background: var(--iso-floor);
 }
 
 .scene {
@@ -40,58 +22,44 @@ $dot-size: 9px;
   inset: 0;
 }
 
+// Подложка под панелью, чтобы текст не спорил со схемой
 .veil {
-  display: none;
-
-  @include lg {
-    display: block;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(90deg, var(--iso-floor) 26%, color-mix(in srgb, var(--iso-floor) 70%, transparent) 40%, transparent 56%);
-    opacity: 0;
-    transition: opacity 0.6s ease;
-  }
-}
-
-.veilOn {
-  opacity: 1;
-}
-
-.overlay {
   position: absolute;
-  inset: 0;
+  inset: calc(#{$mobile-split} - #{$spacing-8}) 0 0;
   pointer-events: none;
-  padding: calc(#{$header-height-mobile} + #{$spacing-4}) $spacing-4 $spacing-4;
+  background: linear-gradient(to bottom, transparent, var(--iso-floor) #{$spacing-8});
 
   @include lg {
-    padding: calc(#{$header-height} + #{$spacing-6}) clamp(#{$spacing-8}, 4vw, #{$spacing-20}) $spacing-8;
-  }
-
-  // На мобильных под текстом — бумажная подложка, чтобы сцена не спорила с текстом
-  &::before {
-    content: '';
-    position: absolute;
-    inset: calc(#{$mobile-panel-top} - #{$spacing-8}) 0 0;
-    background: linear-gradient(to bottom, transparent, var(--iso-floor) #{$spacing-8});
-    pointer-events: none;
-
-    @include lg {
-      display: none;
-    }
+    inset: 0;
+    background: linear-gradient(90deg, var(--iso-floor) 24%, color-mix(in srgb, var(--iso-floor) 75%, transparent) 33%, transparent 42%);
   }
 }
 
-.textSlot,
-.cardSlot {
+.panelSlot {
   position: absolute;
-  pointer-events: auto;
   left: $spacing-4;
   right: $spacing-4;
-  top: $mobile-panel-top;
-  bottom: calc(#{$rail-height-mobile} + #{$spacing-4});
+  top: $mobile-split;
+  bottom: $spacing-4;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+
+  @include lg {
+    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+    right: auto;
+    top: $header-height;
+    bottom: $spacing-6;
+    width: min(#{$panel-width}, 33vw);
+    justify-content: center;
+  }
+}
+
+.panel {
+  max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
+  pointer-events: auto;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -99,51 +67,14 @@ $dot-size: 9px;
   }
 }
 
-// framer-motion управляет transform у слотов, поэтому центрируем flex-ом, а не translate
-@include lg {
-  .textSlot,
-  .cardSlot {
-    top: $header-height;
-    bottom: calc(#{$rail-height} + #{$spacing-8});
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: visible;
-  }
-
-  .textSlot {
-    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
-    right: auto;
-    width: min(#{$intro-max}, 40vw);
-  }
-
-  .cardSlot {
-    left: auto;
-    right: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
-    width: min(#{$card-width}, 34vw);
-  }
-}
-
 // ===================
-// Типографика интро и финала
+// Общий план: заголовок и список отделений
 // ===================
 
-.intro,
-.finale {
+.mapPanel {
   display: flex;
   flex-direction: column;
-  gap: $spacing-5;
-
-  @include lg {
-    gap: $spacing-6;
-  }
-}
-
-.metaRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $spacing-3 $spacing-5;
+  gap: $spacing-4;
 }
 
 .kicker {
@@ -151,113 +82,123 @@ $dot-size: 9px;
   color: var(--text-muted);
 }
 
-.badge {
-  @include mono-label;
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-2;
-  padding: $spacing-1 $spacing-3;
-  border: 1px solid var(--iso-ink);
-  border-radius: $radius-full;
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-}
-
-.badgeDot {
-  width: 7px;
-  height: 7px;
-  border-radius: $radius-full;
-  background: var(--iso-ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--iso-ok) 25%, transparent);
-}
-
 .title {
-  font-size: clamp(2.5rem, 4.4vw, 4.75rem);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
   color: var(--text-primary);
 }
 
-.finaleTitle {
-  font-size: clamp(2rem, 3.6vw, 3.75rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
+.titleAccent {
+  box-shadow: inset 0 -0.32em 0 var(--accent);
 }
 
 .lead {
-  max-width: 52ch;
+  max-width: 46ch;
   font-size: $font-size-base;
   color: var(--text-secondary);
+}
 
-  @include lg {
-    font-size: $font-size-lg;
+.hint {
+  @include mono-label;
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-top: $spacing-2;
+  color: var(--text-primary);
+}
+
+.hintDot {
+  width: 10px;
+  height: 10px;
+  border-radius: $radius-full;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-light);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-2;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  width: 100%;
+  min-height: 44px;
+  padding: $spacing-2 $spacing-3;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: $radius-lg;
+  transition:
+    background-color $transition-fast,
+    border-color $transition-fast;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent-active);
+    outline-offset: 2px;
   }
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $spacing-4 $spacing-6;
+.legendItemOn {
+  background: var(--accent);
+  border-color: var(--iso-ink);
+  color: var(--accent-contrast);
+
+  .legendNum {
+    background: var(--accent-contrast);
+    color: var(--accent);
+  }
 }
 
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  gap: $spacing-2;
-  font-weight: $font-weight-medium;
-  color: var(--text-primary);
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 2px;
-}
-
-.metrics {
+.legendNum {
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: $spacing-4;
-  padding-top: $spacing-5;
-  border-top: 1px solid var(--border);
-}
-
-.metric {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: $spacing-1;
-}
-
-.metricValue {
-  font-family: $font-heading;
-  font-size: clamp(1.5rem, 3vw, 2.25rem);
-  font-weight: $font-weight-semibold;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-}
-
-.metricLabel {
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-family: $font-mono;
   font-size: $font-size-xs;
-  color: var(--text-muted);
+  font-weight: $font-weight-bold;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-radius: $radius-full;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+}
+
+.legendName {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
   line-height: $line-height-snug;
 }
 
+.legendArrow {
+  flex: none;
+  opacity: 0.5;
+}
+
 // ===================
-// Карточка продукта
+// Карточка отделения
 // ===================
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: $spacing-4;
-  padding: $spacing-5;
   background: var(--bg-elevated);
   border: 1px solid var(--iso-ink);
   border-radius: $card-radius;
   box-shadow:
-    0 2px 0 var(--iso-ink),
+    0 3px 0 var(--iso-ink),
     var(--shadow-lg);
-
-  @include lg {
-    padding: $spacing-6 $spacing-6 $spacing-5;
-  }
 }
 
 .cardHead {
@@ -265,6 +206,40 @@ $dot-size: 9px;
   align-items: center;
   justify-content: space-between;
   gap: $spacing-3;
+  padding: $spacing-3 $spacing-4;
+  border-bottom: 1px solid var(--border);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2 $spacing-3;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+  transition: background-color $transition-fast;
+
+  @include hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
+
+.cardCounter {
+  @include mono-label;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
 }
 
 .cardKicker {
@@ -272,15 +247,8 @@ $dot-size: 9px;
   color: var(--accent-ink);
 }
 
-.cardCounter {
-  @include mono-label;
-  flex: none;
-  white-space: nowrap;
-  color: var(--text-muted);
-}
-
 .cardTitle {
-  font-size: clamp(1.6rem, 2.4vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
@@ -296,26 +264,36 @@ $dot-size: 9px;
 
 .features {
   display: flex;
-  flex-wrap: wrap;
-  gap: $spacing-2;
+  flex-direction: column;
+  gap: 6px;
   list-style: none;
 }
 
 .feature {
-  padding: $spacing-1 $spacing-3;
-  font-size: $font-size-xs;
+  position: relative;
+  padding-left: $spacing-5;
+  font-size: $font-size-sm;
   line-height: $line-height-snug;
   color: var(--text-primary);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: $radius-full;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.4em;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border: 1px solid var(--iso-ink);
+    transform: skewY(-25deg);
+  }
 }
 
 .cardMetrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $spacing-3;
-  padding-top: $spacing-4;
+  padding-top: $spacing-3;
   border-top: 1px dashed var(--border);
 }
 
@@ -328,9 +306,9 @@ $dot-size: 9px;
 .cardMetricValue {
   font-family: $font-heading;
   font-size: $font-size-2xl;
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-bold;
   letter-spacing: -0.02em;
-  color: var(--brand-ink);
+  color: var(--text-primary);
 }
 
 .cardMetricLabel {
@@ -339,13 +317,29 @@ $dot-size: 9px;
   line-height: $line-height-snug;
 }
 
-.cardFoot {
+.cardLinks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: $spacing-3;
+}
+
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  padding: $spacing-2 $spacing-4;
   font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-radius: $radius-md;
+  transition: background-color $transition-fast;
+
+  @include hover {
+    color: var(--accent-contrast);
+    background: var(--accent-hover);
+  }
 }
 
 .docsLink {
@@ -359,219 +353,46 @@ $dot-size: 9px;
   }
 }
 
-// ===================
-// Лента шагов
-// ===================
-
-.rail {
-  position: absolute;
-  left: $spacing-4;
-  right: $spacing-4;
-  bottom: $spacing-3;
-  display: flex;
-  align-items: center;
-  gap: $spacing-3;
-  height: $rail-height-mobile;
-  padding: 0 $spacing-3;
-  pointer-events: auto;
-  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
-  border: 1px solid var(--iso-ink);
-  border-radius: $radius-full;
-
-  @include lg {
-    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
-    right: auto;
-    bottom: $spacing-6;
-    height: $rail-height;
-    padding: 0 $spacing-5 0 $spacing-3;
-    gap: $spacing-5;
-  }
+.cardNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
 }
 
-.stairs {
-  display: none;
-  width: auto;
-  height: $stair-h;
-  flex: none;
-
-  @include md {
-    display: block;
-  }
-}
-
-.stair {
-  --stair-top: var(--iso-top);
-  --stair-left: var(--iso-left);
-  --stair-right: var(--iso-right);
-}
-
-.stairDone {
-  --stair-top: var(--iso-brand-top);
-  --stair-left: var(--iso-brand-side);
-  --stair-right: var(--iso-brand-side);
-}
-
-.stairCurrent {
-  --stair-top: var(--iso-signal);
-  --stair-left: var(--iso-signal);
-  --stair-right: var(--accent-active);
-}
-
-.stairTread {
-  fill: var(--stair-top);
-  transition: fill 0.4s;
-}
-
-.stairRiser {
-  fill: var(--stair-left);
-  transition: fill 0.4s;
-}
-
-.stairSide {
-  fill: var(--stair-right);
-  transition: fill 0.4s;
-}
-
-.stairInk {
-  fill: none;
-  stroke: var(--iso-ink);
-  stroke-width: 0.8px;
-  stroke-linejoin: round;
-}
-
-.railBody {
+.navButton {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 2px;
   min-width: 0;
-  flex: 1;
+  padding: $spacing-3 $spacing-4;
+  text-align: left;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  transition: background-color $transition-fast;
 
-  @include lg {
-    flex: none;
+  @include hover {
+    background: var(--accent-light);
   }
 }
 
-.railNow {
-  display: flex;
-  align-items: baseline;
-  gap: $spacing-2;
-  min-width: 0;
+.navButtonNext {
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--border);
 }
 
-.railNum {
+.navDir {
   @include mono-label;
-  color: var(--accent-ink);
+  color: var(--text-muted);
 }
 
-.railName {
+.navName {
+  max-width: 100%;
   overflow: hidden;
   font-size: $font-size-sm;
   font-weight: $font-weight-semibold;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--text-primary);
-}
-
-.railDots {
-  display: flex;
-  gap: 5px;
-  list-style: none;
-}
-
-.railDot {
-  display: block;
-  width: $dot-size;
-  height: $dot-size;
-  padding: 0;
-  border: 1px solid var(--iso-ink);
-  border-radius: 2px;
-  background: transparent;
-  transform: skewY(-25deg);
-  transition:
-    background-color 0.3s,
-    transform 0.3s;
-
-  &:hover {
-    background: var(--iso-brand-top);
-  }
-}
-
-.railDotDone {
-  background: var(--iso-brand-side);
-}
-
-.railDotActive {
-  background: var(--iso-signal);
-  transform: skewY(-25deg) scale(1.25);
-}
-
-.railArrows {
-  display: flex;
-  align-items: center;
-  gap: $spacing-2;
-  flex: none;
-}
-
-.railArrow {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  font-size: $font-size-base;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  border: 1px solid var(--iso-ink);
-  border-radius: $radius-full;
-  transition:
-    background-color $transition-fast,
-    color $transition-fast;
-
-  &:hover:not(:disabled) {
-    background: var(--accent);
-    color: var(--accent-contrast);
-  }
-
-  &:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-}
-
-.railKeys {
-  display: none;
-  @include mono-label;
-  color: var(--text-muted);
-
-  @include xl {
-    display: inline;
-  }
-}
-
-.scrollHint {
-  @include mono-label;
-  position: absolute;
-  right: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
-  bottom: $spacing-8;
-  display: none;
-  color: var(--text-muted);
-  animation: hint-bob 2.4s ease-in-out infinite;
-
-  @include lg {
-    display: block;
-  }
-
-  @include reduced-motion {
-    animation: none;
-  }
-}
-
-@keyframes hint-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(6px);
-  }
 }

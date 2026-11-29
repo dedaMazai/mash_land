@@ -21,8 +21,8 @@ const TAKEOFF_PATH: Vec3[] = [
 ];
 const TAKEOFF_SHADOW: Vec3[] = TAKEOFF_PATH.map(([x, y]) => [x, y, 0]);
 
-const LANE_A = ROAD.y + 8;
-const LANE_B = ROAD.y + ROAD.d - 8;
+const LANE_A = ROAD.y + 11;
+const LANE_B = ROAD.y + ROAD.d - 11;
 const ROAD_EAST: Vec3[] = [
   [ROAD.x - 60, LANE_B, 0],
   [ROAD.x + ROAD.w + 60, LANE_B, 0],

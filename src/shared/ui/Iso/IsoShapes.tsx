@@ -323,9 +323,9 @@ export interface IsoTagProps {
   className?: string;
 }
 
-const TAG_CHAR_W = 6.9;
-const TAG_PAD_X = 6;
-const TAG_H = 18;
+const TAG_CHAR_W = 7.6;
+const TAG_PAD_X = 9;
+const TAG_H = 24;
 
 /** Экранная бирка на «ножке» — читается при любом ракурсе */
 function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoTagProps) {
@@ -341,8 +341,8 @@ function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoT
       style={origin}
     >
       <path className={cls.ink} d={`M${round2(px)} ${round2(py)}V${round2(top + TAG_H)}`} />
-      <rect className={cls.tagBox} x={round2(px - width / 2)} y={round2(top)} width={round2(width)} height={TAG_H} rx={3} />
-      <text className={cls.tagText} x={round2(px)} y={round2(top + TAG_H / 2 + 4)} textAnchor="middle">
+      <rect className={cls.tagBox} x={round2(px - width / 2)} y={round2(top)} width={round2(width)} height={TAG_H} rx={TAG_H / 2} />
+      <text className={cls.tagText} x={round2(px)} y={round2(top + TAG_H / 2 + 4.5)} textAnchor="middle">
         {children}
       </text>
     </g>

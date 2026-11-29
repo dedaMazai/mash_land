@@ -1,23 +1,24 @@
-import type { WorldBounds } from '@/src/shared/lib/iso';
+import type { Vec3, WorldBounds } from '@/src/shared/lib/iso';
+import { DEPOT, FORECAST_YARD, HUB, OFFICE, OFFICE_FLOORS, OFFICE_FLOOR_H, PARKING, TERMINAL, TOWER } from './layout';
 
 /**
- * Шаги путешествия по аэропорту. Единый источник для сцены (камера, подсветка),
- * карточек продуктов и ленты шагов. Тексты — в i18n `journey.zones.<id>`.
+ * Отделения аэропорта = продукты. Единый источник для карты (метки и области клика),
+ * камеры (крупный план), карточек и навигации. Тексты — в i18n `journey.zones.<id>`.
  */
 
-export type ZoneId =
-  | 'overview'
+export type ProductId =
   | 'aodb'
-  | 'rms'
-  | 'coreon'
+  | 'forecast'
   | 'informing'
   | 'twin'
-  | 'forecast'
+  | 'rms'
+  | 'coreon'
   | 'gis'
   | 'rosa'
-  | 'parking'
   | 'erp'
-  | 'finale';
+  | 'parking';
+
+export type ZoneId = 'map' | ProductId;
 
 /** Теги объектов сцены — по ним решается, что подсвечено, а что погашено */
 export type SceneTag =
@@ -34,135 +35,118 @@ export type SceneTag =
   | 'office'
   | 'forecast';
 
-export type ZoneKind = 'intro' | 'product' | 'outro';
-
-export interface ZoneDocs {
-  href: string;
-}
-
 export interface Zone {
   id: ZoneId;
-  kind: ZoneKind;
   /** Мировой объём, который показывает камера */
   camera: WorldBounds;
   /** 'all' — ничего не гасим */
   focus: readonly SceneTag[] | 'all';
-  /** Количество фич и метрик в i18n */
-  features: number;
-  metrics: number;
-  docs?: ZoneDocs;
+  docs?: string;
+}
+
+export interface Product extends Zone {
+  id: ProductId;
+  /** Область клика на карте (мировой объём здания или площадки) */
+  hotspot: WorldBounds;
+  /** Точка метки с номером над отделением */
+  pin: Vec3;
 }
 
 const DOCS_BASE = 'https://cd-it.ru/documents';
+const OFFICE_TOP = OFFICE_FLOORS * OFFICE_FLOOR_H;
+const TERMINAL_SPLIT = TERMINAL.x + 330;
 
-export const ZONES: readonly Zone[] = [
-  {
-    id: 'overview',
-    kind: 'intro',
-    camera: { x: 180, y: 60, w: 1100, d: 700, h: 60 },
-    focus: 'all',
-    features: 0,
-    metrics: 3,
-  },
+export const MAP_ZONE: Zone = {
+  id: 'map',
+  camera: { x: 190, y: 70, w: 1000, d: 640, h: 60 },
+  focus: 'all',
+};
+
+/** Порядок — маршрут обхода «по соседству», чтобы камера летала недалеко */
+export const PRODUCTS: readonly Product[] = [
   {
     id: 'aodb',
-    kind: 'product',
-    camera: { x: 80, y: 180, w: 1080, d: 330, h: 120 },
-    focus: ['hub', 'terminal', 'tower', 'hangar', 'parking', 'office'],
-    features: 5,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/aos` },
-  },
-  {
-    id: 'rms',
-    kind: 'product',
-    camera: { x: 250, y: 400, w: 960, d: 240, h: 60 },
-    focus: ['apron', 'aircraft', 'vehicles', 'hangar'],
-    features: 4,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/aos` },
-  },
-  {
-    id: 'coreon',
-    kind: 'product',
-    camera: { x: 300, y: 380, w: 760, d: 260, h: 190 },
-    focus: ['apron', 'aircraft', 'vehicles'],
-    features: 6,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/coreon` },
-  },
-  {
-    id: 'informing',
-    kind: 'product',
-    camera: { x: 290, y: 270, w: 620, d: 150, h: 250 },
-    focus: ['terminal'],
-    features: 4,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/aos` },
-  },
-  {
-    id: 'twin',
-    kind: 'product',
-    camera: { x: 260, y: 260, w: 760, d: 400, h: 240 },
-    focus: ['terminal'],
-    features: 4,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/aos` },
+    camera: { x: 100, y: 250, w: 300, d: 190, h: 130 },
+    focus: ['hub'],
+    hotspot: { ...HUB, h: HUB.h + 14 },
+    pin: [HUB.x + HUB.w / 2, HUB.y + HUB.d / 2, HUB.h + 40],
+    docs: `${DOCS_BASE}/aos`,
   },
   {
     id: 'forecast',
-    kind: 'product',
-    camera: { x: 0, y: 400, w: 300, d: 230, h: 150 },
-    focus: ['forecast', 'hub'],
-    features: 4,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/aos` },
+    camera: { x: 20, y: 420, w: 230, d: 190, h: 120 },
+    focus: ['forecast'],
+    hotspot: { ...FORECAST_YARD, h: 40 },
+    pin: [FORECAST_YARD.x + 105, FORECAST_YARD.y + 85, 70],
+    docs: `${DOCS_BASE}/aos`,
+  },
+  {
+    id: 'informing',
+    camera: { x: 330, y: 270, w: 360, d: 140, h: 250 },
+    focus: ['terminal'],
+    hotspot: { x: TERMINAL.x, y: TERMINAL.y, w: TERMINAL_SPLIT - TERMINAL.x, d: TERMINAL.d, h: TERMINAL.h + 6 },
+    pin: [TERMINAL.x + 165, TERMINAL.y + 60, TERMINAL.h + 30],
+    docs: `${DOCS_BASE}/aos`,
+  },
+  {
+    id: 'twin',
+    camera: { x: 300, y: 270, w: 600, d: 140, h: 230 },
+    focus: ['terminal'],
+    hotspot: { x: TERMINAL_SPLIT, y: TERMINAL.y, w: TERMINAL.x + TERMINAL.w - TERMINAL_SPLIT, d: TERMINAL.d, h: TERMINAL.h + 6 },
+    pin: [TERMINAL_SPLIT + 135, TERMINAL.y + 60, TERMINAL.h + 30],
+    docs: `${DOCS_BASE}/aos`,
+  },
+  {
+    id: 'rms',
+    camera: { x: 450, y: 440, w: 380, d: 210, h: 40 },
+    focus: ['apron', 'aircraft', 'vehicles'],
+    hotspot: { x: 300, y: 430, w: 520, d: 180, h: 20 },
+    pin: [470, 560, 30],
+    docs: `${DOCS_BASE}/aos`,
+  },
+  {
+    id: 'coreon',
+    camera: { x: 470, y: 420, w: 760, d: 220, h: 170 },
+    focus: ['apron', 'vehicles', 'hangar'],
+    hotspot: { ...DEPOT, h: 16 },
+    pin: [DEPOT.x + DEPOT.w / 2, DEPOT.y + DEPOT.d / 2, 34],
+    docs: `${DOCS_BASE}/coreon`,
   },
   {
     id: 'gis',
-    kind: 'product',
-    camera: { x: 160, y: 420, w: 1060, d: 400, h: 90 },
-    focus: ['airfield', 'aircraft', 'apron', 'vehicles', 'hangar'],
-    features: 5,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/gis` },
+    camera: { x: 700, y: 560, w: 620, d: 300, h: 90 },
+    focus: ['airfield', 'aircraft'],
+    hotspot: { x: 100, y: 690, w: 1100, d: 70, h: 0 },
+    pin: [520, 725, 20],
+    docs: `${DOCS_BASE}/gis`,
   },
   {
     id: 'rosa',
-    kind: 'product',
-    camera: { x: 760, y: 300, w: 560, d: 560, h: 200 },
-    focus: ['airfield', 'tower', 'aircraft'],
-    features: 3,
-    metrics: 2,
-    docs: { href: `${DOCS_BASE}/rosa` },
-  },
-  {
-    id: 'parking',
-    kind: 'product',
-    camera: { x: 280, y: 20, w: 420, d: 250, h: 40 },
-    focus: ['parking', 'road'],
-    features: 6,
-    metrics: 2,
+    camera: { x: 820, y: 300, w: 400, d: 560, h: 170 },
+    focus: ['airfield', 'tower'],
+    hotspot: { x: TOWER.x - 12, y: TOWER.y - 12, w: TOWER.w + 24, d: TOWER.d + 24, h: TOWER.h + 24 },
+    pin: [TOWER.x + TOWER.w / 2, TOWER.y + TOWER.d / 2, TOWER.h + 56],
+    docs: `${DOCS_BASE}/rosa`,
   },
   {
     id: 'erp',
-    kind: 'product',
-    camera: { x: 990, y: 30, w: 220, d: 190, h: 150 },
+    camera: { x: 1010, y: 40, w: 170, d: 150, h: 130 },
     focus: ['office'],
-    features: 6,
-    metrics: 2,
+    hotspot: { ...OFFICE, h: OFFICE_TOP + 12 },
+    pin: [OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, OFFICE_TOP + 34],
   },
   {
-    id: 'finale',
-    kind: 'outro',
-    camera: { x: 120, y: 40, w: 1200, d: 760, h: 60 },
-    focus: 'all',
-    features: 0,
-    metrics: 0,
+    id: 'parking',
+    camera: { x: 290, y: 30, w: 370, d: 230, h: 30 },
+    focus: ['parking', 'road'],
+    hotspot: { ...PARKING, h: 10 },
+    pin: [PARKING.x + PARKING.w / 2, PARKING.y + PARKING.d / 2, 24],
   },
 ];
 
-export const PRODUCT_ZONES = ZONES.filter((zone) => zone.kind === 'product');
+export function findProduct(id: string): Product | undefined {
+  return PRODUCTS.find((product) => product.id === id);
+}
 
 export function isDimmed(zone: Zone, tag: SceneTag): boolean {
   return zone.focus !== 'all' && !zone.focus.includes(tag);

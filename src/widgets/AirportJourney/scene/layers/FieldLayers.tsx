@@ -8,7 +8,6 @@ import {
   DEPOT,
   FORECAST_YARD,
   HANGAR,
-  HUB,
   OFFICE,
   OFFICE_FLOORS,
   OFFICE_FLOOR_H,
@@ -24,7 +23,6 @@ import {
   STANDS,
   STAND_CENTER_Y,
   TAXIWAY,
-  TERMINAL,
   TOWER,
 } from '../../model/layout';
 import type { SceneLabels } from '../../model/labels';
@@ -37,7 +35,9 @@ import cls from '../AirportScene.module.scss';
 // ИИ-прогноз: столбцы «факт» дорастают до штриховых «прогноз»
 // ===================
 
-const BAR = { w: 18, d: 28, step: 27, y: FORECAST_YARD.y + 70 } as const;
+const BAR = { w: 20, d: 30, step: 27, y: FORECAST_YARD.y + 70 } as const;
+/** Первые столбцы — факт, остальные — прогноз */
+const FACT_COUNT = 4;
 const FORECAST = [44, 60, 54, 78, 92, 86, 108] as const;
 const FACT_RATIO = [0.99, 1.01, 0.995, 0.99, 1.0, 0.985, 0.99] as const;
 
@@ -47,48 +47,46 @@ export function ForecastLayer({ active, labels }: { active: boolean; labels: Sce
   const tops: Vec3[] = FORECAST.map((h, i) => [x0 + i * BAR.step + BAR.w / 2, BAR.y + BAR.d / 2, h]);
 
   return (
-    <Layer active={active}>
-      <Beads
-        route={[
-          [HUB.x + 50, HUB.y + HUB.d, 6],
-          [HUB.x + 50, BAR.y - 20, 6],
-          [x0, BAR.y - 20, 6],
-        ]}
-        count={4}
-        speed={60}
-        tone="brand"
-        active={active}
-      />
+    <g>
+      {/* «Факт» виден всегда; в фокусе справа вырастают столбцы прогноза — новые элементы, без скачков */}
       {FORECAST.map((h, i) => {
         const x = x0 + i * BAR.step;
-        const fact = Math.max(1, h * FACT_RATIO[i] * grow);
+        const isForecast = i >= FACT_COUNT;
+        if (isForecast && grow <= 0) return null;
+        const height = isForecast ? Math.max(1, h * grow) : h * FACT_RATIO[i];
         return (
-          <g key={i}>
-            <Prism x={x} y={BAR.y} w={BAR.w} d={BAR.d} h={fact} r={2} tone={i >= 4 ? 'signal' : 'brand'} ink="hair" />
-            <Prism x={x} y={BAR.y} w={BAR.w} d={BAR.d} h={h} r={2} tone="ghost" ink="hair" dashed hatch={false} />
-          </g>
+          <Prism
+            key={i}
+            x={x}
+            y={BAR.y}
+            w={BAR.w}
+            d={BAR.d}
+            h={height}
+            r={2}
+            tone={isForecast ? 'signalSoft' : 'paper'}
+            ink="hair"
+            dashed={isForecast}
+            hatch={!isForecast}
+          />
         );
       })}
-      <IsoLine points={tops} ink="bold" dashed className={cls.forecastLine} />
-      <Rise delay={0.4}>
-        <IsoTag at={tops[1]} lift={14}>
-          {labels.forecast.fact}
-        </IsoTag>
-      </Rise>
-      <Rise delay={0.8}>
-        <IsoTag at={tops[6]} tone="signal" lift={16}>
-          {labels.forecast.accuracy}
-        </IsoTag>
-      </Rise>
-      <Rise delay={1.1}>
-        <IsoTag at={tops[4]} tone="brand" lift={34}>
-          {labels.forecast.forecast}
-        </IsoTag>
-      </Rise>
-      <IsoLabel at={[FORECAST_YARD.x + 12, FORECAST_YARD.y + FORECAST_YARD.d - 12, 0]} face="top" size={10}>
+      <IsoLabel at={[FORECAST_YARD.x + 12, FORECAST_YARD.y + FORECAST_YARD.d - 12, 0]} face="top" size={12}>
         AI · FORECAST
       </IsoLabel>
-    </Layer>
+      <Layer active={active}>
+        <IsoLine points={tops} ink="bold" dashed className={cls.forecastLine} />
+        <Rise delay={0.3}>
+          <IsoTag at={tops[1]} lift={16}>
+            {labels.forecast.fact}
+          </IsoTag>
+        </Rise>
+        <Rise delay={1.2}>
+          <IsoTag at={tops[5]} tone="signal" lift={18}>
+            {`${labels.forecast.forecast} ${labels.forecast.accuracy}`}
+          </IsoTag>
+        </Rise>
+      </Layer>
+    </g>
   );
 }
 
@@ -97,16 +95,17 @@ export function ForecastLayer({ active, labels }: { active: boolean; labels: Sce
 // ===================
 
 const MAP_Z = 70;
+/** Посадка → руление на стоянку (в кадре крупного плана) */
 const TAXI_ROUTE: Vec3[] = [
-  [APRON.x + APRON.w - 65, APRON.y + APRON.d - 20, 0],
+  [TAXIWAY.x + TAXIWAY.w - 35, RUNWAY_CENTER_Y, 0],
+  [TAXIWAY.x + TAXIWAY.w - 35, TAXIWAY.y + TAXIWAY.d / 2, 0],
   [APRON.x + APRON.w - 65, TAXIWAY.y + TAXIWAY.d / 2, 0],
-  [TAXIWAY.x + 35, TAXIWAY.y + TAXIWAY.d / 2, 0],
-  [TAXIWAY.x + 35, RUNWAY_CENTER_Y, 0],
+  [APRON.x + APRON.w - 65, APRON.y + APRON.d - 20, 0],
 ];
 
 const BIRD_PATH: Vec3[] = [
-  [260, RUNWAY.y + 160, 70],
-  [1280, RUNWAY.y - 60, 90],
+  [700, RUNWAY.y + 140, 70],
+  [1300, RUNWAY.y - 40, 90],
 ];
 const BIRDS: readonly Vec2[] = [
   [0, 0],
@@ -127,19 +126,15 @@ interface Pin {
 
 const PINS: readonly Pin[] = [
   { at: [HANGAR.x + 80, HANGAR.y + HANGAR.d, 0], tone: 'ok' },
-  { at: [STANDS[1], STAND_CENTER_Y + 60, 0], tone: 'signal' },
-  { at: [TOWER.x + 15, TOWER.y + TOWER.d, 0], tone: 'ok' },
-  { at: [520, RUNWAY.y, 0], tone: 'signal' },
-  { at: [DEPOT.x + 60, DEPOT.y + DEPOT.d, 0], tone: 'brand' },
+  { at: [STANDS[2], STAND_CENTER_Y + 60, 0], tone: 'signal' },
+  { at: [900, RUNWAY.y, 0], tone: 'ok' },
 ];
 const PIN_H = 34;
 
 export function GisLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const leaders: Vec2[] = [
-    [RUNWAY.x, RUNWAY.y + RUNWAY.d],
-    [RUNWAY.x + RUNWAY.w, RUNWAY.y + RUNWAY.d],
-    [APRON.x, APRON.y],
-    [APRON.x + APRON.w, APRON.y],
+    [TAXIWAY.x + TAXIWAY.w, TAXIWAY.y],
+    [TAXIWAY.x + TAXIWAY.w, TAXIWAY.y + TAXIWAY.d],
   ];
   return (
     <Layer active={active}>
@@ -154,10 +149,8 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
           ]}
         />
       ))}
-      <Plate x={RUNWAY.x} y={RUNWAY.y} z={MAP_Z} w={RUNWAY.w} d={RUNWAY.d} r={4} tone="ghost" dashed />
       <Plate x={TAXIWAY.x} y={TAXIWAY.y} z={MAP_Z} w={TAXIWAY.w} d={TAXIWAY.d} r={4} tone="ghost" dashed />
-      <Plate x={APRON.x} y={APRON.y} z={MAP_Z} w={APRON.w} d={APRON.d} r={6} tone="ghost" dashed />
-      <Beads route={TAXI_ROUTE.map(([x, y]) => [x, y, MAP_Z] as Vec3)} count={6} speed={70} tone="brand" active={active} />
+      <Beads route={TAXI_ROUTE.map(([x, y]) => [x, y, MAP_Z] as Vec3)} count={2} speed={40} tone="signal" active={active} />
       {PINS.map((pin, i) => (
         <g key={i}>
           <IsoLine
@@ -167,8 +160,7 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
               [pin.at[0], pin.at[1], PIN_H],
             ]}
           />
-          <Beacon at={[pin.at[0], pin.at[1], PIN_H]} size={2.6} tone={pin.tone} period={1.8} delay={i * 0.25} />
-          <Pulse at={pin.at} r={12} tone={pin.tone === 'signal' ? 'signal' : pin.tone === 'ok' ? 'ok' : 'brand'} active={active} rings={1} delay={i * 0.4} />
+          <Beacon at={[pin.at[0], pin.at[1], PIN_H]} size={4} tone={pin.tone} delay={i * 0.6} />
         </g>
       ))}
       {/* Птицы над ВПП */}
@@ -181,14 +173,14 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
           </g>
         )}
       </Mover>
-      <Pulse at={[760, RUNWAY_CENTER_Y, 0]} r={70} tone="alert" active={active} period={3} />
+      <Pulse at={[1050, RUNWAY_CENTER_Y, 0]} r={60} tone="alert" active={active} />
       <Rise delay={0.5}>
-        <IsoTag at={[760, RUNWAY.y + RUNWAY.d, 0]} tone="signal" lift={20}>
+        <IsoTag at={[1050, RUNWAY.y + RUNWAY.d, 0]} tone="signal" lift={22}>
           {labels.gis.birds}
         </IsoTag>
       </Rise>
       <Rise delay={0.3}>
-        <IsoTag at={[APRON.x + 60, APRON.y, MAP_Z]} tone="brand" lift={14}>
+        <IsoTag at={[TAXIWAY.x + TAXIWAY.w - 160, TAXIWAY.y, MAP_Z]} tone="paper" lift={16}>
           {labels.gis.layer}
         </IsoTag>
       </Rise>
@@ -200,7 +192,7 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
 export function TaxiingAircraft({ active }: { active: boolean }) {
   return (
     <Layer active={active}>
-      <Mover path={TAXI_ROUTE} duration={26} active={active} dwell={0.1}>
+      <Mover path={TAXI_ROUTE} duration={22} active={active} dwell={0.2}>
         {(pose: MoverPose) => <Aircraft pose={pose} tail="brand" />}
       </Mover>
     </Layer>
@@ -213,23 +205,15 @@ export function TaxiingAircraft({ active }: { active: boolean }) {
 
 const CLOUD = { x: 1010, y: 760, z: 160 } as const;
 const RAIN: readonly Vec2[] = [
-  [1030, 790],
-  [1060, 775],
-  [1090, 800],
-  [1120, 785],
-  [1150, 805],
-  [1075, 820],
-  [1045, 812],
+  [1040, 790],
+  [1080, 780],
+  [1120, 800],
+  [1060, 815],
 ];
 const INCIDENT: Vec3 = [1090, RUNWAY_CENTER_Y, 0];
 const TOWER_CAB: Vec3 = [TOWER.x + 15, TOWER.y + 15, TOWER.h + 10];
-const NOTIFY_TARGETS: readonly Vec3[] = [
-  [HANGAR.x + 80, HANGAR.y + 70, HANGAR.h + 12],
-  [DEPOT.x + 75, DEPOT.y + 26, 10],
-  [STANDS[2], STAND_CENTER_Y, 20],
-  INCIDENT,
-];
-const CHECKLIST = { x: 820, y: 590, z: 130, w: 120, d: 70 } as const;
+const NOTIFY_TARGETS: readonly Vec3[] = [[DEPOT.x + 75, DEPOT.y + 26, 10], INCIDENT];
+const CHECKLIST = { x: 840, y: 600, z: 130, w: 150, d: 86 } as const;
 const CHECK_ROWS = 4;
 
 function boltPath(): string {
@@ -256,23 +240,23 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
       <Prism x={CLOUD.x} y={CLOUD.y + 10} z={CLOUD.z} w={110} d={56} h={16} r={24} tone="paper" />
       <Prism x={CLOUD.x + 30} y={CLOUD.y - 8} z={CLOUD.z + 10} w={90} d={50} h={16} r={24} tone="paper" />
       <Prism x={CLOUD.x + 60} y={CLOUD.y + 26} z={CLOUD.z + 6} w={96} d={46} h={14} r={22} tone="paper" />
-      <Pulse at={INCIDENT} r={40} tone="alert" active={active} rings={3} period={2} />
+      <Pulse at={INCIDENT} r={44} tone="alert" active={active} />
       {NOTIFY_TARGETS.map((target, i) => (
-        <Beads key={i} route={[TOWER_CAB, [TOWER_CAB[0], TOWER_CAB[1], TOWER_CAB[2] + 30], [target[0], target[1], TOWER_CAB[2] + 30], target]} count={2} speed={150} tone="signal" active={active} phase={i * 0.22} />
+        <Beads key={i} route={[TOWER_CAB, [TOWER_CAB[0], TOWER_CAB[1], TOWER_CAB[2] + 30], [target[0], target[1], TOWER_CAB[2] + 30], target]} count={1} speed={80} tone="signal" active={active} phase={i * 0.5} />
       ))}
       {/* Чек-лист действий, пункты закрываются по очереди */}
       <Rise delay={0.2}>
         <Prism x={CHECKLIST.x} y={CHECKLIST.y} z={CHECKLIST.z} w={CHECKLIST.w} d={CHECKLIST.d} h={4} r={6} tone="paper" />
-        <IsoLabel at={[CHECKLIST.x + 10, CHECKLIST.y + 14, CHECKLIST.z + 4]} face="top" size={8}>
+        <IsoLabel at={[CHECKLIST.x + 12, CHECKLIST.y + 17, CHECKLIST.z + 4]} face="top" size={12}>
           {labels.rosa.checklist}
         </IsoLabel>
       </Rise>
       {Array.from({ length: CHECK_ROWS }, (_, i) => {
-        const y = CHECKLIST.y + 24 + i * 11;
+        const y = CHECKLIST.y + 30 + i * 14;
         const [cx, cy] = project(CHECKLIST.x + 14, y, CHECKLIST.z + 4);
         return (
           <Rise key={i} delay={0.6 + i * 0.45}>
-            <Plate x={CHECKLIST.x + 26} y={y - 4} z={CHECKLIST.z + 4} w={CHECKLIST.w - 40} d={5} r={2} tone="mark" ink="hair" />
+            <Plate x={CHECKLIST.x + 28} y={y - 4} z={CHECKLIST.z + 4} w={CHECKLIST.w - 44} d={6} r={3} tone="mark" ink="hair" />
             <path className={cls.check} d={`M${round2(cx - 4)} ${round2(cy)}l3 3l6 -6`} />
           </Rise>
         );
@@ -424,8 +408,8 @@ export function ErpLayer({ active, labels }: { active: boolean; labels: SceneLab
           [fx, fy, 6],
           [fx, fy, top - 6],
         ]}
-        count={4}
-        speed={40}
+        count={2}
+        speed={24}
         tone="signal"
         active={active}
       />
@@ -434,11 +418,11 @@ export function ErpLayer({ active, labels }: { active: boolean; labels: SceneLab
           [fx + 8, fy - 30, top - 6],
           [fx + 8, fy - 30, 6],
         ]}
-        count={4}
-        speed={34}
-        tone="brand"
+        count={2}
+        speed={22}
+        tone="paper"
         active={active}
-        phase={0.3}
+        phase={0.5}
       />
       <Pulse at={[OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, 0]} r={64} tone="brand" active={active} />
       <Rise delay={0.3}>
@@ -446,35 +430,6 @@ export function ErpLayer({ active, labels }: { active: boolean; labels: SceneLab
           {labels.departments.erp}
         </IsoTag>
       </Rise>
-    </Layer>
-  );
-}
-
-// ===================
-// Финал / обзор: бирки всех «отделений»
-// ===================
-
-export function DepartmentTags({ active, labels }: { active: boolean; labels: SceneLabels }) {
-  const d = labels.departments;
-  const tags: { at: Vec3; text: string }[] = [
-    { at: [HUB.x + 55, HUB.y + 50, HUB.h + 10], text: d.aodb },
-    { at: [TERMINAL.x + 300, TERMINAL.y + 60, TERMINAL.h + 6], text: d.informing },
-    { at: [STANDS[1], STAND_CENTER_Y, 20], text: d.coreon },
-    { at: [TOWER.x + 15, TOWER.y + 15, TOWER.h + 40], text: d.rosa },
-    { at: [700, RUNWAY_CENTER_Y, 0], text: d.gis },
-    { at: [PARKING.x + PARKING.w / 2, PARKING.y + PARKING.d / 2, 0], text: d.parking },
-    { at: [OFFICE.x + 55, OFFICE.y + 50, OFFICE_FLOORS * OFFICE_FLOOR_H + 8], text: d.erp },
-    { at: [FORECAST_YARD.x + 100, FORECAST_YARD.y + 80, 0], text: d.forecast },
-  ];
-  return (
-    <Layer active={active}>
-      {tags.map((tag, i) => (
-        <Rise key={tag.text} delay={0.2 + i * 0.1}>
-          <IsoTag at={tag.at} tone={i % 2 === 0 ? 'signal' : 'brand'} lift={22}>
-            {tag.text}
-          </IsoTag>
-        </Rise>
-      ))}
     </Layer>
   );
 }

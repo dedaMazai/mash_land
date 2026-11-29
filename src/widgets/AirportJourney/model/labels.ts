@@ -1,6 +1,8 @@
 /** Переведённые подписи, которые сцена рисует внутри SVG */
 export interface SceneLabels {
   sceneAria: string;
+  /** Префикс подписи меток для скринридера: «Открыть отделение» */
+  openDepartment: string;
   departments: {
     aodb: string;
     rms: string;

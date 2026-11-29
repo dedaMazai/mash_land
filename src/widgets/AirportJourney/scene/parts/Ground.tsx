@@ -1,4 +1,4 @@
-import { Beacon, IsoGroup, IsoLabel, Plate } from '@/src/shared/ui/Iso';
+import { IsoGroup, IsoLabel, Plate } from '@/src/shared/ui/Iso';
 import {
   APRON,
   DEPOT,
@@ -20,7 +20,6 @@ const RUNWAY_DASH = { w: 36, gap: 34, d: 3 } as const;
 const THRESHOLD_BARS = 6;
 const EDGE_LIGHT_STEP = 100;
 const ROAD_DASH = { w: 22, gap: 22 } as const;
-const APPROACH_LIGHTS = 5;
 
 interface GroundProps {
   dimAirfield: boolean;
@@ -71,15 +70,12 @@ export function Ground({ dimAirfield, dimApron, dimParking, dimRoad, dimForecast
         <Plate x={TAXIWAY.x + TAXIWAY.w - 50} y={TAXIWAY.y + TAXIWAY.d} w={30} d={RUNWAY.y - TAXIWAY.y - TAXIWAY.d} tone="asphalt" ink="hair" />
         <Plate x={TAXIWAY.x + 10} y={TAXIWAY.y + TAXIWAY.d / 2 - 1} w={TAXIWAY.w - 20} d={2} tone="warn" ink="none" />
 
-        {edgeLights.map((x, i) => (
+        {/* Огни ВПП — статичные, без мигания */}
+        {edgeLights.map((x) => (
           <g key={x}>
-            <Beacon at={[x, RUNWAY.y - 3, 0]} size={1.4} tone="lit" period={2.4} delay={i * 0.12} />
-            <Beacon at={[x, RUNWAY.y + RUNWAY.d + 3, 0]} size={1.4} tone="lit" period={2.4} delay={i * 0.12} />
+            <Plate x={x - 2} y={RUNWAY.y - 5} w={4} d={4} r={2} tone="lit" ink="none" />
+            <Plate x={x - 2} y={RUNWAY.y + RUNWAY.d + 1} w={4} d={4} r={2} tone="lit" ink="none" />
           </g>
-        ))}
-        {/* «Бегущий огонь» системы приближения */}
-        {Array.from({ length: APPROACH_LIGHTS }, (_, i) => (
-          <Beacon key={i} at={[RUNWAY.x - 24 - i * 22, RUNWAY_CENTER_Y, 0]} size={1.8} tone="signal" period={1.2} delay={(APPROACH_LIGHTS - i) * 0.12} />
         ))}
       </IsoGroup>
 

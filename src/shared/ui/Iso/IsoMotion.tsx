@@ -49,9 +49,9 @@ export interface BeadsProps {
 /** Поток «пакетов данных» вдоль маршрута — главный приём референса */
 export function Beads({
   route,
-  count = 3,
-  speed = 90,
-  size = 3.2,
+  count = 2,
+  speed = 45,
+  size = 4.5,
   tone = 'signal',
   active = true,
   track = true,
@@ -84,7 +84,7 @@ export function Beads({
 
   return (
     <g className={classNames(cls.beadGroup, { [cls.beadHidden]: !active }, className)} aria-hidden="true">
-      {track && <path className={classNames(cls.track, { [cls.trackRun]: active })} d={path.d} />}
+      {track && <path className={cls.track} d={path.d} />}
       {initial.map((p, i) => (
         <circle
           key={i}
@@ -123,7 +123,7 @@ const PULSE_CLASS = {
   alert: cls.pulseAlert,
 } as const;
 
-export function Pulse({ at, r = 24, tone = 'signal', active = true, period = 2.4, delay = 0, rings = 2 }: PulseProps) {
+export function Pulse({ at, r = 24, tone = 'signal', active = true, period = 3.2, delay = 0, rings = 1 }: PulseProps) {
   const [cx, cy] = project(at[0], at[1], at[2]);
   const { rx, ry } = isoEllipse(r);
   return (
@@ -169,7 +169,7 @@ const BEACON_CLASS = {
 
 const GLOW_SCALE = 3.2;
 
-export function Beacon({ at, size = 1.8, tone = 'signal', period = 1.6, delay = 0 }: BeaconProps) {
+export function Beacon({ at, size = 2.4, tone = 'signal', period = 2.8, delay = 0 }: BeaconProps) {
   const [cx, cy] = project(at[0], at[1], at[2]);
   const style = { '--beacon-period': `${period}s`, '--beacon-delay': `${delay}s` } as CSSProperties;
   return (

@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { FocusRect } from '@/src/shared/lib/iso';
 import { IsoGroup, IsoScene } from '@/src/shared/ui/Iso';
 import { FLOOR_RECT, STANDS, STAND_CENTER_Y } from '../model/layout';
 import type { SceneLabels } from '../model/labels';
-import { isDimmed, type Zone } from '../model/zones';
+import { MAP_ZONE, isDimmed, type ProductId, type SceneTag, type Zone } from '../model/zones';
 import { useIsoCamera } from '../lib/useIsoCamera';
 import { Aircraft, Placed } from './parts/Aircraft';
 import { Hangar, Hub, JetBridges, Office, Terminal, Tower } from './parts/Buildings';
@@ -16,7 +16,6 @@ import { RoadTraffic, Takeoff } from './layers/Ambient';
 import { AodbLayer, CoreonLayer, RmsLayer, ServiceVehicles } from './layers/ApronLayers';
 import { InformingInterior, TwinLayer } from './layers/TerminalLayers';
 import {
-  DepartmentTags,
   ErpLayer,
   ForecastLayer,
   GisLayer,
@@ -26,42 +25,65 @@ import {
   RosaLayer,
   TaxiingAircraft,
 } from './layers/FieldLayers';
+import { MapLayer } from './layers/MapLayer';
 import { useStepper } from './layers/common';
 import cls from './AirportScene.module.scss';
 
 const STAND_POSE = { axis: 'y', sign: -1 } as const;
-const ERP_FLOOR_MS = 1400;
+const ERP_FLOOR_MS = 1600;
+/** Сколько гаснет слой прежней зоны, прежде чем камера тронется */
+const FADE_OUT_MS = 320;
 
 interface AirportSceneProps {
   zone: Zone;
   focus: FocusRect;
   labels: SceneLabels;
+  hovered: ProductId | null;
+  onHover: (id: ProductId | null) => void;
+  onSelect: (id: ProductId) => void;
   className?: string;
 }
 
 /**
- * Изометрический аэропорт. Камера летает между зонами, объекты вне фокуса
- * гаснут, слой текущей зоны проявляется со своей анимацией.
+ * Изометрический аэропорт. Переход между состояниями идёт строго по очереди:
+ * слой прежней зоны гаснет → камера перелетает (сцена в полёте неподвижна) →
+ * после приземления проявляется слой новой зоны. Так ничего «старого» не мелькает.
  */
-export function AirportScene({ zone, focus, labels, className }: AirportSceneProps) {
+export function AirportScene({ zone, focus, labels, hovered, onHover, onSelect, className }: AirportSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion() ?? false;
-  // Слои и затемнение переключаются после приземления камеры: в полёте сцена неподвижна
-  const [shown, setShown] = useState(zone);
-  const onSettled = useCallback(() => setShown(zone), [zone]);
+
+  // Зона, к которой летит камера, и зона, чьи слои сейчас показаны (null — переход)
+  const [cameraZone, setCameraZone] = useState<Zone>(zone);
+  const [shown, setShown] = useState<Zone | null>(zone);
+
+  useEffect(() => {
+    if (zone.id === cameraZone.id) return undefined;
+    const fade = window.setTimeout(() => setShown(null), 0);
+    const fly = window.setTimeout(() => setCameraZone(zone), reduced ? 0 : FADE_OUT_MS);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(fly);
+    };
+  }, [zone, cameraZone.id, reduced]);
+
+  const onSettled = useCallback(() => setShown(cameraZone), [cameraZone]);
+
   const viewBox = useIsoCamera({
     containerRef,
     svgRef,
-    bounds: zone.camera,
+    bounds: cameraZone.camera,
     focus,
     instant: reduced,
     flyingClass: cls.flying,
     onSettled,
   });
 
-  const id = shown.id;
-  const dim = (tag: Parameters<typeof isDimmed>[1]) => isDimmed(shown, tag);
+  // Во время перехода ничего не гасим: сцена отъезжает «чистой»
+  const view = shown ?? MAP_ZONE;
+  const id = shown?.id ?? null;
+  const dim = (tag: SceneTag) => isDimmed(view, tag);
   const apronBusy = id === 'rms' || id === 'coreon';
   const xray = id === 'parking' || id === 'erp';
   const litFloor = useStepper(id === 'erp', ERP_FLOOR_MS, labels.erp.floors.length);
@@ -91,7 +113,9 @@ export function AirportScene({ zone, focus, labels, className }: AirportScenePro
         {/* Ряд зданий (в зонах landside — «рентген», чтобы не заслонять парковку и офис) */}
         <IsoGroup ghost={xray}>
           <Hub dim={dim('hub')} />
-          <ForecastLayer active={id === 'forecast'} labels={labels} />
+          <IsoGroup dim={dim('forecast')}>
+            <ForecastLayer active={id === 'forecast'} labels={labels} />
+          </IsoGroup>
           <Terminal
             dim={dim('terminal')}
             roofLifted={id === 'informing'}
@@ -128,7 +152,16 @@ export function AirportScene({ zone, focus, labels, className }: AirportScenePro
         <GisLayer active={id === 'gis'} labels={labels} />
         <RosaLayer active={id === 'rosa'} labels={labels} />
         <ErpLayer active={id === 'erp'} labels={labels} />
-        <DepartmentTags active={id === 'finale'} labels={labels} />
+
+        {/* Карта кликов — поверх всего, только на общем плане */}
+        <MapLayer
+          active={id === 'map'}
+          hovered={hovered}
+          names={labels.departments}
+          ariaOpen={labels.openDepartment}
+          onHover={onHover}
+          onSelect={onSelect}
+        />
       </IsoScene>
     </div>
   );

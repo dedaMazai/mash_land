@@ -15,7 +15,7 @@ import {
 } from '@/src/shared/lib/iso';
 
 const CAMERA_PADDING = 24;
-const CAMERA_DURATION_MS = 1300;
+const CAMERA_DURATION_MS = 1100;
 /** Размер до первого замера: совпадает с типичным десктопом, чтобы SSR-кадр был близок к реальному */
 const FALLBACK_SIZE = { w: 1440, h: 860 } as const;
 
@@ -130,11 +130,19 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
     }
 
     const base = unionBox(from, target, size.w / size.h);
-    applyView(svg, base, size.w);
-    svg.style.setProperty('--zoom', String(Math.round((size.w / target.w) * 1000) / 1000));
+    const place = (box: ViewBox) => {
+      const k = size.w / box.w;
+      const scale = base.w / box.w;
+      svg.style.transform = `translate(${round((base.x - box.x) * k)}px, ${round((base.y - box.y) * k)}px) scale(${round(scale)})`;
+    };
+
+    // viewBox охватывающего кадра и трансформация первого кадра ставятся вместе,
+    // в одном тике: иначе на кадр мелькает общий план (тот самый «прыжок»)
     svg.style.transformOrigin = '0 0';
     svg.style.willChange = 'transform';
-    // В полёте сцена — неподвижная картинка: ни тикер, ни CSS-анимации её не перерисовывают
+    place(from);
+    applyView(svg, base, size.w);
+    svg.style.setProperty('--zoom', String(round(size.w / target.w)));
     svg.classList.add(flyingClass);
     setTickerPaused(true);
 
@@ -143,9 +151,7 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
       const t = easeInOutCubic((now - started) / CAMERA_DURATION_MS);
       const box = lerpViewBox(from, target, t);
       current.current = box;
-      const k = size.w / box.w;
-      const scale = base.w / box.w;
-      svg.style.transform = `translate(${round(((base.x - box.x) * k))}px, ${round((base.y - box.y) * k)}px) scale(${round(scale)})`;
+      place(box);
       if (t < 1) frame.current = requestAnimationFrame(step);
       else finish();
     };

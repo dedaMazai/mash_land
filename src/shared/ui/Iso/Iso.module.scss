@@ -24,14 +24,6 @@ $ink-width-bold: 1.8px;
   transition: fill $iso-fade;
 }
 
-.floorDots {
-  fill: url(#ko-dots);
-}
-
-.dot {
-  fill: var(--iso-grid);
-}
-
 .hatchLine {
   stroke: var(--iso-ink);
   stroke-width: 0.7px;
@@ -264,10 +256,10 @@ $ink-width-bold: 1.8px;
   transform-box: view-box;
   transform-origin: var(--ox, 0) var(--oy, 0);
   scale: calc(1 / var(--zoom, 1));
-  font-family: $font-mono;
-  font-size: 11px;
+  font-family: $font-body;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .tagBox {
@@ -306,17 +298,9 @@ $ink-width-bold: 1.8px;
 .track {
   fill: none;
   stroke: var(--iso-ink-soft);
-  stroke-width: 1px;
-  stroke-dasharray: 2 4;
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 6;
   vector-effect: non-scaling-stroke;
-}
-
-.trackRun {
-  animation: track-run 1.2s linear infinite;
-
-  @include reduced-motion {
-    animation: none;
-  }
 }
 
 .bead {
@@ -387,7 +371,7 @@ $ink-width-bold: 1.8px;
 
 .beacon {
   fill: var(--iso-signal);
-  animation: beacon-blink var(--beacon-period, 1.6s) steps(1, end) infinite;
+  animation: beacon-blink var(--beacon-period, 2.8s) ease-in-out infinite;
   animation-delay: var(--beacon-delay, 0s);
 
   @include reduced-motion {
@@ -398,7 +382,7 @@ $ink-width-bold: 1.8px;
 .beaconGlow {
   fill: var(--iso-signal);
   opacity: calc(var(--iso-glow) * 0.35);
-  animation: beacon-blink var(--beacon-period, 1.6s) steps(1, end) infinite;
+  animation: beacon-blink var(--beacon-period, 2.8s) ease-in-out infinite;
   animation-delay: var(--beacon-delay, 0s);
 
   @include reduced-motion {
@@ -436,18 +420,12 @@ $ink-width-bold: 1.8px;
 
 @keyframes beacon-blink {
   0%,
-  55% {
+  100% {
     opacity: 1;
   }
 
-  56%,
-  100% {
-    opacity: 0.15;
+  50% {
+    opacity: 0.4;
   }
 }
 
-@keyframes track-run {
-  to {
-    stroke-dashoffset: -12;
-  }
-}

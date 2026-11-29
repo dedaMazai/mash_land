@@ -3,11 +3,11 @@ import { prism, toPath, project, type PrismSpec } from '@/src/shared/lib/iso';
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const PAPER = '#F4F1EA';
-const INK = '#141830';
-const MUTED = '#6E7182';
-const SIGNAL = '#FF5B1F';
-const NAVY = '#00063C';
+const PAPER = '#F7F7F7';
+const INK = '#131313';
+const MUTED = '#6B7780';
+const SIGNAL = '#FFAC02';
+const NAVY = '#131313';
 
 interface Block extends PrismSpec {
   top: string;
@@ -17,11 +17,11 @@ interface Block extends PrismSpec {
 
 // Мини-аэропорт для превью: терминал, КДП, дата-хаб, самолёт-силуэт
 const BLOCKS: Block[] = [
-  { x: 0, y: 0, w: 300, d: 60, h: 34, r: 3, top: '#FBF9F4', left: '#E8E3D9', right: '#D9D2C5' },
-  { x: -90, y: 10, w: 60, d: 50, h: 30, r: 3, top: '#DDE1F3', left: '#B9C1E6', right: '#B9C1E6' },
-  { x: 330, y: 10, w: 18, d: 18, h: 90, r: 8, top: '#FBF9F4', left: '#E8E3D9', right: '#D9D2C5' },
-  { x: 322, y: 2, w: 34, d: 34, z: 90, h: 14, r: 12, top: '#C6D0EA', left: '#C6D0EA', right: '#C6D0EA' },
-  { x: 120, y: 90, w: 10, d: 90, z: 4, h: 10, r: 5, top: '#FBF9F4', left: '#E8E3D9', right: '#D9D2C5' },
+  { x: 0, y: 0, w: 300, d: 60, h: 34, r: 3, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
+  { x: -90, y: 10, w: 60, d: 50, h: 30, r: 3, top: '#FFE3A3', left: '#FFBE38', right: '#E07500' },
+  { x: 330, y: 10, w: 18, d: 18, h: 90, r: 8, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
+  { x: 322, y: 2, w: 34, d: 34, z: 90, h: 14, r: 12, top: '#C3D0D8', left: '#C3D0D8', right: '#C3D0D8' },
+  { x: 120, y: 90, w: 10, d: 90, z: 4, h: 10, r: 5, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
 ];
 
 const WING = toPath(
@@ -53,7 +53,7 @@ const APRON = toPath(
 function Illustration() {
   return (
     <svg width="620" height="420" viewBox="-260 -150 620 420">
-      <path d={APRON} fill="#DED8CC" stroke={INK} strokeWidth={1.4} />
+      <path d={APRON} fill="#DADEE1" stroke={INK} strokeWidth={1.4} />
       {BLOCKS.map((b, i) => {
         const g = prism(b);
         return (
@@ -65,7 +65,7 @@ function Illustration() {
           </g>
         );
       })}
-      <path d={WING} fill="#FBF9F4" stroke={INK} strokeWidth={1.4} />
+      <path d={WING} fill="#FFFFFF" stroke={INK} strokeWidth={1.4} />
       <circle cx={project(339, 19, 118)[0]} cy={project(339, 19, 118)[1]} r={5} fill={SIGNAL} />
     </svg>
   );

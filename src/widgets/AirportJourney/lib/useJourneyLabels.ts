@@ -13,6 +13,7 @@ export function useSceneLabels(): SceneLabels {
   return useMemo<SceneLabels>(
     () => ({
       sceneAria: t('aria'),
+      openDepartment: t('openDepartment'),
       departments: {
         aodb: t('departments.aodb'),
         rms: t('departments.rms'),

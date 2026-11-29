@@ -47,14 +47,17 @@ export function useGrow(active: boolean, durationMs = 1600, delayMs = 300): numb
     if (!animate) return undefined;
     let frame = 0;
     const started = performance.now() + delayMs;
-    // Первый кадр сбрасывает значение в 0 — слой в этот момент ещё прозрачен
     const step = (now: number) => {
       const t = Math.max(0, (now - started) / durationMs);
       setValue(easeOutCubic(t));
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      // Сброс при уходе из зоны — при следующем входе рост начнётся с нуля, без «скачка»
+      setValue(0);
+    };
   }, [animate, durationMs, delayMs]);
 
   if (!active) return 0;
