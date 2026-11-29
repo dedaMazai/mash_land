@@ -37,6 +37,8 @@ const FADE_OUT_MS = 320;
 interface AirportSceneProps {
   zone: Zone;
   focus: FocusRect;
+  /** Сколько пикселей сверху закрыто шапкой */
+  insetTop?: number;
   labels: SceneLabels;
   hovered: ProductId | null;
   onHover: (id: ProductId | null) => void;
@@ -49,7 +51,7 @@ interface AirportSceneProps {
  * слой прежней зоны гаснет → камера перелетает (сцена в полёте неподвижна) →
  * после приземления проявляется слой новой зоны. Так ничего «старого» не мелькает.
  */
-export function AirportScene({ zone, focus, labels, hovered, onHover, onSelect, className }: AirportSceneProps) {
+export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, onSelect, className }: AirportSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion() ?? false;
@@ -75,6 +77,7 @@ export function AirportScene({ zone, focus, labels, hovered, onHover, onSelect, 
     svgRef,
     bounds: cameraZone.camera,
     focus,
+    insetTop,
     instant: reduced,
     flyingClass: cls.flying,
     onSettled,

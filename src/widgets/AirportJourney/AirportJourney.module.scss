@@ -2,73 +2,114 @@
 
 $panel-width: 440px;
 $card-radius: 18px;
-$mobile-split: 50%;
+// Высота шапки на телефоне — та же, что MOBILE_HEADER_INSET в AirportJourney.tsx
+$mobile-header-inset: 76px;
 $min-height: 680px;
 $panel-bleed: 24px;
 
 // ===================
-// Каркас: один экран — схема на всю ширину, панель слева
+// Каркас. Десктоп (от lg): один экран — схема на всю ширину, панель слева.
+// Телефон и планшет: схема — блок под шапкой, панель ниже в обычном потоке страницы,
+// без внутренней прокрутки (она «запирала» палец внутри секции)
 // ===================
 
 .journey {
+  // Высота схемы на телефоне: по ширине экрана (карта вписывается по ширине), но не выше ~2/3 экрана
+  --scene-h: clamp(340px, calc(#{$mobile-header-inset} + 80vw), 64svh);
+
   position: relative;
-  height: 100svh;
-  min-height: $min-height;
+  padding-bottom: $spacing-12;
   overflow: hidden;
   background: var(--iso-floor);
+
+  // Телефон боком: схема на весь первый экран, текст — ниже
+  @media (orientation: landscape) and (max-height: 600px) {
+    --scene-h: max(300px, 100svh);
+  }
+
+  @include lg {
+    height: 100svh;
+    min-height: $min-height;
+    padding-bottom: 0;
+  }
 }
 
 .scene {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  height: var(--scene-h);
+
+  @include lg {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
 }
 
-// Подложка под панелью, чтобы текст не спорил со схемой
+// Подложка: на телефоне мягко гасит нижний край схемы, на десктопе — под панелью,
+// чтобы текст не спорил со схемой
 .veil {
   position: absolute;
-  inset: calc(#{$mobile-split} - #{$spacing-8}) 0 0;
+  top: calc(var(--scene-h) - #{$spacing-12});
+  left: 0;
+  right: 0;
+  height: $spacing-12;
   pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--iso-floor) #{$spacing-8});
+  background: linear-gradient(to bottom, transparent, var(--iso-floor));
 
   @include lg {
     inset: 0;
+    height: auto;
     background: linear-gradient(90deg, var(--iso-floor) 24%, color-mix(in srgb, var(--iso-floor) 75%, transparent) 33%, transparent 42%);
   }
 }
 
 .panelSlot {
-  position: absolute;
-  left: $spacing-4;
-  right: $spacing-4;
-  top: $mobile-split;
-  bottom: $spacing-4;
-  display: flex;
-  flex-direction: column;
+  position: relative;
+  // Карточка заходит на размытый край схемы
+  margin-top: calc(-1 * #{$spacing-6});
+  // Поля — как у Container, чтобы текст стоял по одной линии с шапкой
+  padding: 0 $spacing-6;
   pointer-events: none;
 
+  @media (min-width: #{$breakpoint-md + 1px}) {
+    padding: 0 60px;
+  }
+
+  @media (max-width: $breakpoint-xs) {
+    padding: 0 $spacing-4;
+  }
+
   @include lg {
+    position: absolute;
     left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
     right: auto;
     top: $header-height;
     bottom: $spacing-6;
-    width: min(#{$panel-width}, 33vw);
+    display: flex;
+    flex-direction: column;
     justify-content: center;
+    width: min(#{$panel-width}, 33vw);
+    margin-top: 0;
+    padding: 0;
   }
 }
 
 .panel {
-  // Прокручиваемый контейнер обрезает всё за своей рамкой — даём запас под тени
-  // и скругления карточки, а сдвиг компенсируем отрицательным отступом
-  margin: calc(-1 * #{$panel-bleed});
-  padding: $panel-bleed $panel-bleed calc(#{$panel-bleed} + #{$spacing-2});
-  max-height: calc(100% + #{$panel-bleed} * 2);
-  overflow-y: auto;
-  overscroll-behavior: contain;
   pointer-events: auto;
-  scrollbar-width: none;
 
-  &::-webkit-scrollbar {
-    display: none;
+  @include lg {
+    // Прокручиваемый контейнер обрезает всё за своей рамкой — даём запас под тени
+    // и скругления карточки, а сдвиг компенсируем отрицательным отступом
+    margin: calc(-1 * #{$panel-bleed});
+    padding: $panel-bleed $panel-bleed calc(#{$panel-bleed} + #{$spacing-2});
+    max-height: calc(100% + #{$panel-bleed} * 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 }
 

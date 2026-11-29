@@ -52,6 +52,8 @@ interface CameraOptions {
   svgRef: RefObject<SVGSVGElement | null>;
   bounds: WorldBounds;
   focus: FocusRect;
+  /** Сверху перекрыто шапкой, px: focus отсчитывается от этой линии (мобильная раскладка) */
+  insetTop?: number;
   /** Без анимации перелёта (prefers-reduced-motion) */
   instant: boolean;
   /** Класс на время перелёта — ставит CSS-анимации сцены на паузу */
@@ -64,9 +66,19 @@ interface CameraOptions {
  * Камера сцены: вписывает мировой объём зоны в focus-область контейнера
  * и плавно «перелетает» между зонами, меняя viewBox напрямую (без ре-рендера React).
  */
-export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, flyingClass, onSettled }: CameraOptions): ViewBox {
+export function useIsoCamera({
+  containerRef,
+  svgRef,
+  bounds,
+  focus,
+  insetTop = 0,
+  instant,
+  flyingClass,
+  onSettled,
+}: CameraOptions): ViewBox {
   const [size, setSize] = useState<Size>(FALLBACK_SIZE);
   const current = useRef<ViewBox | null>(null);
+  const flownBounds = useRef<WorldBounds | null>(null);
   const frame = useRef(0);
   const settled = useRef(onSettled);
 
@@ -74,10 +86,11 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
     settled.current = onSettled;
   });
 
-  const target = useMemo(
-    () => fitViewBox(boundsToBox(bounds, CAMERA_PADDING), size.w, size.h, focus),
-    [bounds, size.w, size.h, focus],
-  );
+  const target = useMemo(() => {
+    const inset = Math.min(Math.max(insetTop, 0), size.h * 0.5) / size.h;
+    const rect = inset > 0 ? { ...focus, y: inset + focus.y * (1 - inset), h: focus.h * (1 - inset) } : focus;
+    return fitViewBox(boundsToBox(bounds, CAMERA_PADDING), size.w, size.h, rect);
+  }, [bounds, size.w, size.h, focus, insetTop]);
 
   // viewBox в разметке задаётся один раз. Если отдавать React новый кадр на каждом рендере,
   // он успевает показать конечную точку до старта перелёта — кадр «моргает»
@@ -117,6 +130,10 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
     const svg = svgRef.current;
     if (!svg) return undefined;
     const from = current.current;
+    // Летим только к новой зоне. Замер контейнера, поворот экрана и смена раскладки
+    // переставляют кадр сразу — иначе телефон при загрузке «перелетал» из десктопного кадра
+    const zoneChanged = flownBounds.current !== null && flownBounds.current !== bounds;
+    flownBounds.current = bounds;
     cancelAnimationFrame(frame.current);
 
     const finish = () => {
@@ -129,7 +146,7 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
       settled.current();
     };
 
-    if (!from || instant) {
+    if (!from || instant || !zoneChanged) {
       finish();
       return undefined;
     }
@@ -166,7 +183,7 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
       svg.classList.remove(flyingClass);
       setTickerPaused(false);
     };
-  }, [target, svgRef, instant, size.w, size.h, flyingClass]);
+  }, [target, bounds, svgRef, instant, size.w, size.h, flyingClass]);
 
   return initialView;
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import type { FocusRect } from '@/src/shared/lib/iso';
+import { prefersReducedMotion } from '@/src/shared/lib/scroll';
 import { MAP_ZONE, PRODUCTS, findProduct, type ProductId } from './model/zones';
 import { AirportScene } from './scene/AirportScene';
 import { useSceneLabels } from './lib/useJourneyLabels';
@@ -11,11 +12,25 @@ import { useIsDesktop, useStepKeys } from './lib/useJourneyKeys';
 import { MapPanel, ProductCard, panelMotion } from './ui/JourneyPanels';
 import cls from './AirportJourney.module.scss';
 
-/** Куда вписывать кадр камеры: слева на десктопе — панель с текстом */
+/**
+ * Куда вписывать кадр камеры. На десктопе слева панель с текстом;
+ * на телефоне схема — отдельный блок над панелью, доли отсчитываются от низа шапки
+ */
 const FOCUS: Record<'desktop' | 'mobile', FocusRect> = {
   desktop: { x: 0.36, y: 0.1, w: 0.62, h: 0.84 },
-  mobile: { x: 0.03, y: 0.08, w: 0.94, h: 0.42 },
+  mobile: { x: 0.03, y: 0.06, w: 0.94, h: 0.86 },
 };
+
+/** Высота шапки на мобильной раскладке: под ней схема не рисует ничего важного */
+const MOBILE_HEADER_INSET = 76;
+
+/** Телефон: панель под схемой в потоке страницы — перед перелётом возвращаем схему в кадр */
+function revealScene(section: HTMLElement | null): void {
+  if (!section) return;
+  const { top } = section.getBoundingClientRect();
+  if (Math.abs(top) < 2) return;
+  window.scrollTo({ top: window.scrollY + top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+}
 
 /**
  * Главный блок лендинга: интерактивная карта аэропорта.
@@ -42,11 +57,12 @@ export function AirportJourney() {
       setDirection(to >= index ? 1 : -1);
       setHovered(null);
       setActive(id);
+      if (!isDesktop) revealScene(sectionRef.current);
       // Адрес отражает открытое отделение — ссылкой можно поделиться
       const url = id ? `#${id}` : `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(window.history.state, '', url);
     },
-    [index],
+    [index, isDesktop],
   );
 
   const step = useCallback(
@@ -85,6 +101,7 @@ export function AirportJourney() {
       <AirportScene
         zone={zone}
         focus={FOCUS[isDesktop ? 'desktop' : 'mobile']}
+        insetTop={isDesktop ? 0 : MOBILE_HEADER_INSET}
         labels={labels}
         hovered={hovered}
         onHover={setHovered}

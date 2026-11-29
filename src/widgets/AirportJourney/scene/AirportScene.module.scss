@@ -306,6 +306,29 @@ text.boardText {
   opacity: 0;
 }
 
+// …но только у наведённой метки: невидимые плашки соседей перекрывали чужие кружки
+// и перехватывали клик (на телефоне тап по «01» открывал «02»)
+.pin:not(.pinOn) .pinLabel,
+.pin:not(.pinOn) .pinName {
+  pointer-events: none;
+}
+
+.pinHit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: none;
+
+  // Только для пальца: мышью наведение по-прежнему срабатывает ровно по кружку
+  @media (pointer: coarse) {
+    pointer-events: all;
+  }
+
+  // Копия поверх соседей кликов не принимает — явное `all` перебило бы наследуемый `none`
+  .pinGhost & {
+    pointer-events: none;
+  }
+}
+
 .pinStem {
   stroke: var(--iso-ink);
   stroke-width: 1.5px;

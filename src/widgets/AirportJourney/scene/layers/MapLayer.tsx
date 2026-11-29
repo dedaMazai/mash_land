@@ -20,6 +20,8 @@ const PIN_R = 17;
 const LABEL_H = 30;
 const LABEL_PAD = 10;
 const CHAR_W = 7.6;
+/** Невидимая зона касания вокруг кружка: на телефоне метка ~24px, палец промахивается */
+const PIN_HIT_R = 26;
 
 /**
  * Карта кликов: под каждым отделением — прозрачная область клика с подсветкой
@@ -102,6 +104,7 @@ function PinGraphic({ product, index, name }: PinGraphicProps) {
   const labelW = name.length * CHAR_W + LABEL_PAD * 2;
   return (
     <>
+      <circle className={cls.pinHit} cx={round2(px)} cy={round2(py)} r={PIN_HIT_R} />
       <line className={cls.pinStem} x1={round2(px)} y1={round2(py)} x2={round2(px)} y2={round2(py + PIN_R * 1.6)} />
       <rect
         className={cls.pinLabel}
