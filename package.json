@@ -7,7 +7,7 @@
     "build": "cross-env NODE_ENV=production next build",
     "start": "next start",
     "lint": "eslint .",
-    "generate-icons": "node scripts/generate-pwa-icons.js"
+    "generate-icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.2",

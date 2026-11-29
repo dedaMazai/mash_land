@@ -1,43 +1,35 @@
 @use '@/src/app/styles/variables' as *;
 
+$mark-size: 34px;
+
 .BrandMark {
   display: inline-flex;
   align-items: center;
-  gap: $spacing-2;
+  gap: $spacing-3;
 }
 
 .mark {
-  width: 30px;
-  height: auto;
+  width: $mark-size;
+  height: $mark-size;
   flex: none;
-  overflow: visible;
 }
 
-.top {
-  fill: var(--iso-top);
+// Плашка графитовая в обеих темах — знак всегда читается одинаково
+.tile {
+  fill: #131313;
 }
 
-.left {
-  fill: var(--iso-brand-side);
+.outer {
+  fill: #FFAC02;
 }
 
-.right {
-  fill: var(--brand);
+.inner {
+  fill: #F7F7F7;
 }
 
-.lidTop {
-  fill: var(--accent);
-}
-
-.lidSide {
-  fill: var(--accent-active);
-}
-
-.ink {
-  fill: none;
-  stroke: var(--iso-ink);
-  stroke-width: 1px;
-  stroke-linejoin: round;
+:global(.dark) .tile {
+  stroke: #2c2f33;
+  stroke-width: 12px;
 }
 
 .name {

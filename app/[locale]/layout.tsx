@@ -87,13 +87,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     },
     icons: {
       icon: [
+        { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
         { url: '/favicon.svg', type: 'image/svg+xml' },
-        { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
-        { url: '/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+        { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
       ],
       shortcut: '/favicon.ico',
       apple: [
-        { url: '/favicon.png', sizes: '32x32', type: 'image/png' },
+        { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
       ],
     },
     manifest: '/manifest.json',
@@ -182,7 +182,7 @@ export default async function RootLayout({
     "alternateName": "Kod Otkrytiya",
     "description": messages.metadata.description,
     "url": baseUrl,
-    "logo": `${baseUrl}/favicon.png`,
+    "logo": `${baseUrl}/icon-512.png`,
     "email": CONTACTS.email,
     "taxID": OPERATOR.inn,
     ...(sameAs.length > 0 ? { "sameAs": sameAs } : {}),
@@ -247,9 +247,6 @@ export default async function RootLayout({
       className={`${interTight.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <meta name="theme-color" content="#F7F7F7" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
         <script

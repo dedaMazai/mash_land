@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import mark from '@/src/shared/assets/brand/mark.json';
 import { prism, toPath, project, type PrismSpec } from '@/src/shared/lib/iso';
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
@@ -8,6 +9,11 @@ const INK = '#131313';
 const MUTED = '#6B7780';
 const SIGNAL = '#FFAC02';
 const NAVY = '#131313';
+
+// Плашка со знаком, как в фавиконке: знак по центру квадрата
+const [MX, MY, MW, MH] = mark.viewBox;
+const MARK_TILE = MH * 1.68;
+const OG_MARK = { x: MX + MW / 2 - MARK_TILE / 2, y: MY + MH / 2 - MARK_TILE / 2, size: MARK_TILE } as const;
 
 interface Block extends PrismSpec {
   top: string;
@@ -93,7 +99,11 @@ export function renderOgCard(locale: string): ImageResponse {
       >
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '560px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <div style={{ width: '22px', height: '22px', backgroundColor: SIGNAL, border: `2px solid ${INK}` }} />
+            <svg width="44" height="44" viewBox={`${OG_MARK.x} ${OG_MARK.y} ${OG_MARK.size} ${OG_MARK.size}`}>
+              <rect x={OG_MARK.x} y={OG_MARK.y} width={OG_MARK.size} height={OG_MARK.size} rx={OG_MARK.size * 0.24} fill={INK} />
+              <path d={mark.outer} fill={SIGNAL} />
+              <path d={mark.inner} fill={PAPER} />
+            </svg>
             <span style={{ fontSize: '30px', fontWeight: 700, color: INK, letterSpacing: '-0.02em' }}>{name}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
