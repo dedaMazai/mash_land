@@ -1,19 +1,19 @@
 {
   "metadata": {
     "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-    "description": "We develop and implement software for airports: resource management, passenger information, ground handling integration.",
-    "keywords": "airport software, AODB, RMS, FIDS, airport automation, aviation IT",
+    "description": "Kod Otkrytiya builds and supports airport software: AODB and system integration, resource management, Coreon, passenger information, digital twin, AI forecasting, GIS, ROSA and Coparking.",
+    "keywords": "airport software, AODB, RMS, Coreon, airport GIS, airport digital twin, passenger information, Sheremetyevo, Coparking, 1C, SAP",
     "author": "Kod Otkrytiya",
     "siteName": "Kod Otkrytiya",
     "openGraph": {
       "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-      "description": "Airport software development and implementation.",
+      "description": "A digital airport ecosystem: AODB, resources, passenger info, digital twin, GIS, ROSA and Coparking.",
       "siteName": "Kod Otkrytiya",
       "imageAlt": "Kod Otkrytiya — airport software"
     },
     "twitter": {
       "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-      "description": "Airport software development and implementation."
+      "description": "A digital airport ecosystem: AODB, resources, passenger info, digital twin, GIS, ROSA and Coparking."
     },
     "structuredData": {
       "name": "Kod Otkrytiya",

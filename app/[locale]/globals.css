@@ -93,6 +93,7 @@
   --iso-grass: #E2E4D2;
   --iso-glass: #C6D0EA;
   --iso-glass-lit: #FFD27A;
+  --iso-screen: #141830;
   --iso-brand: #1B2A8C;
   --iso-brand-top: #DDE1F3;
   --iso-brand-side: #B9C1E6;
@@ -106,8 +107,7 @@
   --iso-out-right: #DCD7CC;
   --iso-out-ink: rgba(28, 32, 53, 0.28);
   --iso-glow: 0;
-  --iso-grain-opacity: 0.22;
-  --iso-grain-blend: multiply;
+  --iso-grain-opacity: 0.1;
 
   /* Радиусы */
   --radius-sm: 0.375rem;
@@ -207,6 +207,7 @@
   --iso-grass: #0F1A22;
   --iso-glass: #B98A45;
   --iso-glass-lit: #FFC25C;
+  --iso-screen: #05070F;
   --iso-brand: #8E9BFF;
   --iso-brand-top: #283174;
   --iso-brand-side: #1E265C;
@@ -220,8 +221,7 @@
   --iso-out-right: #0D1124;
   --iso-out-ink: rgba(141, 149, 190, 0.22);
   --iso-glow: 1;
-  --iso-grain-opacity: 0.5;
-  --iso-grain-blend: soft-light;
+  --iso-grain-opacity: 0.14;
 }
 
 /* ============================================

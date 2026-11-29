@@ -1,4 +1,4 @@
-import { CONTACTS } from '@/src/shared/config';
+import { CONTACTS, OPERATOR } from '@/src/shared/config';
 import './globals.css';
 import type { Metadata } from 'next';
 import { Inter_Tight, Inter, JetBrains_Mono } from 'next/font/google';
@@ -162,57 +162,68 @@ export default async function RootLayout({
 
   const baseUrl = getBaseUrl();
 
-  // Structured data for SEO - Organization schema
+  const isRu = locale === 'ru';
+  const orgName = messages.metadata.structuredData?.name || 'Код открытия';
+  const sameAs = [CONTACTS.telegramChannel, CONTACTS.vk].filter((link) => link.length > 0);
+  const postalAddress = {
+    "@type": "PostalAddress",
+    "streetAddress": isRu ? "ул. Покровка, д. 47А" : "47A Pokrovka St.",
+    "postalCode": "101000",
+    "addressLocality": isRu ? "Москва" : "Moscow",
+    "addressCountry": "RU",
+  };
+
+  // Structured data for SEO — Organization schema
   const organizationData = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": messages.metadata.structuredData?.name || "Код открытия",
+    "@id": `${baseUrl}/#organization`,
+    "name": orgName,
+    "legalName": isRu ? OPERATOR.fullNameRu : OPERATOR.fullNameEn,
+    "alternateName": "Kod Otkrytiya",
     "description": messages.metadata.description,
     "url": baseUrl,
-    "logo": `${baseUrl}/logo.png`,
-    "sameAs": [
-      CONTACTS.telegramChannel,
-      CONTACTS.vk,
-    ],
+    "logo": `${baseUrl}/favicon.png`,
+    "email": CONTACTS.email,
+    "taxID": OPERATOR.inn,
+    ...(sameAs.length > 0 ? { "sameAs": sameAs } : {}),
     "contactPoint": {
       "@type": "ContactPoint",
       "telephone": CONTACTS.phone,
-      "contactType": "customer service",
+      "email": CONTACTS.email,
+      "contactType": "sales",
       "availableLanguage": ["Russian", "English"]
     },
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Moscow",
-      "addressCountry": "RU"
-    }
+    "address": postalAddress,
   };
 
   // Website schema
   const websiteData = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": messages.metadata.structuredData?.name || "Код открытия",
+    "name": orgName,
     "url": baseUrl,
-    "inLanguage": locale === 'ru' ? 'ru-RU' : 'en-US'
+    "inLanguage": isRu ? 'ru-RU' : 'en-US'
   };
 
-  // Service schema
-  const serviceData = {
+  // Продукты компании — по одному SoftwareApplication на систему
+  const productNames = isRu
+    ? ['AOS — информационная система управления аэропортом', 'Coreon — оперативное управление ресурсами', 'ГИС аэропорта', 'РОСА — регистрация и обработка событий аэропорта', 'Копаркинг — интеллектуальная парковочная система']
+    : ['AOS — airport operations information system', 'Coreon — operational resource management', 'Airport GIS', 'ROSA — airport event registration and handling', 'Coparking — smart parking system'];
+  const productsData = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "name": messages.metadata.structuredData?.name || "Код открытия",
-    "description": messages.metadata.description,
-    "url": baseUrl,
-    "priceRange": "$$",
-    "serviceType": [
-      "Airport Software Development",
-      "Aviation IT Systems",
-      "System Integration"
-    ],
-    "areaServed": {
-      "@type": "Country",
-      "name": "Russia"
-    }
+    "@type": "ItemList",
+    "itemListElement": productNames.map((name, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "SoftwareApplication",
+        "name": name,
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "publisher": { "@id": `${baseUrl}/#organization` },
+      },
+    })),
   };
 
   // BreadcrumbList Schema - helps with navigation in search results
@@ -223,54 +234,9 @@ export default async function RootLayout({
       {
         "@type": "ListItem",
         "position": 1,
-        "name": locale === 'ru' ? "Главная" : "Home",
+        "name": isRu ? "Главная" : "Home",
         "item": baseUrl
       }
-    ]
-  };
-
-  // LocalBusiness Schema - important for Yandex and local SEO
-  const localBusinessData = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${baseUrl}/#localbusiness`,
-    "name": "Код открытия",
-    "alternateName": "Kod Otkrytiya",
-    "description": messages.metadata.description,
-    "url": baseUrl,
-    "logo": `${baseUrl}/favicon.png`,
-    "image": `${baseUrl}/og-image.png`,
-    "telephone": CONTACTS.phone,
-    "email": CONTACTS.email,
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Москва",
-      "addressRegion": "Московская область",
-      "addressCountry": "RU"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 55.7558,
-      "longitude": 37.6173
-    },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "10:00",
-        "closes": "19:00"
-      }
-    ],
-    "priceRange": "$$",
-    "paymentAccepted": ["Cash", "Credit Card", "Bank Transfer"],
-    "currenciesAccepted": "RUB",
-    "areaServed": {
-      "@type": "Country",
-      "name": "Russia"
-    },
-    "sameAs": [
-      CONTACTS.telegramChannel,
-      CONTACTS.vk,
     ]
   };
 
@@ -285,8 +251,8 @@ export default async function RootLayout({
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-        <meta name="theme-color" content="#F6F6F3" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0A0D1F" media="(prefers-color-scheme: dark)" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }}
@@ -297,15 +263,11 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productsData) }}
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessData) }}
         />
       </head>
       <body className={classNames(inter.className, cls.body)}>

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import {
   extrude,
@@ -32,6 +32,7 @@ export type IsoTone =
   | 'warn'
   | 'alert'
   | 'ink'
+  | 'screen'
   | 'ghost';
 
 const TONE_CLASS: Record<IsoTone, string> = {
@@ -49,6 +50,7 @@ const TONE_CLASS: Record<IsoTone, string> = {
   warn: cls.toneWarn,
   alert: cls.toneAlert,
   ink: cls.toneInk,
+  screen: cls.toneScreen,
   ghost: cls.toneGhost,
 };
 
@@ -83,7 +85,7 @@ export interface PrismProps {
 }
 
 /** Параллелепипед со скруглёнными углами: базовый «кирпич» всей сцены */
-export function Prism({
+function PrismBase({
   x,
   y,
   z = 0,
@@ -130,7 +132,7 @@ export interface PlateProps {
   className?: string;
 }
 
-export function Plate({ x, y, z = 0, w, d, r = 0, tone = 'paper', ink = 'normal', dashed, className }: PlateProps) {
+function PlateBase({ x, y, z = 0, w, d, r = 0, tone = 'paper', ink = 'normal', dashed, className }: PlateProps) {
   const path = plate({ x, y, z, w, d, r });
   return (
     <g className={classNames(cls.body, TONE_CLASS[tone], className)}>
@@ -155,7 +157,7 @@ export interface ExtrudeProps {
   className?: string;
 }
 
-export function Extrude({ points, z = 0, h, tone = 'paper', ink = 'normal', dashed, hatch = true, className }: ExtrudeProps) {
+function ExtrudeBase({ points, z = 0, h, tone = 'paper', ink = 'normal', dashed, hatch = true, className }: ExtrudeProps) {
   const g = extrude(points, z, h);
   const inkCls = inkClass(ink, dashed);
   return (
@@ -190,7 +192,7 @@ export interface WallProps {
   className?: string;
 }
 
-export function Wall({ from, to, z = 0, h, tone = 'paper', face = 'left', ink = 'normal', dashed, className }: WallProps) {
+function WallBase({ from, to, z = 0, h, tone = 'paper', face = 'left', ink = 'normal', dashed, className }: WallProps) {
   const d = wall(from, to, z, h);
   const faceCls = face === 'left' ? cls.left : face === 'right' ? cls.right : cls.top;
   return (
@@ -210,7 +212,7 @@ export interface FlatProps {
   className?: string;
 }
 
-export function Flat({ points, z = 0, tone = 'paper', ink = 'normal', dashed, className }: FlatProps) {
+function FlatBase({ points, z = 0, tone = 'paper', ink = 'normal', dashed, className }: FlatProps) {
   const d = flat(points, z);
   return (
     <g className={classNames(cls.body, TONE_CLASS[tone], className)}>
@@ -231,7 +233,7 @@ export interface PanelProps {
   className?: string;
 }
 
-export function Panel({ points, tone = 'paper', face = 'left', ink = 'normal', dashed, hatch, className }: PanelProps) {
+function PanelBase({ points, tone = 'paper', face = 'left', ink = 'normal', dashed, hatch, className }: PanelProps) {
   const d = toPath(points.map((p) => project(p[0], p[1], p[2])));
   const faceCls = face === 'left' ? cls.left : face === 'right' ? cls.right : cls.top;
   return (
@@ -254,7 +256,7 @@ export interface IsoLineProps {
   className?: string;
 }
 
-export function IsoLine({ points, ink = 'normal', dashed, className }: IsoLineProps) {
+function IsoLineBase({ points, ink = 'normal', dashed, className }: IsoLineProps) {
   const d = points.map((p, i) => {
     const [px, py] = project(p[0], p[1], p[2]);
     return `${i === 0 ? 'M' : 'L'}${round2(px)} ${round2(py)}`;
@@ -298,7 +300,7 @@ export interface IsoLabelProps {
 }
 
 /** Текст, «нанесённый» на грань объекта */
-export function IsoLabel({ at, face, children, size, anchor = 'start', className }: IsoLabelProps) {
+function IsoLabelBase({ at, face, children, size, anchor = 'start', className }: IsoLabelProps) {
   const point = project(at[0], at[1], at[2]);
   return (
     <text
@@ -326,7 +328,7 @@ const TAG_PAD_X = 6;
 const TAG_H = 18;
 
 /** Экранная бирка на «ножке» — читается при любом ракурсе */
-export function IsoTag({ at, children, tone = 'paper', lift = 18, className }: IsoTagProps) {
+function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoTagProps) {
   const [px, py] = project(at[0], at[1], at[2]);
   const width = children.length * TAG_CHAR_W + TAG_PAD_X * 2;
   const top = py - lift - TAG_H;
@@ -362,3 +364,21 @@ export interface IsoGroupProps {
 export function IsoGroup({ dim, ghost, className, children }: IsoGroupProps) {
   return <g className={classNames({ [cls.dim]: dim, [cls.ghost]: ghost }, className)}>{children}</g>;
 }
+
+export const Prism = memo(PrismBase);
+
+export const Plate = memo(PlateBase);
+
+export const Extrude = memo(ExtrudeBase);
+
+export const Wall = memo(WallBase);
+
+export const Flat = memo(FlatBase);
+
+export const Panel = memo(PanelBase);
+
+export const IsoLine = memo(IsoLineBase);
+
+export const IsoLabel = memo(IsoLabelBase);
+
+export const IsoTag = memo(IsoTagBase);

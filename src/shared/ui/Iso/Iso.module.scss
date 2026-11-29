@@ -144,6 +144,13 @@ $ink-width-bold: 1.8px;
   --f-hatch: 0;
 }
 
+.toneScreen {
+  --f-top: var(--iso-screen);
+  --f-left: var(--iso-screen);
+  --f-right: var(--iso-screen);
+  --f-hatch: 0;
+}
+
 .toneGhost {
   --f-top: transparent;
   --f-left: transparent;

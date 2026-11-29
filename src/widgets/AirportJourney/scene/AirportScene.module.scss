@@ -20,14 +20,19 @@ $grain-size: 180px;
     pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.15 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: $grain-size $grain-size;
+    // Без mix-blend-mode: смешивание на каждом кадре вдвое снижало FPS
     opacity: var(--iso-grain-opacity);
-    mix-blend-mode: var(--iso-grain-blend);
   }
 }
 
 .svg {
   position: absolute;
   inset: 0;
+}
+
+// Перелёт камеры: CSS-анимации внутри сцены на паузе, чтобы не перерисовывать SVG
+.flying * {
+  animation-play-state: paused !important;
 }
 
 // Слой зоны: проявляется только когда зона активна

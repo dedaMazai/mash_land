@@ -374,8 +374,7 @@ $dot-size: 9px;
   height: $rail-height-mobile;
   padding: 0 $spacing-3;
   pointer-events: auto;
-  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
   border: 1px solid var(--iso-ink);
   border-radius: $radius-full;
 

@@ -20,7 +20,7 @@ export { createRoute, createWorldPath, sampleRoute, sampleWorldPath } from './ro
 export type { Route, RouteSample, WorldPath, WorldSample } from './route';
 export { FULL_FOCUS, boundsToBox, fitViewBox, lerpViewBox, viewBoxToString } from './camera';
 export type { FocusRect, ViewBox, WorldBounds } from './camera';
-export { getTickerTime, setTickerVisible, subscribeTicker } from './ticker';
+export { getTickerTime, setTickerPaused, setTickerVisible, subscribeTicker } from './ticker';
 export type { TickHandler } from './ticker';
 export { easeInOutCubic, easeOutCubic, easeOutBack, clamp01, pingPong } from './easing';
 export { useTicker } from './useTicker';

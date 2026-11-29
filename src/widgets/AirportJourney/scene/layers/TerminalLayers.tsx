@@ -77,7 +77,7 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
       ))}
       {BOARDS.map((board, b) => (
         <Rise key={b} delay={0.3 + b * 0.15}>
-          <Wall from={[board.x0, board.y]} to={[board.x1, board.y]} z={SLICE_Z} h={BOARD_H} tone="navy" ink="normal" />
+          <Wall from={[board.x0, board.y]} to={[board.x1, board.y]} z={SLICE_Z} h={BOARD_H} tone="screen" ink="normal" />
           <IsoLabel at={[board.x0 + 6, board.y, SLICE_Z + BOARD_H - 5]} face="left" size={6} className={cls.boardText}>
             {labels.informing.departures}
           </IsoLabel>

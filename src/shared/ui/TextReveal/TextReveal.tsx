@@ -1,7 +1,7 @@
 'use client';
 
 import { FC, Fragment } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './TextReveal.module.scss';
@@ -22,23 +22,20 @@ interface TextRevealProps {
 /**
  * TextReveal - построчный clip-reveal заголовка:
  * каждая строка выезжает из-под линии среза (y: 110% → 0).
- * При prefers-reduced-motion заменяется простым fade.
+ * При prefers-reduced-motion сдвиг отключается глобальным MotionConfig, остаётся fade.
  */
 export const TextReveal: FC<TextRevealProps> = (props) => {
   const { className, lines, as = 'h2', delay = 0, mode = 'inView', accentLines = [] } = props;
 
-  const reducedMotion = useReducedMotion();
   const MotionTag = motion[as];
 
-  const lineVariants = reducedMotion
-    ? {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1, transition: { duration: 0.5 } },
-      }
-    : {
-        hidden: { y: '110%' },
-        visible: { y: 0, transition: { duration: 0.7, ease: EASE_EDITORIAL } },
-      };
+  // Одни и те же варианты на сервере и клиенте (иначе расходится гидрация):
+  // при prefers-reduced-motion MotionConfig reducedMotion="user" отключает сдвиг,
+  // и остаётся только проявление
+  const lineVariants = {
+    hidden: { y: '110%', opacity: 0 },
+    visible: { y: 0, opacity: 1, transition: { duration: 0.7, ease: EASE_EDITORIAL } },
+  };
 
   const containerVariants = {
     hidden: {},

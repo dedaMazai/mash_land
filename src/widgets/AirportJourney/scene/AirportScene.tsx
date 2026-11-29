@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { FocusRect } from '@/src/shared/lib/iso';
@@ -47,10 +47,21 @@ export function AirportScene({ zone, focus, labels, className }: AirportScenePro
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const reduced = useReducedMotion() ?? false;
-  const viewBox = useIsoCamera({ containerRef, svgRef, bounds: zone.camera, focus, instant: reduced });
+  // Слои и затемнение переключаются после приземления камеры: в полёте сцена неподвижна
+  const [shown, setShown] = useState(zone);
+  const onSettled = useCallback(() => setShown(zone), [zone]);
+  const viewBox = useIsoCamera({
+    containerRef,
+    svgRef,
+    bounds: zone.camera,
+    focus,
+    instant: reduced,
+    flyingClass: cls.flying,
+    onSettled,
+  });
 
-  const id = zone.id;
-  const dim = (tag: Parameters<typeof isDimmed>[1]) => isDimmed(zone, tag);
+  const id = shown.id;
+  const dim = (tag: Parameters<typeof isDimmed>[1]) => isDimmed(shown, tag);
   const apronBusy = id === 'rms' || id === 'coreon';
   const xray = id === 'parking' || id === 'erp';
   const litFloor = useStepper(id === 'erp', ERP_FLOOR_MS, labels.erp.floors.length);

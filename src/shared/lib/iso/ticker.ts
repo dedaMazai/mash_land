@@ -11,9 +11,10 @@ let frame = 0;
 let last = 0;
 let elapsed = 0;
 let visible = true;
+let paused = false;
 
 function canRun(): boolean {
-  return handlers.size > 0 && visible && (typeof document === 'undefined' || !document.hidden);
+  return handlers.size > 0 && visible && !paused && (typeof document === 'undefined' || !document.hidden);
 }
 
 function loop(now: number): void {
@@ -55,6 +56,13 @@ export function setTickerVisible(value: boolean): void {
   visible = value;
   if (value) start();
   else stop();
+}
+
+/** Пауза на время тяжёлых переходов (перелёт камеры) */
+export function setTickerPaused(value: boolean): void {
+  paused = value;
+  if (value) stop();
+  else start();
 }
 
 /** Общее «время сцены» — продолжает идти с места паузы */

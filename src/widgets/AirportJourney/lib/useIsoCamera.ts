@@ -6,6 +6,7 @@ import {
   easeInOutCubic,
   fitViewBox,
   lerpViewBox,
+  setTickerPaused,
   setTickerVisible,
   viewBoxToString,
   type FocusRect,
@@ -24,6 +25,21 @@ function applyView(svg: SVGSVGElement, box: ViewBox, viewportW: number): void {
   svg.style.setProperty('--zoom', String(Math.round((viewportW / box.w) * 1000) / 1000));
 }
 
+const round = (value: number): number => Math.round(value * 1000) / 1000;
+
+/** Наименьший кадр с заданным соотношением сторон, охватывающий оба */
+function unionBox(a: ViewBox, b: ViewBox, aspect: number): ViewBox {
+  const x0 = Math.min(a.x, b.x);
+  const y0 = Math.min(a.y, b.y);
+  const x1 = Math.max(a.x + a.w, b.x + b.w);
+  const y1 = Math.max(a.y + a.h, b.y + b.h);
+  let w = x1 - x0;
+  let h = y1 - y0;
+  if (w / h > aspect) h = w / aspect;
+  else w = h * aspect;
+  return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
+}
+
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 interface Size {
@@ -38,16 +54,25 @@ interface CameraOptions {
   focus: FocusRect;
   /** Без анимации перелёта (prefers-reduced-motion) */
   instant: boolean;
+  /** Класс на время перелёта — ставит CSS-анимации сцены на паузу */
+  flyingClass: string;
+  /** Камера приземлилась в новой зоне */
+  onSettled: () => void;
 }
 
 /**
  * Камера сцены: вписывает мировой объём зоны в focus-область контейнера
  * и плавно «перелетает» между зонами, меняя viewBox напрямую (без ре-рендера React).
  */
-export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant }: CameraOptions): ViewBox {
+export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, flyingClass, onSettled }: CameraOptions): ViewBox {
   const [size, setSize] = useState<Size>(FALLBACK_SIZE);
   const current = useRef<ViewBox | null>(null);
   const frame = useRef(0);
+  const settled = useRef(onSettled);
+
+  useEffect(() => {
+    settled.current = onSettled;
+  });
 
   const target = useMemo(
     () => fitViewBox(boundsToBox(bounds, CAMERA_PADDING), size.w, size.h, focus),
@@ -80,32 +105,57 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant }: C
     };
   }, [containerRef]);
 
-  // Перелёт камеры
+  // Перелёт камеры. viewBox на каждом кадре заставлял бы перерисовывать весь SVG,
+  // поэтому сцена один раз растеризуется в охватывающем кадре (from ∪ to),
+  // а полёт идёт CSS-трансформацией на композиторе. В конце — точный viewBox.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return undefined;
     const from = current.current;
     cancelAnimationFrame(frame.current);
 
-    if (!from || instant) {
+    const finish = () => {
+      svg.style.transform = '';
+      svg.style.willChange = '';
+      svg.classList.remove(flyingClass);
+      setTickerPaused(false);
       current.current = target;
       applyView(svg, target, size.w);
+      settled.current();
+    };
+
+    if (!from || instant) {
+      finish();
       return undefined;
     }
 
-    // Если соотношение сторон поменялось (ресайз), перелёт всё равно корректен:
-    // промежуточные кадры совпадают по пропорциям с концами.
+    const base = unionBox(from, target, size.w / size.h);
+    applyView(svg, base, size.w);
+    svg.style.setProperty('--zoom', String(Math.round((size.w / target.w) * 1000) / 1000));
+    svg.style.transformOrigin = '0 0';
+    svg.style.willChange = 'transform';
+    // В полёте сцена — неподвижная картинка: ни тикер, ни CSS-анимации её не перерисовывают
+    svg.classList.add(flyingClass);
+    setTickerPaused(true);
+
     const started = performance.now();
     const step = (now: number) => {
       const t = easeInOutCubic((now - started) / CAMERA_DURATION_MS);
       const box = lerpViewBox(from, target, t);
       current.current = box;
-      applyView(svg, box, size.w);
+      const k = size.w / box.w;
+      const scale = base.w / box.w;
+      svg.style.transform = `translate(${round(((base.x - box.x) * k))}px, ${round((base.y - box.y) * k)}px) scale(${round(scale)})`;
       if (t < 1) frame.current = requestAnimationFrame(step);
+      else finish();
     };
     frame.current = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame.current);
-  }, [target, svgRef, instant, size.w]);
+    return () => {
+      cancelAnimationFrame(frame.current);
+      svg.classList.remove(flyingClass);
+      setTickerPaused(false);
+    };
+  }, [target, svgRef, instant, size.w, size.h, flyingClass]);
 
   return target;
 }
