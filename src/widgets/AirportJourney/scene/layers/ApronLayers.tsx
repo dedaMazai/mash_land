@@ -19,51 +19,66 @@ import {
 import type { SceneLabels } from '../../model/labels';
 import { Vehicle, type VehicleKind } from '../parts/Vehicle';
 import { Layer, Rise } from './common';
+import cls from '../AirportScene.module.scss';
 
 // ===================
-// AODB: из хаба во все службы уходят линии данных
+// AODB: одна мачта на хабе → одна магистраль над зданиями → отводы к службам.
+// Все маршруты лежат на этой сети, поэтому линии совпадают, а не расходятся веером.
 // ===================
 
-const HUB_TOP: Vec3 = [HUB.x + HUB.w / 2, HUB.y + HUB.d / 2, HUB.h + 12];
-const BUS_Z = 92;
-const HIGH_BUS_Z = 136;
-const hx = HUB_TOP[0];
+const BUS_Z = 150;
+const MAST_X = HUB.x + 98;
+const TRUNK_Y = HUB.y + 88;
+const MAST_BASE: Vec3 = [MAST_X, TRUNK_Y, HUB.h];
+const MAST_TOP: Vec3 = [MAST_X, TRUNK_Y, BUS_Z];
+const TRUNK_END_X = HANGAR.x + 80;
 
-const AODB_ROUTES: readonly (readonly Vec3[])[] = [
-  // Терминал
-  [HUB_TOP, [hx, 340, BUS_Z], [600, 340, BUS_Z], [600, 340, TERMINAL.h + 8]],
-  // КДП
-  [HUB_TOP, [hx, 320, BUS_Z], [TOWER.x + 15, 320, BUS_Z], [TOWER.x + 15, 320, TOWER.h + 2]],
-  // Ангар
-  [HUB_TOP, [hx, 365, BUS_Z], [HANGAR.x + 80, 365, BUS_Z], [HANGAR.x + 80, HANGAR.y + 70, BUS_Z], [HANGAR.x + 80, HANGAR.y + 70, HANGAR.h + 14]],
-  // Парковка
-  [HUB_TOP, [hx, 300, BUS_Z], [hx, 120, BUS_Z], [PARKING.x + 170, 120, BUS_Z], [PARKING.x + 170, 120, 8]],
-  // Административный корпус
-  [
-    HUB_TOP,
-    [hx, 310, HIGH_BUS_Z],
-    [OFFICE.x + 55, 310, HIGH_BUS_Z],
-    [OFFICE.x + 55, OFFICE.y + 50, HIGH_BUS_Z],
-    [OFFICE.x + 55, OFFICE.y + 50, OFFICE_FLOORS * OFFICE_FLOOR_H + 8],
-  ],
-  // Перрон
-  [HUB_TOP, [hx, 380, BUS_Z], [hx, STAND_CENTER_Y, BUS_Z], [STANDS[1], STAND_CENTER_Y, BUS_Z], [STANDS[1], STAND_CENTER_Y, 22]],
+/** Отвод от магистрали: точка ответвления по x и путь до здания */
+interface Branch {
+  x: number;
+  path: readonly Vec3[];
+}
+
+const BRANCHES: readonly Branch[] = [
+  { x: 600, path: [[600, TRUNK_Y, TERMINAL.h + 6]] },
+  { x: PARKING.x + 170, path: [[PARKING.x + 170, PARKING.y + 80, BUS_Z], [PARKING.x + 170, PARKING.y + 80, 6]] },
+  { x: STANDS[2], path: [[STANDS[2], STAND_CENTER_Y, BUS_Z], [STANDS[2], STAND_CENTER_Y, 24]] },
+  { x: TOWER.x + 15, path: [[TOWER.x + 15, TOWER.y + 15, BUS_Z], [TOWER.x + 15, TOWER.y + 15, TOWER.h + 24]] },
+  {
+    x: OFFICE.x + 55,
+    path: [
+      [OFFICE.x + 55, OFFICE.y + 50, BUS_Z],
+      [OFFICE.x + 55, OFFICE.y + 50, OFFICE_FLOORS * OFFICE_FLOOR_H + 6],
+    ],
+  },
+  { x: TRUNK_END_X, path: [[TRUNK_END_X, HANGAR.y + 70, BUS_Z], [TRUNK_END_X, HANGAR.y + 70, HANGAR.h + 14]] },
 ];
+
+const branchStart = (b: Branch): Vec3 => [b.x, TRUNK_Y, BUS_Z];
+const ROUTES: readonly (readonly Vec3[])[] = BRANCHES.map((b) => [MAST_BASE, MAST_TOP, branchStart(b), ...b.path]);
+const CONNECTORS: readonly Vec3[] = BRANCHES.map((b) => b.path[b.path.length - 1]);
 
 export function AodbLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   return (
     <Layer active={active}>
-      {AODB_ROUTES.map((route, i) => (
-        <Beads key={i} route={route} count={1} speed={60} size={5} tone="signal" active={active} phase={i / AODB_ROUTES.length} />
+      {/* Сеть рисуется один раз: мачта, магистраль, отводы */}
+      <IsoLine className={cls.dataLine} points={[MAST_BASE, MAST_TOP, [TRUNK_END_X, TRUNK_Y, BUS_Z]]} />
+      {BRANCHES.map((b) => (
+        <IsoLine key={b.x} className={cls.dataLine} points={[branchStart(b), ...b.path]} />
       ))}
-      <Pulse at={[hx, HUB_TOP[1], HUB.h]} r={70} tone="signal" active={active} />
+      {CONNECTORS.map(([x, y, z]) => (
+        <Prism key={`${x}-${y}`} x={x - 4} y={y - 4} z={z} w={8} d={8} h={4} r={2} tone="signal" ink="hair" hatch={false} />
+      ))}
+      {ROUTES.map((route, i) => (
+        <Beads key={i} route={route} count={1} speed={90} size={5} tone="signal" track={false} active={active} phase={i / ROUTES.length} />
+      ))}
       <Rise delay={0.2}>
-        <IsoTag at={[hx, HUB_TOP[1], HUB.h + 30]} tone="signal" lift={30}>
+        <IsoTag at={MAST_TOP} tone="signal" lift={18}>
           AODB
         </IsoTag>
       </Rise>
       <Rise delay={0.5}>
-        <IsoTag at={[hx + 200, 340, BUS_Z]} tone="paper" lift={14}>
+        <IsoTag at={[MAST_X + 150, TRUNK_Y, BUS_Z]} tone="paper" lift={14}>
           {labels.aodb.integration}
         </IsoTag>
       </Rise>

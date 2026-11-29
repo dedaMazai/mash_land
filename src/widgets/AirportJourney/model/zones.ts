@@ -66,7 +66,7 @@ export const MAP_ZONE: Zone = {
 export const PRODUCTS: readonly Product[] = [
   {
     id: 'aodb',
-    camera: { x: 100, y: 250, w: 300, d: 190, h: 130 },
+    camera: { x: 110, y: 250, w: 330, d: 190, h: 170 },
     focus: ['hub'],
     hotspot: { ...HUB, h: HUB.h + 14 },
     pin: [HUB.x + HUB.w / 2, HUB.y + HUB.d / 2, HUB.h + 40],

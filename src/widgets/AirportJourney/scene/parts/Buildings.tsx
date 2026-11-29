@@ -41,9 +41,10 @@ export function Hub({ dim }: { dim: boolean }) {
   return (
     <IsoGroup dim={dim}>
       <Prism x={x} y={y} w={w} d={d} h={h} r={4} tone="brand" />
-      <Wall from={[x + 8, y + d]} to={[x + w - 8, y + d]} z={14} h={12} tone="glass" ink="hair" />
-      <IsoLabel at={[x + 10, y + d, 10]} face="left" size={8}>
-        AODB · DATA HUB
+      <Wall from={[x + 8, y + d]} to={[x + w - 8, y + d]} z={14} h={14} tone="glass" ink="hair" />
+      {/* Подпись внутри стеклянной ленты: базовая линия чуть ниже её середины */}
+      <IsoLabel at={[x + 16, y + d, 18]} face="left" size={7}>
+        AODB HUB
       </IsoLabel>
       {/* Оборудование на кровле */}
       <Prism x={x + 14} y={y + 16} w={24} d={18} z={h} h={10} r={2} tone="paper" ink="hair" />
@@ -83,7 +84,7 @@ export function Terminal({ dim, roofLifted, interior }: TerminalProps) {
       <Wall from={[x + 12, y + d]} to={[x + w - 12, y + d]} z={glassZ0} h={glassZ1 - glassZ0} tone="glass" ink="hair" />
       {mullions(x + 12, x + w - 12, y + d, glassZ0, glassZ1)}
       <Wall from={[x + w, y + d - 10]} to={[x + w, y + 10]} z={glassZ0} h={glassZ1 - glassZ0} tone="glass" face="right" ink="hair" />
-      <IsoLabel at={[x + 18, y + d, 6]} face="left" size={7}>
+      <IsoLabel at={[x + 18, y + d, glassZ1 + 3]} face="left" size={6}>
         GATES 11 — 13
       </IsoLabel>
 

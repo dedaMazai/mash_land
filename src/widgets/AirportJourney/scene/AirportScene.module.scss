@@ -60,6 +60,13 @@ $roof-lift: -190px;
   transform: translateY($roof-lift);
 }
 
+// Шина данных AODB — сплошная тонкая янтарная линия вместо серого пунктира
+path.dataLine {
+  stroke: var(--iso-signal);
+  stroke-width: 2px;
+  opacity: 0.85;
+}
+
 path.forecastLine {
   stroke: var(--iso-brand);
 }
