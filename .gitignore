@@ -40,3 +40,6 @@ next-env.d.ts
 # local news storage (bot preview / import)
 /content/news-local
 .playwright-mcp/
+
+# Скриншоты-референсы из переписки, не файлы проекта
+/image*.png
