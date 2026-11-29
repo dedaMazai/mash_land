@@ -36,7 +36,7 @@ export function Rise({ delay = 0, children }: RiseProps) {
 
 /**
  * Прогресс 0 → 1 после активации (для роста столбцов и т. п.).
- * Значение обновляется кадрами только во время роста.
+ * Значение обновляется кадрами только во время роста; вне зоны держится последнее.
  */
 export function useGrow(active: boolean, durationMs = 1600, delayMs = 300): number {
   const reduced = useReducedMotion();
@@ -53,14 +53,11 @@ export function useGrow(active: boolean, durationMs = 1600, delayMs = 300): numb
       if (t < 1) frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(frame);
-      // Сброс при уходе из зоны — при следующем входе рост начнётся с нуля, без «скачка»
-      setValue(0);
-    };
+    // Значение не сбрасываем при уходе: элементы гаснут вместе со слоем, а не исчезают.
+    // При следующем входе первый кадр роста вернёт 0, пока слой ещё прозрачен.
+    return () => cancelAnimationFrame(frame);
   }, [animate, durationMs, delayMs]);
 
-  if (!active) return 0;
   return reduced ? 1 : value;
 }
 

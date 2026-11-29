@@ -79,6 +79,10 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
     [bounds, size.w, size.h, focus],
   );
 
+  // viewBox в разметке задаётся один раз. Если отдавать React новый кадр на каждом рендере,
+  // он успевает показать конечную точку до старта перелёта — кадр «моргает»
+  const [initialView] = useState(target);
+
   // Замер контейнера
   useIsoLayoutEffect(() => {
     const el = containerRef.current;
@@ -108,7 +112,8 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
   // Перелёт камеры. viewBox на каждом кадре заставлял бы перерисовывать весь SVG,
   // поэтому сцена один раз растеризуется в охватывающем кадре (from ∪ to),
   // а полёт идёт CSS-трансформацией на композиторе. В конце — точный viewBox.
-  useEffect(() => {
+  // layout-эффект: стартовый кадр полёта ставится до отрисовки, без промежуточного кадра
+  useIsoLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return undefined;
     const from = current.current;
@@ -163,5 +168,5 @@ export function useIsoCamera({ containerRef, svgRef, bounds, focus, instant, fly
     };
   }, [target, svgRef, instant, size.w, size.h, flyingClass]);
 
-  return target;
+  return initialView;
 }

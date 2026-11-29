@@ -64,15 +64,20 @@ export function AirportJourney() {
     onBack: () => select(null),
   });
 
-  // Диплинк вида #rms открывает отделение
+  // Диплинк вида #rms открывает отделение — при загрузке и при смене хеша на открытой странице
   useEffect(() => {
-    const target = findProduct(window.location.hash.slice(1));
-    if (!target) return undefined;
-    const id = window.setTimeout(() => {
+    const open = () => {
+      const target = findProduct(window.location.hash.slice(1));
+      if (!target) return;
       setActive(target.id);
       sectionRef.current?.scrollIntoView({ block: 'start' });
-    }, 0);
-    return () => window.clearTimeout(id);
+    };
+    const id = window.setTimeout(open, 0);
+    window.addEventListener('hashchange', open);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('hashchange', open);
+    };
   }, []);
 
   return (

@@ -48,32 +48,33 @@ export function ForecastLayer({ active, labels }: { active: boolean; labels: Sce
 
   return (
     <g>
-      {/* «Факт» виден всегда; в фокусе справа вырастают столбцы прогноза — новые элементы, без скачков */}
-      {FORECAST.map((h, i) => {
-        const x = x0 + i * BAR.step;
-        const isForecast = i >= FACT_COUNT;
-        if (isForecast && grow <= 0) return null;
-        const height = isForecast ? Math.max(1, h * grow) : h * FACT_RATIO[i];
-        return (
-          <Prism
-            key={i}
-            x={x}
-            y={BAR.y}
-            w={BAR.w}
-            d={BAR.d}
-            h={height}
-            r={2}
-            tone={isForecast ? 'signalSoft' : 'paper'}
-            ink="hair"
-            dashed={isForecast}
-            hatch={!isForecast}
-          />
-        );
-      })}
+      {/* «Факт» виден всегда */}
+      {FORECAST.slice(0, FACT_COUNT).map((h, i) => (
+        <Prism key={i} x={x0 + i * BAR.step} y={BAR.y} w={BAR.w} d={BAR.d} h={h * FACT_RATIO[i]} r={2} tone="paper" ink="hair" />
+      ))}
       <IsoLabel at={[FORECAST_YARD.x + 12, FORECAST_YARD.y + FORECAST_YARD.d - 12, 0]} face="top" size={12}>
         AI · FORECAST
       </IsoLabel>
       <Layer active={active}>
+        {/* Прогноз вырастает справа и гаснет вместе со слоем — без «выскакиваний» */}
+        {FORECAST.slice(FACT_COUNT).map((h, k) => {
+          const i = FACT_COUNT + k;
+          return (
+            <Prism
+              key={i}
+              x={x0 + i * BAR.step}
+              y={BAR.y}
+              w={BAR.w}
+              d={BAR.d}
+              h={Math.max(1, h * grow)}
+              r={2}
+              tone="signalSoft"
+              ink="hair"
+              dashed
+              hatch={false}
+            />
+          );
+        })}
         <IsoLine points={tops} ink="bold" dashed className={cls.forecastLine} />
         <Rise delay={0.3}>
           <IsoTag at={tops[1]} lift={16}>
@@ -379,12 +380,17 @@ export function ParkedCars({ showTarget }: { showTarget: boolean }) {
         const row = Math.floor(i / PARKING_COLS);
         const col = i % PARKING_COLS;
         const isTarget = row === PARKING_TARGET.row && col === PARKING_TARGET.col;
-        if (!occupied && !(isTarget && showTarget)) return null;
+        if (!occupied && !isTarget) return null;
         const [x, y] = spotCenter(row, col);
         const shift = row === VIOLATOR.row && col === VIOLATOR.col ? 8 : 0;
         const [px, py] = project(x + shift, y, 0);
         return (
-          <g key={i} transform={`translate(${round2(px)} ${round2(py)})`}>
+          <g
+            key={i}
+            transform={`translate(${round2(px)} ${round2(py)})`}
+            // Машина на месте «въезда» плавно гаснет, пока её место занимает анимация
+            className={isTarget ? classNames(cls.fadeable, { [cls.faded]: !showTarget }) : undefined}
+          >
             <Vehicle kind="car" pose={{ axis: 'y', sign: row === 0 ? -1 : 1 }} tone={tones[i % tones.length]} />
           </g>
         );
