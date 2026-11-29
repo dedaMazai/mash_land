@@ -1,5 +1,5 @@
 // ============================================
-// Design System Variables - Web Development Agency
+// Design System Variables — «Код открытия»
 // ============================================
 
 // ===================
@@ -23,12 +23,13 @@ $gray-800: #262626;
 $gray-900: #171717;
 $gray-950: #0A0A0A;
 
-// Accent colors — acid lime system
-// $accent-lime      fills only (unreadable as text on light bg)
-// $accent-lime-ink  lime-as-text on light backgrounds (5.1:1 AA)
-$accent-lime: #D4FF3F;
-$accent-lime-hover: #C2EE2E;
-$accent-lime-ink: #5C7000;
+// Accent colors — бренд-навигатор + сигнальный оранжевый
+// Рантайм-цвета берутся из CSS-переменных (globals.css), здесь — для SCSS-расчётов
+$brand-navy: #00063C;
+$brand-ink: #1B2A8C;
+$accent-signal: #FF5B1F;
+$accent-signal-hover: #FF7038;
+$accent-signal-ink: #B83A08;
 $accent-green: #10B981;
 $accent-green-light: #34D399;
 
@@ -142,8 +143,8 @@ $shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 $shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
 
 // Glow effects for dark theme (legacy — flat editorial style avoids glows)
-$glow-accent: 0 0 20px rgba(212, 255, 63, 0.2);
-$glow-accent-lg: 0 0 40px rgba(212, 255, 63, 0.25);
+$glow-accent: 0 0 20px rgba(255, 91, 31, 0.2);
+$glow-accent-lg: 0 0 40px rgba(255, 91, 31, 0.25);
 
 // ===================
 // Transitions
@@ -351,8 +352,8 @@ $header-height-mobile: 64px;
 $background-color: $gray-950;
 $text-primary: $gray-50;
 $text-secondary: $gray-400;
-$accent-color: $accent-lime;
-$primary-color: $accent-lime;
+$accent-color: $accent-signal;
+$primary-color: $brand-navy;
 $secondary-color: $gray-700;
 
 // Container max-width aliases

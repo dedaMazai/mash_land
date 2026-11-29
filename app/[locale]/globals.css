@@ -1,171 +1,227 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================
-   Design System - CSS Custom Properties
+   «Код открытия» — дизайн-токены
+   Бумага + чернила, бренд-навигатор #00063C, сигнальный оранжевый.
+   Тёмная тема — ночной аэропорт.
    ============================================ */
 
 :root {
-  /* Color scheme */
   color-scheme: light;
-  
-  /* Background colors */
-  --bg-primary: #F6F6F3;
-  --bg-secondary: #EFEFEA;
-  --bg-accent: #E8E8E1;
-  --bg-elevated: #FFFFFF;
-  --bg-overlay: rgba(17, 17, 19, 0.5);
 
-  /* RGB values for alpha compositing */
-  --bg-primary-rgb: 246, 246, 243;
-  --bg-secondary-rgb: 239, 239, 234;
+  /* Бумага */
+  --bg-primary: #F4F1EA;
+  --bg-secondary: #ECE8DF;
+  --bg-accent: #E3DED2;
+  --bg-elevated: #FBF9F5;
+  --bg-overlay: rgba(10, 13, 31, 0.5);
+  --bg-primary-rgb: 244, 241, 234;
+  --bg-secondary-rgb: 236, 232, 223;
 
-  /* Text colors */
-  --text-primary: #111113;
-  --text-secondary: #47474B;
-  --text-muted: #78787D;
-  --text-disabled: #A8A8AD;
-  --text-inverse: #EDEDE8;
+  /* Чернила */
+  --text-primary: #141830;
+  --text-secondary: #474B5E;
+  --text-muted: #6E7182;
+  --text-disabled: #A5A7B2;
+  --text-inverse: #F4F1EA;
 
-  /* Accent colors
-     --accent        acid lime, FILLS ONLY (1.07:1 as text on light bg)
-     --accent-ink    lime-as-text: olive on light (5.1:1 AA), lime on dark
-     --accent-contrast  text placed ON lime fills */
-  --accent: #D4FF3F;
-  --accent-ink: #5C7000;
-  --accent-contrast: #111113;
-  --accent-hover: #C2EE2E;
-  --accent-active: #B0DC20;
-  --accent-light: rgba(212, 255, 63, 0.25);
-  --accent-secondary: #5C7000;
-  --accent-secondary-hover: #4A5A00;
+  /* Сигнальный акцент: заливки — --accent, текст — --accent-ink */
+  --accent: #FF5B1F;
+  --accent-ink: #B83A08;
+  --accent-contrast: #141830;
+  --accent-hover: #FF7038;
+  --accent-active: #E84A10;
+  --accent-light: rgba(255, 91, 31, 0.14);
+  --accent-secondary: #00063C;
+  --accent-secondary-hover: #0B1460;
 
-  /* Border colors */
-  --border: #D9D9D2;
-  --border-hover: #111113;
-  --border-focus: #5C7000;
-  
-  /* Status colors */
-  --success: #10B981;
-  --success-bg: #D1FAE5;
-  --warning: #F59E0B;
-  --warning-bg: #FEF3C7;
-  --error: #EF4444;
-  --error-bg: #FEE2E2;
-  --info: #3B82F6;
-  --info-bg: #DBEAFE;
-  
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  
-  /* Gradients — legacy aliases, flat monochrome now (removed in widget restyle) */
-  --gradient-primary: linear-gradient(135deg, #D4FF3F 0%, #C2EE2E 100%);
-  --gradient-secondary: linear-gradient(135deg, #D4FF3F 0%, #C2EE2E 100%);
-  --gradient-dark: linear-gradient(180deg, #0B0B0C 0%, #131315 100%);
-  --gradient-light: linear-gradient(180deg, #F6F6F3 0%, #EFEFEA 100%);
+  /* Бренд */
+  --brand: #00063C;
+  --brand-ink: #1B2A8C;
+  --brand-soft: #DDE1F3;
+  --brand-contrast: #F4F1EA;
+
+  /* Границы */
+  --border: #D6D0C3;
+  --border-hover: #141830;
+  --border-focus: #1B2A8C;
+
+  /* Статусы */
+  --success: #2F9A6A;
+  --success-bg: #DDF1E6;
+  --warning: #D98A0B;
+  --warning-bg: #FBEFD6;
+  --error: #D63B2F;
+  --error-bg: #F9E0DC;
+  --info: #1B2A8C;
+  --info-bg: #DDE1F3;
+
+  /* Тени */
+  --shadow-sm: 0 1px 2px 0 rgba(20, 24, 48, 0.06);
+  --shadow-md: 0 4px 10px -2px rgba(20, 24, 48, 0.1);
+  --shadow-lg: 0 14px 30px -10px rgba(20, 24, 48, 0.18);
+  --shadow-xl: 0 24px 50px -16px rgba(20, 24, 48, 0.24);
+
+  /* Легаси-алиасы градиентов */
+  --gradient-primary: linear-gradient(135deg, #FF5B1F 0%, #FF7038 100%);
+  --gradient-secondary: linear-gradient(135deg, #00063C 0%, #1B2A8C 100%);
+  --gradient-dark: linear-gradient(180deg, #0A0D1F 0%, #10142B 100%);
+  --gradient-light: linear-gradient(180deg, #F4F1EA 0%, #ECE8DF 100%);
   --gradient-hero: none;
 
-  /* Component specific */
-  --header-bg: rgba(246, 246, 243, 0.85);
-  --header-border: #D9D9D2;
+  /* Компоненты */
+  --header-bg: rgba(244, 241, 234, 0.82);
+  --header-border: #D6D0C3;
   --card-bg: transparent;
-  --card-border: #D9D9D2;
+  --card-border: #D6D0C3;
   --input-bg: transparent;
-  --input-border: #D9D9D2;
-  
-  /* Radius */
+  --input-border: #D6D0C3;
+
+  /* Изометрия: грани, линии, материалы */
+  --iso-top: #FBF9F4;
+  --iso-left: #E8E3D9;
+  --iso-right: #D9D2C5;
+  --iso-ink: #1C2035;
+  --iso-ink-soft: rgba(28, 32, 53, 0.35);
+  --iso-floor: #EEEAE1;
+  --iso-grid: #CFC7B8;
+  --iso-asphalt: #DED8CC;
+  --iso-asphalt-side: #CEC6B7;
+  --iso-mark: #FBF9F4;
+  --iso-grass: #E2E4D2;
+  --iso-glass: #C6D0EA;
+  --iso-glass-lit: #FFD27A;
+  --iso-brand: #1B2A8C;
+  --iso-brand-top: #DDE1F3;
+  --iso-brand-side: #B9C1E6;
+  --iso-signal: #FF5B1F;
+  --iso-signal-soft: #FFD9C7;
+  --iso-ok: #2F9A6A;
+  --iso-warn: #E0A21A;
+  --iso-alert: #D63B2F;
+  --iso-out-top: #F1EEE7;
+  --iso-out-left: #E6E2D9;
+  --iso-out-right: #DCD7CC;
+  --iso-out-ink: rgba(28, 32, 53, 0.28);
+  --iso-glow: 0;
+  --iso-grain-opacity: 0.22;
+  --iso-grain-blend: multiply;
+
+  /* Радиусы */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
-  
-  /* Transitions */
+
+  /* Переходы */
   --transition-fast: 150ms;
   --transition-base: 200ms;
   --transition-normal: 300ms;
   --transition-slow: 500ms;
 
-  /* Editorial display scale */
-  --font-size-display: clamp(3.5rem, 9vw, 8.5rem);
+  /* Редакционная шкала */
+  --font-size-display: clamp(3rem, 7.5vw, 7rem);
 }
 
 /* ============================================
-   Dark Theme
+   Тёмная тема — ночной аэропорт
    ============================================ */
 
 .dark,
 [data-theme="dark"] {
   color-scheme: dark;
-  
-  /* Background colors */
-  --bg-primary: #0B0B0C;
-  --bg-secondary: #131315;
-  --bg-accent: #1A1A1D;
-  --bg-elevated: #131315;
+
+  --bg-primary: #0A0D1F;
+  --bg-secondary: #10142B;
+  --bg-accent: #171C38;
+  --bg-elevated: #121731;
   --bg-overlay: rgba(0, 0, 0, 0.7);
+  --bg-primary-rgb: 10, 13, 31;
+  --bg-secondary-rgb: 16, 20, 43;
 
-  /* RGB values */
-  --bg-primary-rgb: 11, 11, 12;
-  --bg-secondary-rgb: 19, 19, 21;
+  --text-primary: #ECEAF2;
+  --text-secondary: #A4A8C0;
+  --text-muted: #7A7F9C;
+  --text-disabled: #4B5070;
+  --text-inverse: #0A0D1F;
 
-  /* Text colors */
-  --text-primary: #EDEDE8;
-  --text-secondary: #A6A6A1;
-  --text-muted: #78787D;
-  --text-disabled: #525255;
-  --text-inverse: #111113;
+  --accent: #FF7A3D;
+  --accent-ink: #FF9A66;
+  --accent-contrast: #0A0D1F;
+  --accent-hover: #FF8F59;
+  --accent-active: #F0652A;
+  --accent-light: rgba(255, 122, 61, 0.14);
+  --accent-secondary: #8E9BFF;
+  --accent-secondary-hover: #A8B2FF;
 
-  /* Accent colors — lime is text-safe on dark (17:1) */
-  --accent: #D4FF3F;
-  --accent-ink: #D4FF3F;
-  --accent-contrast: #111113;
-  --accent-hover: #E3FF6E;
-  --accent-active: #C2EE2E;
-  --accent-light: rgba(212, 255, 63, 0.12);
-  --accent-secondary: #D4FF3F;
-  --accent-secondary-hover: #E3FF6E;
+  --brand: #8E9BFF;
+  --brand-ink: #A8B2FF;
+  --brand-soft: #1B2250;
+  --brand-contrast: #0A0D1F;
 
-  /* Border colors */
-  --border: #242427;
-  --border-hover: #EDEDE8;
-  --border-focus: #D4FF3F;
-  
-  /* Status colors */
-  --success: #34D399;
-  --success-bg: rgba(16, 185, 129, 0.15);
-  --warning: #FBBF24;
-  --warning-bg: rgba(245, 158, 11, 0.15);
-  --error: #F87171;
-  --error-bg: rgba(239, 68, 68, 0.15);
-  --info: #60A5FA;
-  --info-bg: rgba(59, 130, 246, 0.15);
-  
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
-  
-  /* Gradients — legacy aliases, flat monochrome now (removed in widget restyle) */
-  --gradient-primary: linear-gradient(135deg, #D4FF3F 0%, #E3FF6E 100%);
-  --gradient-secondary: linear-gradient(135deg, #D4FF3F 0%, #E3FF6E 100%);
-  --gradient-dark: linear-gradient(180deg, #0B0B0C 0%, #000000 100%);
-  --gradient-light: linear-gradient(180deg, #131315 0%, #1A1A1D 100%);
+  --border: #232945;
+  --border-hover: #ECEAF2;
+  --border-focus: #8E9BFF;
+
+  --success: #4CC38A;
+  --success-bg: rgba(76, 195, 138, 0.14);
+  --warning: #F2B53A;
+  --warning-bg: rgba(242, 181, 58, 0.14);
+  --error: #F26B5E;
+  --error-bg: rgba(242, 107, 94, 0.14);
+  --info: #8E9BFF;
+  --info-bg: rgba(142, 155, 255, 0.14);
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 14px 30px -10px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 24px 50px -16px rgba(0, 0, 0, 0.6);
+
+  --gradient-primary: linear-gradient(135deg, #FF7A3D 0%, #FF8F59 100%);
+  --gradient-secondary: linear-gradient(135deg, #8E9BFF 0%, #A8B2FF 100%);
+  --gradient-dark: linear-gradient(180deg, #0A0D1F 0%, #05060F 100%);
+  --gradient-light: linear-gradient(180deg, #10142B 0%, #171C38 100%);
   --gradient-hero: none;
 
-  /* Component specific */
-  --header-bg: rgba(11, 11, 12, 0.85);
-  --header-border: #242427;
+  --header-bg: rgba(10, 13, 31, 0.82);
+  --header-border: #232945;
   --card-bg: transparent;
-  --card-border: #242427;
+  --card-border: #232945;
   --input-bg: transparent;
-  --input-border: #242427;
+  --input-border: #232945;
+
+  --iso-top: #1C2240;
+  --iso-left: #151A33;
+  --iso-right: #10142A;
+  --iso-ink: #8D95BE;
+  --iso-ink-soft: rgba(141, 149, 190, 0.35);
+  --iso-floor: #0D1126;
+  --iso-grid: #1F2647;
+  --iso-asphalt: #141932;
+  --iso-asphalt-side: #0F1328;
+  --iso-mark: #4A5381;
+  --iso-grass: #0F1A22;
+  --iso-glass: #2A3260;
+  --iso-glass-lit: #FFC25C;
+  --iso-brand: #8E9BFF;
+  --iso-brand-top: #283174;
+  --iso-brand-side: #1E265C;
+  --iso-signal: #FF7A3D;
+  --iso-signal-soft: #4A2A20;
+  --iso-ok: #4CC38A;
+  --iso-warn: #F2B53A;
+  --iso-alert: #F26B5E;
+  --iso-out-top: #131833;
+  --iso-out-left: #10142B;
+  --iso-out-right: #0D1124;
+  --iso-out-ink: rgba(141, 149, 190, 0.22);
+  --iso-glow: 1;
+  --iso-grain-opacity: 0.5;
+  --iso-grain-blend: soft-light;
 }
 
 /* ============================================
