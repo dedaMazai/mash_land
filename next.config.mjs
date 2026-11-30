@@ -1,10 +1,19 @@
+import os from 'node:os';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // Зеркало на GitHub Pages: чистая статика без сервера
 const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 
+// Dev-сервер открывают из корпоративной сети по разным адресам этой машины,
+// поэтому снимаем блокировку dev-ресурсов для любых хостов. Универсальной маски
+// в Next нет: звёздочки сравниваются посегментно ('10.96.183.*' — ровно один
+// сегмент), так что генерируем маски на 2–8 сегментов — это все IPv4 и обычные
+// доменные имена. Односегментное имя машины (hostname) добавляем отдельно.
+const anyDevHosts = Array.from({ length: 7 }, (_, index) => Array(index + 2).fill('*').join('.'));
+
 const serverConfig = {
   output: 'standalone',
+  allowedDevOrigins: [...anyDevHosts, os.hostname().toLowerCase()],
   images: {
     formats: ['image/avif', 'image/webp'],
   },
