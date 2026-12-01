@@ -326,21 +326,23 @@ const ENTRY_PATH: Vec3[] = [
 ];
 
 /**
- * Зона распознавания: камера у кромки въезда смотрит на саму полосу въезда — от ворот
- * до дороги, где машина сворачивает к парковке. Линия сканирования лежит поперёк полосы
- * и ходит вдоль неё (к дороге и обратно).
+ * Сканер номеров: из головы камеры на столбе вниз идёт конус света на устье въезда
+ * у дороги — туда, где машина сворачивает к воротам. Линия сканирования лежит
+ * у основания конуса поперёк полосы и ходит вдоль неё.
  */
-const BEAM: readonly Vec2[] = [
-  [PARKING_CAMERA[0], PARKING_CAMERA[1]],
-  [DRIVEWAY.x + DRIVEWAY.w, ROAD.y + 4],
-  [DRIVEWAY.x, ROAD.y + 4],
-  [DRIVEWAY.x, DRIVEWAY.y + 6],
+const CAMERA_Z = 28;
+const CONE_Y = ROAD.y + 6;
+const CONE: readonly Vec3[] = [
+  [PARKING_CAMERA[0] - 4, PARKING_CAMERA[1], CAMERA_Z + 1],
+  [DRIVEWAY.x, CONE_Y, 0],
+  [DRIVEWAY.x + DRIVEWAY.w, CONE_Y, 0],
 ];
-const SCAN_Y = DRIVEWAY.y + DRIVEWAY.d * 0.6;
-const BEAM_SCAN: readonly Vec2[] = [
-  [DRIVEWAY.x + 2, SCAN_Y],
-  [DRIVEWAY.x + DRIVEWAY.w - 2, SCAN_Y],
+const BEAM_SCAN: readonly Vec3[] = [
+  [DRIVEWAY.x + 2, CONE_Y - 4, 0],
+  [DRIVEWAY.x + DRIVEWAY.w - 2, CONE_Y - 4, 0],
 ];
+/** Бирка номера — над устьем въезда, где номер считывается, левее камеры */
+const PLATE_TAG: Vec3 = [DRIVEWAY.x + 4, ROAD.y - 2, 8];
 
 /** Разметка занятости — под машинами, поэтому отдельным слоем */
 export function ParkingMarks({ active }: { active: boolean }) {
@@ -367,8 +369,8 @@ export function ParkingMarks({ active }: { active: boolean }) {
 
 export function ParkingLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const free = PARKING_OCCUPIED.filter((o) => !o).length;
-  const beam = toPath(BEAM.map(([x, y]) => project(x, y, 0)));
-  const scan = BEAM_SCAN.map(([x, y]) => project(x, y, 0));
+  const beam = toPath(CONE.map(([x, y, z]) => project(x, y, z)));
+  const scan = BEAM_SCAN.map(([x, y, z]) => project(x, y, z));
   const [vx, vy] = spotCenter(VIOLATOR.row, VIOLATOR.col);
 
   return (
@@ -381,13 +383,13 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
       <IsoLine
         points={[
           PARKING_CAMERA,
-          [PARKING_CAMERA[0], PARKING_CAMERA[1], 30],
+          [PARKING_CAMERA[0], PARKING_CAMERA[1], CAMERA_Z + 2],
         ]}
       />
-      <Prism x={PARKING_CAMERA[0] - 5} y={PARKING_CAMERA[1] - 3} z={28} w={10} d={6} h={5} r={2} tone="navy" ink="hair" hatch={false} />
+      <Prism x={PARKING_CAMERA[0] - 5} y={PARKING_CAMERA[1] - 3} z={CAMERA_Z} w={10} d={6} h={5} r={2} tone="navy" ink="hair" hatch={false} />
       <line className={classNames(cls.scan, cls.scanAlongY)} x1={round2(scan[0][0])} y1={round2(scan[0][1])} x2={round2(scan[1][0])} y2={round2(scan[1][1])} />
       <Rise delay={0.4}>
-        <IsoTag at={[PARKING_GATE[0], PARKING_GATE[1], 8]} tone="signal" lift={26}>
+        <IsoTag at={PLATE_TAG} tone="signal" lift={26}>
           {labels.parking.plate}
         </IsoTag>
       </Rise>
@@ -397,7 +399,7 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
         </IsoTag>
       </Rise>
       <Rise delay={0.9}>
-        <IsoTag at={[vx + 30, vy + PARKING_SPOT.d / 2, 0]} tone="signal" lift={30}>
+        <IsoTag at={[vx + 4, vy + PARKING_SPOT.d / 2, 0]} tone="signal" lift={30}>
           {labels.parking.violation}
         </IsoTag>
       </Rise>
