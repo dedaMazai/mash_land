@@ -3,7 +3,7 @@
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, Wall } from '@/src/shared/ui/Iso';
 import type { Vec3 } from '@/src/shared/lib/iso';
-import { TERMINAL } from '../../model/layout';
+import { STANDS, TERMINAL } from '../../model/layout';
 import type { SceneLabels } from '../../model/labels';
 import { Layer, Rise, useStepper } from './common';
 import cls from '../AirportScene.module.scss';
@@ -123,6 +123,24 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
 const TWIN_Z = 172;
 const TIMELINE = { x: TERMINAL.x, y: TERMINAL.y + TERMINAL.d + 14, w: TERMINAL.w, d: 18 } as const;
 
+/**
+ * Модель зала на «полу» двойника повторяет реальный терминал: вход и регистрация со стороны
+ * города (малые y), выходы на посадку — напротив телетрапов реальных стоянок (большие y).
+ * Бусины — смоделированные потоки пассажиров от входа через регистрацию к выходам.
+ */
+const TWIN_ENTRY_X = TERMINAL.x + TERMINAL.w / 2;
+const TWIN_CHECKIN_Y = TERMINAL.y + 24;
+const TWIN_AISLE_Y = TERMINAL.y + 54;
+const TWIN_GATE_Y = TERMINAL.y + TERMINAL.d - 16;
+const TWIN_GATES = STANDS.map((x) => x - 22);
+const TWIN_CHECKIN: readonly number[] = [-150, -90, -30, 30, 90, 150].map((dx) => TWIN_ENTRY_X + dx);
+const TWIN_FLOWS: readonly (readonly Vec3[])[] = TWIN_GATES.map((gx) => [
+  [TWIN_ENTRY_X, TERMINAL.y + 6, TWIN_Z],
+  [TWIN_ENTRY_X, TWIN_AISLE_Y, TWIN_Z],
+  [gx, TWIN_AISLE_Y, TWIN_Z],
+  [gx, TWIN_GATE_Y, TWIN_Z],
+]);
+
 export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const months = labels.twin.months;
   const monthStep = TIMELINE.w / months.length;
@@ -134,29 +152,18 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
 
   return (
     <Layer active={active}>
-      {corners.map(([x, y], i) => (
-        <IsoLine
-          key={i}
-          ink="hair"
-          dashed
-          points={[
-            [x, y, TERMINAL.h + 6],
-            [x, y, TWIN_Z],
-          ]}
-        />
+      {/* Пол модели закрывает фон: за прозрачной коробкой не мелькают машины парковки */}
+      <Plate x={TERMINAL.x} y={TERMINAL.y} z={TWIN_Z} w={TERMINAL.w} d={TERMINAL.d} r={3} tone="paper" ink="hair" dashed />
+      {TWIN_CHECKIN.map((x) => (
+        <Prism key={x} x={x - 15} y={TWIN_CHECKIN_Y - 5} z={TWIN_Z} w={30} d={10} h={4} r={1} tone="ghost" ink="hair" dashed hatch={false} />
+      ))}
+      {TWIN_GATES.map((x) => (
+        <Plate key={x} x={x - 12} y={TWIN_GATE_Y - 6} z={TWIN_Z} w={24} d={14} r={3} tone="signalSoft" ink="hair" />
+      ))}
+      {TWIN_FLOWS.map((route, i) => (
+        <Beads key={i} route={route} count={2} speed={34} size={3.6} tone="signal" active={active} phase={i / TWIN_FLOWS.length} />
       ))}
       <Prism x={TERMINAL.x} y={TERMINAL.y} z={TWIN_Z} w={TERMINAL.w} d={TERMINAL.d} h={TERMINAL.h} r={3} tone="ghost" dashed hatch={false} />
-      {/* Смоделированные потоки пассажиров и ресурсов */}
-      <Beads
-        route={[
-          [TERMINAL.x + 40, TERMINAL.y + 60, TWIN_Z + TERMINAL.h],
-          [TERMINAL.x + TERMINAL.w - 40, TERMINAL.y + 60, TWIN_Z + TERMINAL.h],
-        ]}
-        count={4}
-        speed={40}
-        tone="signal"
-        active={active}
-      />
       {/* Шкала горизонта моделирования */}
       <Plate x={TIMELINE.x} y={TIMELINE.y} z={TWIN_Z} w={TIMELINE.w} d={TIMELINE.d} r={3} tone="paper" />
       {months.map((month, i) => (
@@ -174,9 +181,26 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
       >
         {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={6} d={TIMELINE.d + 6} h={12} r={3} tone="signal" hatch={false} />}
       </Mover>
+      {/* Стойки «реальный терминал → модель» — поверх шкалы, чтобы пунктир не обрывался на ней */}
+      {corners.map(([x, y], i) => (
+        <IsoLine
+          key={i}
+          ink="hair"
+          dashed
+          points={[
+            [x, y, TERMINAL.h + 6],
+            [x, y, TWIN_Z],
+          ]}
+        />
+      ))}
       <Rise delay={0.4}>
         <IsoTag at={[TERMINAL.x + TERMINAL.w - 60, TERMINAL.y, TWIN_Z + TERMINAL.h]} tone="brand" lift={16}>
           {labels.departments.twin}
+        </IsoTag>
+      </Rise>
+      <Rise delay={0.6}>
+        <IsoTag at={[TWIN_ENTRY_X, TERMINAL.y + 6, TWIN_Z]} tone="paper" lift={14}>
+          {labels.twin.flows}
         </IsoTag>
       </Rise>
       <Rise delay={0.8}>

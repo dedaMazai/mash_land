@@ -9,6 +9,8 @@ import {
   OFFICE,
   OFFICE_FLOORS,
   OFFICE_FLOOR_H,
+  OFFICE_ROOF_H,
+  OFFICE_UNIT,
   PARKING,
   SERVICE_ROAD_Y,
   STANDS,
@@ -48,7 +50,8 @@ const BRANCHES: readonly Branch[] = [
     x: OFFICE.x + 55,
     path: [
       [OFFICE.x + 55, OFFICE.y + 50, BUS_Z],
-      [OFFICE.x + 55, OFFICE.y + 50, OFFICE_FLOORS * OFFICE_FLOOR_H + 6],
+      // Ввод — в блок оборудования по центру кровли
+      [OFFICE.x + 55, OFFICE.y + 50, OFFICE_FLOORS * OFFICE_FLOOR_H + OFFICE_ROOF_H + OFFICE_UNIT.h],
     ],
   },
   { x: TRUNK_END_X, path: [[TRUNK_END_X, HANGAR.y + 70, BUS_Z], [TRUNK_END_X, HANGAR.y + 70, HANGAR.h + 14]] },
@@ -199,6 +202,32 @@ const WORKERS: readonly Vec3[] = [
   [TRIPS[1].stop[0] + 20, 548, 0],
   [TRIPS[2].stop[0] + 26, 600, 0],
 ];
+/**
+ * Исполнители у остановок тягача и погрузчика — на пути техники: машина должна проезжать
+ * поверх них, поэтому они рисуются до техники. Исполнитель у топливозаправщика стоит
+ * в стороне и остаётся в общем слое, над машинами.
+ */
+const GROUND_WORKERS: readonly number[] = [0, 2];
+
+function Worker({ at, index }: { at: Vec3; index: number }) {
+  return (
+    <g>
+      <Prism x={at[0] - 3} y={at[1] - 3} w={6} d={6} h={11} r={3} tone="ink" ink="hair" hatch={false} />
+      <Beacon at={[at[0], at[1], 15]} tone="signal" delay={index * 0.8} />
+    </g>
+  );
+}
+
+/** Исполнители Coreon, которых техника перекрывает (рисуются до `ServiceVehicles`) */
+export function CoreonCrew({ active }: { active: boolean }) {
+  return (
+    <Layer active={active}>
+      {GROUND_WORKERS.map((i) => (
+        <Worker key={i} at={WORKERS[i]} index={i} />
+      ))}
+    </Layer>
+  );
+}
 const PLAYHEAD_PATH: Vec3[] = [
   [BOARD.x + 100, 0, 0],
   [BOARD.x + BOARD.w - 20, 0, 0],
@@ -261,12 +290,7 @@ export function CoreonLayer({ active, labels }: { active: boolean; labels: Scene
           />
         );
       })}
-      {WORKERS.map((w, i) => (
-        <g key={i}>
-          <Prism x={w[0] - 3} y={w[1] - 3} w={6} d={6} h={11} r={3} tone="ink" ink="hair" hatch={false} />
-          <Beacon at={[w[0], w[1], 15]} tone="signal" delay={i * 0.8} />
-        </g>
-      ))}
+      {WORKERS.map((w, i) => (GROUND_WORKERS.includes(i) ? null : <Worker key={i} at={w} index={i} />))}
       <Mover path={PLAYHEAD_PATH} duration={12} active={active}>
         {() => <Wall from={[0, BOARD.y + 2]} to={[0, BOARD.y + BOARD.d - 2]} z={BOARD.z} h={22} tone="signalSoft" face="right" ink="hair" />}
       </Mover>

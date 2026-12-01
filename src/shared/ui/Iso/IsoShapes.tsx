@@ -296,15 +296,17 @@ export interface IsoLabelProps {
   children: ReactNode;
   size?: number;
   anchor?: 'start' | 'middle' | 'end';
+  /** На чём нанесена подпись: 'glass' — на стеклянной ленте (контрастный цвет в обеих темах) */
+  surface?: 'body' | 'glass';
   className?: string;
 }
 
 /** Текст, «нанесённый» на грань объекта */
-function IsoLabelBase({ at, face, children, size, anchor = 'start', className }: IsoLabelProps) {
+function IsoLabelBase({ at, face, children, size, anchor = 'start', surface = 'body', className }: IsoLabelProps) {
   const point = project(at[0], at[1], at[2]);
   return (
     <text
-      className={classNames(cls.label, className)}
+      className={classNames(cls.label, { [cls.labelGlass]: surface === 'glass' }, className)}
       transform={onFace[face](point)}
       textAnchor={anchor}
       style={size ? ({ '--label-size': `${size}px` } as CSSProperties) : undefined}

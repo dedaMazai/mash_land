@@ -2,7 +2,7 @@
 
 import { Beacon, Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, type MoverPose } from '@/src/shared/ui/Iso';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
-import { project, round2, toPath, type Vec2, type Vec3 } from '@/src/shared/lib/iso';
+import { onFace, project, round2, toPath, type Vec2, type Vec3 } from '@/src/shared/lib/iso';
 import {
   APRON,
   DEPOT,
@@ -11,6 +11,8 @@ import {
   OFFICE,
   OFFICE_FLOORS,
   OFFICE_FLOOR_H,
+  OFFICE_ROOF_H,
+  OFFICE_UNIT,
   PARKING,
   PARKING_CAMERA,
   PARKING_COLS,
@@ -152,18 +154,6 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
       ))}
       <Plate x={TAXIWAY.x} y={TAXIWAY.y} z={MAP_Z} w={TAXIWAY.w} d={TAXIWAY.d} r={4} tone="ghost" dashed />
       <Beads route={TAXI_ROUTE.map(([x, y]) => [x, y, MAP_Z] as Vec3)} count={2} speed={40} tone="signal" active={active} />
-      {PINS.map((pin, i) => (
-        <g key={i}>
-          <IsoLine
-            ink="hair"
-            points={[
-              pin.at,
-              [pin.at[0], pin.at[1], PIN_H],
-            ]}
-          />
-          <Beacon at={[pin.at[0], pin.at[1], PIN_H]} size={4} tone={pin.tone} delay={i * 0.6} />
-        </g>
-      ))}
       {/* Птицы над ВПП */}
       <Mover path={BIRD_PATH} duration={16} active={active}>
         {() => (
@@ -185,6 +175,29 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
           {labels.gis.layer}
         </IsoTag>
       </Rise>
+    </Layer>
+  );
+}
+
+/**
+ * Геометки ГИС стоят на земле, поэтому рисуются отдельным слоем до техники и самолётов:
+ * проезжающий борт закрывает стойку метки, а не «нанизывается» на неё.
+ */
+export function GisPins({ active }: { active: boolean }) {
+  return (
+    <Layer active={active}>
+      {PINS.map((pin, i) => (
+        <g key={i}>
+          <IsoLine
+            ink="hair"
+            points={[
+              pin.at,
+              [pin.at[0], pin.at[1], PIN_H],
+            ]}
+          />
+          <Beacon at={[pin.at[0], pin.at[1], PIN_H]} size={4} tone={pin.tone} delay={i * 0.6} />
+        </g>
+      ))}
     </Layer>
   );
 }
@@ -212,7 +225,13 @@ const RAIN: readonly Vec2[] = [
   [1060, 815],
 ];
 const INCIDENT: Vec3 = [1090, RUNWAY_CENTER_Y, 0];
-const TOWER_CAB: Vec3 = [TOWER.x + 15, TOWER.y + 15, TOWER.h + 10];
+/** Оповещения стартуют с кровли КДП (кровля на h + cabH + 8), а не изнутри кабины — трасса не перечёркивает её */
+const TOWER_CAB: Vec3 = [TOWER.x + 15, TOWER.y + 15, TOWER.h + TOWER.cabH + 8];
+const RELAY_Z = TOWER.h + 40;
+/** Бирка «РОСА» — над маяком антенны КДП (маяк на h + cabH + 36), чтобы не закрывать его */
+const ROSA_TAG: Vec3 = [TOWER_CAB[0], TOWER_CAB[1], TOWER.h + TOWER.cabH + 46];
+/** Галочка в плоскости листа: ось X — вдоль листа, Y — «вниз» по листу */
+const CHECK_MARK = 'M-6 -1l4 4l8 -8';
 const NOTIFY_TARGETS: readonly Vec3[] = [[DEPOT.x + 75, DEPOT.y + 26, 10], INCIDENT];
 const CHECKLIST = { x: 840, y: 600, z: 130, w: 150, d: 86 } as const;
 const CHECK_ROWS = 4;
@@ -243,7 +262,7 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
       <Prism x={CLOUD.x + 60} y={CLOUD.y + 26} z={CLOUD.z + 6} w={96} d={46} h={14} r={22} tone="paper" />
       <Pulse at={INCIDENT} r={44} tone="alert" active={active} />
       {NOTIFY_TARGETS.map((target, i) => (
-        <Beads key={i} route={[TOWER_CAB, [TOWER_CAB[0], TOWER_CAB[1], TOWER_CAB[2] + 30], [target[0], target[1], TOWER_CAB[2] + 30], target]} count={1} speed={80} tone="signal" active={active} phase={i * 0.5} />
+        <Beads key={i} route={[TOWER_CAB, [TOWER_CAB[0], TOWER_CAB[1], RELAY_Z], [target[0], target[1], RELAY_Z], target]} count={1} speed={80} tone="signal" active={active} phase={i * 0.5} />
       ))}
       {/* Чек-лист действий, пункты закрываются по очереди */}
       <Rise delay={0.2}>
@@ -254,11 +273,12 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
       </Rise>
       {Array.from({ length: CHECK_ROWS }, (_, i) => {
         const y = CHECKLIST.y + 30 + i * 14;
-        const [cx, cy] = project(CHECKLIST.x + 14, y, CHECKLIST.z + 4);
+        // Галочка лежит на листе: та же матрица грани, что и у надписи «ЧЕК-ЛИСТ»
+        const mark = onFace.top(project(CHECKLIST.x + 15, y, CHECKLIST.z + 4));
         return (
           <Rise key={i} delay={0.6 + i * 0.45}>
             <Plate x={CHECKLIST.x + 28} y={y - 4} z={CHECKLIST.z + 4} w={CHECKLIST.w - 44} d={6} r={3} tone="mark" ink="hair" />
-            <path className={cls.check} d={`M${round2(cx - 4)} ${round2(cy)}l3 3l6 -6`} />
+            <path className={cls.check} d={CHECK_MARK} transform={mark} />
           </Rise>
         );
       })}
@@ -268,7 +288,7 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
         </IsoTag>
       </Rise>
       <Rise delay={0.2}>
-        <IsoTag at={[TOWER_CAB[0], TOWER_CAB[1], TOWER_CAB[2] + 30]} tone="brand" lift={14}>
+        <IsoTag at={ROSA_TAG} tone="brand" lift={12}>
           РОСА
         </IsoTag>
       </Rise>
@@ -304,6 +324,20 @@ const ENTRY_PATH: Vec3[] = [
   [targetX, targetY, 0],
 ];
 
+/**
+ * Зона распознавания: камера у въезда смотрит влево вдоль дороги, на полосу, по которой
+ * машина подъезжает и сворачивает в ворота. Линия сканирования поперёк луча ходит вдоль него.
+ */
+const BEAM_REACH = 92;
+const BEAM: readonly Vec2[] = [
+  [PARKING_CAMERA[0], PARKING_CAMERA[1]],
+  [PARKING_CAMERA[0] - BEAM_REACH, ROAD.y - 6],
+  [PARKING_CAMERA[0] - BEAM_REACH, ROAD.y + ROAD.d - 4],
+];
+const SCAN_AT = 0.6;
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const BEAM_SCAN: readonly Vec2[] = [BEAM[1], BEAM[2]].map(([x, y]) => [lerp(BEAM[0][0], x, SCAN_AT), lerp(BEAM[0][1], y, SCAN_AT)] as Vec2);
+
 /** Разметка занятости — под машинами, поэтому отдельным слоем */
 export function ParkingMarks({ active }: { active: boolean }) {
   const [vx, vy] = spotCenter(VIOLATOR.row, VIOLATOR.col);
@@ -329,17 +363,13 @@ export function ParkingMarks({ active }: { active: boolean }) {
 
 export function ParkingLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const free = PARKING_OCCUPIED.filter((o) => !o).length;
-  const [cx, cy] = project(PARKING_CAMERA[0], PARKING_CAMERA[1], 30);
-  const beam = [
-    project(PARKING_CAMERA[0], PARKING_CAMERA[1], 0),
-    project(PARKING_GATE[0] - 24, PARKING_GATE[1] - 30, 0),
-    project(PARKING_GATE[0] + 24, PARKING_GATE[1] + 10, 0),
-  ];
+  const beam = toPath(BEAM.map(([x, y]) => project(x, y, 0)));
+  const scan = BEAM_SCAN.map(([x, y]) => project(x, y, 0));
   const [vx, vy] = spotCenter(VIOLATOR.row, VIOLATOR.col);
 
   return (
     <Layer active={active}>
-      <path className={cls.beam} d={toPath(beam)} />
+      <path className={cls.beam} d={beam} />
       <Mover path={ENTRY_PATH} duration={13} active={active} dwell={0.3}>
         {(pose: MoverPose) => <Vehicle kind="car" pose={pose} tone="signal" />}
       </Mover>
@@ -351,7 +381,7 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
         ]}
       />
       <Prism x={PARKING_CAMERA[0] - 5} y={PARKING_CAMERA[1] - 3} z={28} w={10} d={6} h={5} r={2} tone="navy" ink="hair" hatch={false} />
-      <line className={cls.scan} x1={round2(cx - 30)} y1={round2(cy + 40)} x2={round2(cx - 6)} y2={round2(cy + 52)} />
+      <line className={cls.scan} x1={round2(scan[0][0])} y1={round2(scan[0][1])} x2={round2(scan[1][0])} y2={round2(scan[1][1])} />
       <Rise delay={0.4}>
         <IsoTag at={[PARKING_GATE[0], PARKING_GATE[1], 8]} tone="signal" lift={26}>
           {labels.parking.plate}
@@ -417,7 +447,7 @@ export function ErpLayer({ active, labels }: { active: boolean; labels: SceneLab
       <IsoLine className={cls.dataLine} points={riser} />
       <Beads route={riser} count={2} speed={26} size={4} tone="signal" track={false} active={active} />
       <Rise delay={0.3}>
-        <IsoTag at={[OFFICE.x + 31, OFFICE.y + 28, top + 10]} tone="signal" lift={20}>
+        <IsoTag at={[OFFICE.x + OFFICE.w / 2, OFFICE.y + OFFICE.d / 2, top + OFFICE_ROOF_H + OFFICE_UNIT.h]} tone="signal" lift={20}>
           {labels.departments.erp}
         </IsoTag>
       </Rise>

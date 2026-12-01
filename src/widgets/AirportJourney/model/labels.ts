@@ -19,7 +19,7 @@ export interface SceneLabels {
   rms: { dispatcher: string; travel: string };
   coreon: { lanes: readonly string[]; now: string };
   informing: { departures: string; boarding: string; gate: string; update: string };
-  twin: { horizon: string; months: readonly string[] };
+  twin: { horizon: string; flows: string; months: readonly string[] };
   forecast: { forecast: string; fact: string; accuracy: string };
   gis: { birds: string; layer: string };
   rosa: { event: string; checklist: string };

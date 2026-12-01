@@ -13,12 +13,13 @@ import { Aircraft, Placed } from './parts/Aircraft';
 import { Hangar, Hub, JetBridges, Office, Terminal, Tower } from './parts/Buildings';
 import { Ground } from './parts/Ground';
 import { RoadTraffic, Takeoff } from './layers/Ambient';
-import { AodbLayer, CoreonLayer, RmsLayer, ServiceVehicles } from './layers/ApronLayers';
+import { AodbLayer, CoreonCrew, CoreonLayer, RmsLayer, ServiceVehicles } from './layers/ApronLayers';
 import { InformingInterior, TwinLayer } from './layers/TerminalLayers';
 import {
   ErpLayer,
   ForecastLayer,
   GisLayer,
+  GisPins,
   ParkedCars,
   ParkingLayer,
   ParkingMarks,
@@ -137,6 +138,9 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
           </IsoGroup>
           <Hangar dim={dim('hangar')} />
         </IsoGroup>
+        {/* Наземные метки зон — до техники и самолётов: те проезжают поверх */}
+        <CoreonCrew active={id === 'coreon'} />
+        <GisPins active={id === 'gis'} />
         <IsoGroup dim={dim('vehicles')}>
           <ServiceVehicles active={apronBusy} />
         </IsoGroup>

@@ -35,7 +35,7 @@ export function useSceneLabels(): SceneLabels {
         gate: t('informing.gate'),
         update: t('informing.update'),
       },
-      twin: { horizon: t('twin.horizon'), months: toStrings(t.raw('twin.months')) },
+      twin: { horizon: t('twin.horizon'), flows: t('twin.flows'), months: toStrings(t.raw('twin.months')) },
       forecast: { forecast: t('forecast.forecast'), fact: t('forecast.fact'), accuracy: t('forecast.accuracy') },
       gis: { birds: t('gis.birds'), layer: t('gis.layer') },
       rosa: { event: t('rosa.event'), checklist: t('rosa.checklist') },

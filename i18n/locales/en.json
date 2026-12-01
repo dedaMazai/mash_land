@@ -552,6 +552,7 @@
       },
       "twin": {
         "horizon": "+12 mo",
+        "flows": "Passenger flows",
         "months": [
           "JAN",
           "FEB",

@@ -32,6 +32,9 @@ export const PARKING_CAMERA: Vec3 = [PARKING.x + PARKING.w + 14, PARKING.y + PAR
 export const OFFICE: Box = { x: 1040, y: 60, w: 110, d: 100, h: 0 };
 export const OFFICE_FLOORS = 5;
 export const OFFICE_FLOOR_H = 24;
+/** Кровля бэк-офиса: плита и блок оборудования строго по центру (под меткой и вводом AODB) */
+export const OFFICE_ROOF_H = 3;
+export const OFFICE_UNIT = { w: 26, d: 20, h: 7 } as const;
 
 export const ROAD = { x: 0, y: 218, w: 1320, d: 42 } as const;
 

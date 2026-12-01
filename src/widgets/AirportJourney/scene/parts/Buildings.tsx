@@ -7,6 +7,8 @@ import {
   OFFICE,
   OFFICE_FLOORS,
   OFFICE_FLOOR_H,
+  OFFICE_ROOF_H,
+  OFFICE_UNIT,
   STANDS,
   STAND_NOSE_Y,
   TERMINAL,
@@ -16,6 +18,8 @@ import {
 import cls from '../AirportScene.module.scss';
 
 const MULLION_STEP = 24;
+/** Радиус ствола КДП: плоская передняя грань шириной w − 2r под подпись */
+const TOWER_R = 6;
 /** Лента остекления этажа бэк-офиса */
 const BAND_INSET = 6;
 const BAND_H = 12;
@@ -46,7 +50,7 @@ export function Hub({ dim }: { dim: boolean }) {
       <Prism x={x} y={y} w={w} d={d} h={h} r={4} tone="brand" />
       <Wall from={[x + 8, y + d]} to={[x + w - 8, y + d]} z={14} h={14} tone="glass" ink="hair" />
       {/* Подпись внутри стеклянной ленты: базовая линия чуть ниже её середины */}
-      <IsoLabel at={[x + 16, y + d, 18]} face="left" size={7}>
+      <IsoLabel at={[x + 16, y + d, 18]} face="left" size={7} surface="glass">
         AODB HUB
       </IsoLabel>
       {/* Оборудование на кровле */}
@@ -139,13 +143,17 @@ export function Tower({ dim }: { dim: boolean }) {
   const { x, y, w, d, h, cabH } = TOWER;
   const cx = x + w / 2;
   const cy = y + d / 2;
+  // Скругления концентричны стволу: каждый ярус на `inset` шире — радиус на столько же больше.
+  // У ствола оставлена плоская передняя грань, чтобы подпись лежала на ней, а не «висела» на изгибе.
+  const ring = (inset: number) => ({ x: x - inset, y: y - inset, w: w + inset * 2, d: d + inset * 2, r: TOWER_R + inset });
   return (
     <IsoGroup dim={dim}>
-      <Prism x={x - 8} y={y - 8} w={w + 16} d={d + 16} h={10} r={4} />
-      <Prism x={x} y={y} w={w} d={d} h={h} r={12} />
-      <Prism x={x - 10} y={y - 10} w={w + 20} d={d + 20} z={h} h={4} r={14} tone="paper" />
-      <Prism x={x - 8} y={y - 8} w={w + 16} d={d + 16} z={h + 4} h={cabH} r={14} tone="glass" />
-      <Prism x={x - 12} y={y - 12} w={w + 24} d={d + 24} z={h + 4 + cabH} h={4} r={16} tone="navy" hatch={false} />
+      <Prism {...ring(8)} h={10} />
+      <Prism x={x} y={y} w={w} d={d} h={h} r={TOWER_R} />
+      <Prism {...ring(10)} z={h} h={4} tone="paper" />
+      <Prism {...ring(8)} z={h + 4} h={cabH} tone="glass" />
+      {/* Светлая кровля: на тёмной плите терялись антенна и маяк */}
+      <Prism {...ring(12)} z={h + 4 + cabH} h={4} tone="paper" />
       <IsoLine
         points={[
           [cx, cy, h + 8 + cabH],
@@ -153,7 +161,7 @@ export function Tower({ dim }: { dim: boolean }) {
         ]}
       />
       <Beacon at={[cx, cy, h + 36 + cabH]} tone="signal" period={1.2} />
-      <IsoLabel at={[x + 2, y + d, 30]} face="left" size={7}>
+      <IsoLabel at={[cx, y + d, 26]} face="left" size={7} anchor="middle">
         ATC
       </IsoLabel>
     </IsoGroup>
@@ -182,7 +190,8 @@ export function Hangar({ dim }: { dim: boolean }) {
           ]}
         />
       ))}
-      <IsoLabel at={[x + 20, y + d, 42]} face="left" size={8}>
+      {/* Подпись в полосе между воротами (36) и карнизом (46): базовая линия с запасом снизу */}
+      <IsoLabel at={[x + 20, y + d, 38.5]} face="left" size={7}>
         HANGAR · MRO
       </IsoLabel>
     </IsoGroup>
@@ -217,16 +226,25 @@ export function Office({ dim, floors, litFloor }: OfficeProps) {
             <Wall from={[x + w, y + d - 6]} to={[x + w, y + 6]} z={bandZ} h={BAND_H} tone={lit ? 'lit' : 'glass'} face="right" ink="hair" />
             {floors[i] && (
               // Подпись по центру своей ленты: базовая линия на трети высоты ленты
-              <IsoLabel at={[x + 12, y + d, bandZ + BAND_H * 0.3]} face="left" size={7}>
+              <IsoLabel at={[x + 12, y + d, bandZ + BAND_H * 0.3]} face="left" size={7} surface="glass">
                 {floors[i]}
               </IsoLabel>
             )}
           </g>
         );
       })}
-      {/* Лёгкая кровля вместо тяжёлой плиты */}
-      <Prism x={x - 2} y={y - 2} w={w + 4} d={d + 4} z={top} h={3} r={3} />
-      <Prism x={x + 18} y={y + 18} w={26} d={20} z={top + 3} h={7} r={2} ink="hair" />
+      {/* Лёгкая кровля вместо тяжёлой плиты; блок оборудования — по центру, под меткой */}
+      <Prism x={x - 2} y={y - 2} w={w + 4} d={d + 4} z={top} h={OFFICE_ROOF_H} r={3} />
+      <Prism
+        x={x + (w - OFFICE_UNIT.w) / 2}
+        y={y + (d - OFFICE_UNIT.d) / 2}
+        w={OFFICE_UNIT.w}
+        d={OFFICE_UNIT.d}
+        z={top + OFFICE_ROOF_H}
+        h={OFFICE_UNIT.h}
+        r={2}
+        ink="hair"
+      />
     </IsoGroup>
   );
 }

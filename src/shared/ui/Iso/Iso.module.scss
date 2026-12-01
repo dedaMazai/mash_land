@@ -240,7 +240,7 @@ $ink-width-bold: 1.8px;
 // ===================
 
 .label {
-  fill: var(--f-ink, var(--iso-ink));
+  fill: var(--label-ink, var(--f-ink, var(--iso-ink)));
   font-size: var(--label-size, 9px);
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -250,6 +250,11 @@ $ink-width-bold: 1.8px;
 
 .dim .label {
   fill: var(--iso-out-ink);
+}
+
+// Подпись на стеклянной ленте: ночью стекло янтарное, и серая обводка на нём не читается
+.labelGlass {
+  --label-ink: var(--iso-glass-ink);
 }
 
 .tag {
