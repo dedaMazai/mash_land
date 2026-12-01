@@ -41,5 +41,3 @@ next-env.d.ts
 /content/news-local
 .playwright-mcp/
 
-# Скриншоты-референсы из переписки, не файлы проекта
-/image*.png
