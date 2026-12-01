@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
@@ -150,10 +151,10 @@ export function ProductCard({ product, number, total, prev, next, onBack, onSele
             {tj('discuss')}
           </AnchorLink>
           {product.docs && (
-            <a className={cls.docsLink} href={product.docs} target="_blank" rel="noopener noreferrer">
+            <Link className={cls.docsLink} href={product.docs}>
               {tj('docs')}
-              <span aria-hidden="true">↗</span>
-            </a>
+              <span aria-hidden="true">→</span>
+            </Link>
           )}
         </div>
       </div>

@@ -2,23 +2,26 @@
 
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { Container } from '@/src/shared/ui/Container';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
+import { DOCS_PATH, docsPath, isDocSystem, type DocSystemSlug } from '@/src/shared/config';
 import cls from './Documents.module.scss';
 
 interface DocumentEntry {
   code: string;
   title: string;
   docs: string;
-  href: string;
+  slug: DocSystemSlug;
 }
 
 const isEntry = (value: unknown): value is DocumentEntry =>
   typeof value === 'object' &&
   value !== null &&
-  ['code', 'title', 'docs', 'href'].every((key) => typeof (value as Record<string, unknown>)[key] === 'string');
+  ['code', 'title', 'docs', 'slug'].every((key) => typeof (value as Record<string, unknown>)[key] === 'string') &&
+  isDocSystem((value as Record<string, string>).slug);
 
 interface DocumentsProps {
   number: string;
@@ -26,7 +29,7 @@ interface DocumentsProps {
 
 /**
  * Documents — документация к системам: описания функциональных характеристик
- * и руководства по эксплуатации (опубликованы на cd-it.ru)
+ * и руководства пользователя; карточки ведут на страницы /documents/{slug}
  */
 export function Documents({ number }: DocumentsProps) {
   const t = useTranslations('documents');
@@ -50,24 +53,30 @@ export function Documents({ number }: DocumentsProps) {
               viewport={viewportOnce}
               transition={{ duration: 0.5, delay: index * 0.06, ease: EASE_EDITORIAL }}
             >
-              <a className={cls.card} href={item.href} target="_blank" rel="noopener noreferrer">
+              <Link className={cls.card} href={docsPath(item.slug)}>
                 <span className={cls.code}>{item.code}</span>
                 <span className={cls.title}>{item.title}</span>
                 <span className={cls.docs}>{item.docs}</span>
                 <span className={cls.open}>
                   {t('open')}
-                  <span aria-hidden="true">↗</span>
+                  <span aria-hidden="true">→</span>
                 </span>
-              </a>
+              </Link>
             </motion.li>
           ))}
         </ul>
 
-        <a className={cls.procurement} href={t('procurementHref')} target="_blank" rel="noopener noreferrer">
-          <span className={cls.procurementLabel}>{t('procurement')}</span>
-          <span>{t('procurementText')}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
+        <div className={cls.footer}>
+          <Link className={cls.procurement} href={`${DOCS_PATH}#procurement`}>
+            <span className={cls.procurementLabel}>{t('procurement')}</span>
+            <span>{t('procurementText')}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+          <Link className={cls.all} href={DOCS_PATH}>
+            {t('all')}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </Container>
     </Section>
   );

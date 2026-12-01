@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import { DOC_SYSTEMS, docsPath } from '@/src/shared/config';
 
 export const revalidate = 3600;
 
@@ -12,6 +13,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '',
     '/privacy_policy',
     '/personal_data_consent',
+    docsPath(),
+    ...DOC_SYSTEMS.map((slug) => docsPath(slug)),
   ];
 
   const sitemapEntries: MetadataRoute.Sitemap = [];

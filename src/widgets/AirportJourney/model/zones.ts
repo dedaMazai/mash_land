@@ -1,4 +1,5 @@
 import type { Vec3, WorldBounds } from '@/src/shared/lib/iso';
+import { docsPath } from '@/src/shared/config';
 import { DEPOT, FORECAST_YARD, HUB, OFFICE, OFFICE_FLOORS, OFFICE_FLOOR_H, PARKING, TERMINAL, TOWER } from './layout';
 
 /**
@@ -41,6 +42,7 @@ export interface Zone {
   camera: WorldBounds;
   /** 'all' — ничего не гасим */
   focus: readonly SceneTag[] | 'all';
+  /** Страница документации на сайте: /documents/{slug} */
   docs?: string;
 }
 
@@ -52,7 +54,6 @@ export interface Product extends Zone {
   pin: Vec3;
 }
 
-const DOCS_BASE = 'https://cd-it.ru/documents';
 const OFFICE_TOP = OFFICE_FLOORS * OFFICE_FLOOR_H;
 const TERMINAL_SPLIT = TERMINAL.x + 330;
 
@@ -70,7 +71,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['hub'],
     hotspot: { ...HUB, h: HUB.h + 14 },
     pin: [HUB.x + HUB.w / 2, HUB.y + HUB.d / 2, HUB.h + 40],
-    docs: `${DOCS_BASE}/aos`,
+    docs: docsPath('aos'),
   },
   {
     id: 'forecast',
@@ -78,7 +79,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['forecast'],
     hotspot: { ...FORECAST_YARD, h: 40 },
     pin: [FORECAST_YARD.x + 105, FORECAST_YARD.y + 85, 70],
-    docs: `${DOCS_BASE}/aos`,
+    docs: docsPath('aos'),
   },
   {
     id: 'informing',
@@ -86,7 +87,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['terminal'],
     hotspot: { x: TERMINAL.x, y: TERMINAL.y, w: TERMINAL_SPLIT - TERMINAL.x, d: TERMINAL.d, h: TERMINAL.h + 6 },
     pin: [TERMINAL.x + 165, TERMINAL.y + 60, TERMINAL.h + 30],
-    docs: `${DOCS_BASE}/aos`,
+    docs: docsPath('aos'),
   },
   {
     id: 'twin',
@@ -94,7 +95,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['terminal'],
     hotspot: { x: TERMINAL_SPLIT, y: TERMINAL.y, w: TERMINAL.x + TERMINAL.w - TERMINAL_SPLIT, d: TERMINAL.d, h: TERMINAL.h + 6 },
     pin: [TERMINAL_SPLIT + 135, TERMINAL.y + 60, TERMINAL.h + 30],
-    docs: `${DOCS_BASE}/aos`,
+    docs: docsPath('aos'),
   },
   {
     id: 'rms',
@@ -102,7 +103,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['apron', 'aircraft', 'vehicles'],
     hotspot: { x: 300, y: 430, w: 520, d: 180, h: 20 },
     pin: [470, 560, 30],
-    docs: `${DOCS_BASE}/aos`,
+    docs: docsPath('aos'),
   },
   {
     id: 'coreon',
@@ -110,7 +111,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['apron', 'vehicles', 'hangar'],
     hotspot: { ...DEPOT, h: 16 },
     pin: [DEPOT.x + DEPOT.w / 2, DEPOT.y + DEPOT.d / 2, 34],
-    docs: `${DOCS_BASE}/coreon`,
+    docs: docsPath('coreon'),
   },
   {
     id: 'gis',
@@ -118,7 +119,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['airfield', 'aircraft'],
     hotspot: { x: 100, y: 690, w: 1100, d: 70, h: 0 },
     pin: [520, 725, 20],
-    docs: `${DOCS_BASE}/gis`,
+    docs: docsPath('gis'),
   },
   {
     id: 'rosa',
@@ -126,7 +127,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['airfield', 'tower'],
     hotspot: { x: TOWER.x - 12, y: TOWER.y - 12, w: TOWER.w + 24, d: TOWER.d + 24, h: TOWER.h + 24 },
     pin: [TOWER.x + TOWER.w / 2, TOWER.y + TOWER.d / 2, TOWER.h + 56],
-    docs: `${DOCS_BASE}/rosa`,
+    docs: docsPath('rosa'),
   },
   {
     id: 'erp',

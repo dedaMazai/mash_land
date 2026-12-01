@@ -1,0 +1,951 @@
+@use '@/src/app/styles/variables' as *;
+
+// Колонка навигации слева на десктопе
+$aside-width: 240px;
+// Текстовая колонка документа
+$measure: 60rem;
+$stack-max-width: 380px;
+$doc-number-col: 3rem;
+$system-card-min-h: 300px;
+// Шапка сайта фиксированная — якоря не должны уходить под неё
+$anchor-offset: calc(#{$header-height} + #{$spacing-6});
+
+@mixin ink-card {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--iso-ink);
+  border-radius: $radius-xl;
+  box-shadow: 0 2px 0 var(--iso-ink);
+}
+
+@mixin ink-card-hover {
+  transition:
+    transform $transition-base $ease-default,
+    box-shadow $transition-base $ease-default;
+
+  @include hover {
+    color: var(--text-primary);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 var(--iso-ink);
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.page {
+  padding-top: calc(#{$header-height-mobile} + #{$spacing-8});
+  padding-bottom: $spacing-20;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+
+  @include lg {
+    padding-top: calc(#{$header-height} + #{$spacing-10});
+    padding-bottom: $spacing-32;
+  }
+}
+
+// ========================
+// Breadcrumbs
+// ========================
+.breadcrumbs {
+  margin-bottom: $spacing-8;
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-2;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    @include mono-label;
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+    color: var(--text-muted);
+
+    &:not(:last-child)::after {
+      content: '/';
+      color: var(--border-hover);
+    }
+  }
+
+  [aria-current='page'] {
+    color: var(--text-primary);
+  }
+}
+
+.crumbLink {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  @include focus-visible;
+}
+
+// ========================
+// Hero
+// ========================
+.hero {
+  display: grid;
+  gap: $spacing-10;
+  padding-bottom: $spacing-12;
+  margin-bottom: $spacing-12;
+  border-bottom: 1px solid var(--border);
+
+  @include lg {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: $spacing-16;
+    padding-bottom: $spacing-16;
+    margin-bottom: $spacing-16;
+  }
+}
+
+.heroMain {
+  min-width: 0;
+}
+
+.kicker {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: var(--accent-ink);
+  margin-bottom: $spacing-6;
+
+  &::before {
+    content: '';
+    width: $spacing-2;
+    height: $spacing-2;
+    border-radius: $radius-full;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--iso-ink);
+  }
+}
+
+.heroTitle {
+  display: grid;
+  gap: $spacing-3;
+  margin-bottom: $spacing-6;
+}
+
+.heroCode {
+  font-family: $font-heading;
+  font-size: $font-size-display;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  color: var(--brand-ink);
+}
+
+.heroName {
+  font-family: $font-heading;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  line-height: $line-height-snug;
+  max-width: 24ch;
+}
+
+.heroTitlePlain {
+  font-family: $font-heading;
+  font-size: $font-size-section;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  max-width: 16ch;
+  margin-bottom: $spacing-6;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: $font-size-lg;
+  line-height: $line-height-relaxed;
+  color: var(--text-secondary);
+  max-width: 56ch;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+  margin-top: $spacing-8;
+}
+
+.heroArt {
+  display: grid;
+  gap: $spacing-6;
+  justify-items: center;
+
+  @include lg {
+    justify-items: stretch;
+  }
+}
+
+.stack {
+  display: block;
+  width: 100%;
+  max-width: $stack-max-width;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  border-top: 1px solid var(--border);
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: $spacing-1;
+    padding: $spacing-4 $spacing-4 0 0;
+
+    & + div {
+      padding-left: $spacing-4;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  dt {
+    @include mono-label;
+    color: var(--text-muted);
+  }
+
+  dd {
+    font-family: $font-heading;
+    font-size: $font-size-3xl;
+    font-weight: $font-weight-semibold;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--text-primary);
+  }
+}
+
+// На странице-каталоге под шапкой сразу идёт блок со своей линией — вторая не нужна
+.heroBare {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+// ========================
+// Layout (system page)
+// ========================
+.layout {
+  display: block;
+
+  @include lg {
+    display: grid;
+    grid-template-columns: $aside-width minmax(0, 1fr);
+    gap: $spacing-16;
+    align-items: start;
+  }
+}
+
+.aside {
+  display: none;
+
+  @include lg {
+    display: grid;
+    gap: $spacing-10;
+    position: sticky;
+    top: $anchor-offset;
+  }
+}
+
+.asideLabel {
+  @include mono-label;
+  color: var(--text-muted);
+  padding-bottom: $spacing-3;
+  margin-bottom: $spacing-2;
+  border-bottom: 1px solid var(--border);
+}
+
+.asideList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.asideLink {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-3;
+  padding: $spacing-2 0 $spacing-2 $spacing-3;
+  border-left: 2px solid transparent;
+  font-size: $font-size-sm;
+  line-height: $line-height-snug;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    color $transition-base $ease-default,
+    border-color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--text-primary);
+    border-left-color: var(--border-hover);
+  }
+
+  @include focus-visible;
+}
+
+.asideLinkActive {
+  color: var(--text-primary);
+  font-weight: $font-weight-semibold;
+  border-left-color: var(--accent);
+
+  @include hover {
+    border-left-color: var(--accent);
+  }
+
+  .asideCount {
+    color: var(--accent-ink);
+  }
+}
+
+.asideNumber,
+.asideCount {
+  font-family: $font-mono;
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+}
+
+.asideCode {
+  flex: 1;
+}
+
+.body {
+  min-width: 0;
+  max-width: $measure;
+}
+
+// ========================
+// Sections
+// ========================
+.section {
+  scroll-margin-top: $anchor-offset;
+  margin-bottom: $spacing-16;
+
+  @include lg {
+    margin-bottom: $spacing-20;
+  }
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-4;
+  margin-bottom: $spacing-3;
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  line-height: $line-height-snug;
+
+  @include md {
+    font-size: $font-size-3xl;
+  }
+}
+
+.sectionNumber {
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+}
+
+.sectionLead {
+  max-width: 60ch;
+  margin-bottom: $spacing-8;
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+}
+
+// ========================
+// Document list
+// ========================
+.docList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc {
+  scroll-margin-top: $anchor-offset;
+  display: grid;
+  grid-template-columns: $doc-number-col minmax(0, 1fr);
+  gap: $spacing-4 $spacing-4;
+  padding: $spacing-6 0;
+  border-top: 1px solid var(--border);
+
+  @include md {
+    grid-template-columns: $doc-number-col minmax(0, 1fr) auto;
+    gap: $spacing-6;
+    padding: $spacing-8 0;
+  }
+
+  &:target {
+    background: linear-gradient(90deg, var(--bg-secondary), transparent);
+  }
+}
+
+.docNumber {
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  color: var(--text-muted);
+  padding-top: 0.3em;
+}
+
+.docMain {
+  display: grid;
+  gap: $spacing-2;
+  min-width: 0;
+}
+
+.docKind {
+  @include mono-label;
+  justify-self: start;
+  padding: $spacing-1 $spacing-2;
+  border: 1px solid var(--border);
+  border-radius: $radius-sm;
+  color: var(--text-muted);
+}
+
+.docTitle {
+  font-family: $font-heading;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.01em;
+  line-height: $line-height-snug;
+
+  @include md {
+    font-size: $font-size-2xl;
+  }
+}
+
+.docSummary {
+  max-width: 62ch;
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+}
+
+.outline {
+  margin-top: $spacing-2;
+
+  summary {
+    @include mono-label;
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+    cursor: pointer;
+    list-style: none;
+    color: var(--text-primary);
+    transition: color $transition-base $ease-default;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      font-size: $font-size-base;
+      line-height: 1;
+      color: var(--accent-ink);
+    }
+
+    @include hover {
+      color: var(--accent-ink);
+    }
+
+    @include focus-visible;
+  }
+
+  &[open] summary::after {
+    content: '−';
+  }
+
+  // Колонки идут сверху вниз: 01–03 слева, 04–05 справа, без «дыр» от длинных строк
+  ol {
+    margin: $spacing-4 0 0;
+    padding: 0 0 0 $spacing-4;
+    border-left: 2px solid var(--accent);
+    list-style: none;
+    counter-reset: outline;
+
+    @include md {
+      columns: 2;
+      column-gap: $spacing-6;
+    }
+  }
+
+  li {
+    counter-increment: outline;
+    break-inside: avoid;
+    padding-bottom: $spacing-2;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    font-size: $font-size-sm;
+    line-height: $line-height-normal;
+    color: var(--text-secondary);
+
+    &::before {
+      content: counter(outline, decimal-leading-zero);
+      font-family: $font-mono;
+      font-size: $font-size-xs;
+      color: var(--text-muted);
+      padding-top: 0.15em;
+    }
+  }
+}
+
+.outlineCount {
+  font-family: $font-mono;
+  color: var(--text-muted);
+}
+
+.docFile {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-3 $spacing-4;
+
+  @include md {
+    grid-column: auto;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+  }
+}
+
+.fileMeta {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  color: var(--text-primary);
+  white-space: nowrap;
+
+  svg {
+    color: var(--accent-ink);
+  }
+}
+
+.fileStatus {
+  color: var(--text-muted);
+
+  &::before {
+    content: '·';
+    margin-right: $spacing-2;
+  }
+}
+
+.fileAction {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2 $spacing-4;
+  border-radius: $radius-sm;
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: $transition-colors;
+
+  @include hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  @include focus-visible;
+}
+
+// ========================
+// Modules (functional overview)
+// ========================
+.modules {
+  display: grid;
+  gap: $spacing-4;
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.module {
+  @include ink-card;
+  padding: $spacing-6;
+}
+
+.moduleTitle {
+  font-family: $font-heading;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+  margin-bottom: $spacing-4;
+  padding-bottom: $spacing-4;
+  border-bottom: 1px dashed var(--border-hover);
+}
+
+.moduleList {
+  display: grid;
+  gap: $spacing-2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    position: relative;
+    padding-left: $spacing-5;
+    font-size: $font-size-sm;
+    line-height: $line-height-normal;
+    color: var(--text-secondary);
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: $spacing-2;
+      height: $spacing-2;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--iso-ink);
+    }
+  }
+}
+
+// ========================
+// Support
+// ========================
+.support {
+  display: grid;
+  gap: $spacing-6;
+  margin-top: $spacing-8;
+  margin-bottom: $spacing-8;
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.supportItem {
+  padding-top: $spacing-4;
+  border-top: 2px solid var(--text-primary);
+
+  p {
+    font-size: $font-size-sm;
+    line-height: $line-height-relaxed;
+    color: var(--text-secondary);
+  }
+}
+
+.supportTitle {
+  font-family: $font-heading;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  margin-bottom: $spacing-2;
+}
+
+.contacts {
+  display: grid;
+  gap: $spacing-4;
+  padding: $spacing-6;
+  border-radius: $radius-md;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+
+  @include md {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: $spacing-6 $spacing-8;
+  }
+}
+
+.contactsTitle {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.contactsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-4 $spacing-10;
+
+  dt {
+    @include mono-label;
+    color: var(--text-muted);
+    margin-bottom: $spacing-1;
+  }
+
+  dd a {
+    font-weight: $font-weight-medium;
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color $transition-base $ease-default;
+
+    @include hover {
+      color: var(--accent-ink);
+    }
+
+    @include focus-visible;
+  }
+}
+
+// ========================
+// Pager (prev / next system)
+// ========================
+.pager {
+  display: grid;
+  gap: $spacing-4;
+  padding-top: $spacing-8;
+  border-top: 1px solid var(--border);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pagerLink {
+  @include ink-card;
+  @include ink-card-hover;
+  display: grid;
+  gap: $spacing-1;
+  padding: $spacing-5 $spacing-6;
+  text-decoration: none;
+
+  @include focus-visible;
+}
+
+.pagerNext {
+  text-align: right;
+}
+
+.pagerDir {
+  @include mono-label;
+  color: var(--accent-ink);
+}
+
+.pagerCode {
+  font-family: $font-heading;
+  font-size: $font-size-3xl;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.pagerName {
+  font-size: $font-size-sm;
+  color: var(--text-muted);
+}
+
+// ========================
+// Index page blocks
+// ========================
+.block {
+  scroll-margin-top: $anchor-offset;
+  margin-bottom: $spacing-16;
+
+  @include lg {
+    margin-bottom: $spacing-24;
+  }
+}
+
+.blockHead {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-4;
+  padding-top: $spacing-4;
+  margin-bottom: $spacing-4;
+  border-top: 1px solid var(--text-primary);
+}
+
+.blockKicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.blockTitle {
+  font-family: $font-heading;
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: $spacing-8;
+}
+
+.blockLead {
+  max-width: 60ch;
+  margin-top: -$spacing-4;
+  margin-bottom: $spacing-8;
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+}
+
+.systems {
+  display: grid;
+  gap: $spacing-4;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include xl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.systemCard {
+  @include ink-card;
+  @include ink-card-hover;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  height: 100%;
+  min-height: $system-card-min-h;
+  padding: $spacing-6;
+  text-decoration: none;
+
+  @include focus-visible;
+}
+
+.systemTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+.systemCode {
+  font-family: $font-heading;
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-bold;
+  letter-spacing: -0.03em;
+  color: var(--brand-ink);
+}
+
+.systemCount {
+  @include mono-label;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.systemName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-snug;
+}
+
+.systemDocs {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: $spacing-2;
+  padding-top: $spacing-2;
+}
+
+.systemDoc,
+.systemMore {
+  font-size: $font-size-xs;
+  line-height: $line-height-snug;
+  padding: $spacing-1 $spacing-2;
+  border-radius: $radius-sm;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.systemMore {
+  font-family: $font-mono;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.systemOpen {
+  @include mono-label;
+  display: inline-flex;
+  gap: $spacing-1;
+  color: var(--accent-ink);
+}
+
+// ========================
+// Help strip
+// ========================
+.help {
+  @include ink-card;
+  display: grid;
+  gap: $spacing-6;
+  padding: $spacing-8 $spacing-6;
+  background: var(--bg-secondary);
+
+  @include md {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: $spacing-10;
+  }
+}
+
+.helpTitle {
+  font-family: $font-heading;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.02em;
+  margin-bottom: $spacing-2;
+
+  @include md {
+    font-size: $font-size-3xl;
+  }
+}
+
+.helpText {
+  max-width: 52ch;
+  color: var(--text-secondary);
+  line-height: $line-height-relaxed;
+}
+
+.helpActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3 $spacing-6;
+}
+
+.helpMail {
+  font-family: $font-mono;
+  font-size: $font-size-sm;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color $transition-base $ease-default;
+
+  @include hover {
+    color: var(--accent-ink);
+  }
+
+  @include focus-visible;
+}

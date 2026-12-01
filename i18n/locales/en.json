@@ -607,36 +607,119 @@
   "documents": {
     "title": "Documentation",
     "subtitle": "Specifications and manuals",
-    "lead": "Functional specifications and operating manuals for our systems are published on the company website (in Russian).",
-    "open": "Open",
+    "lead": "Functional specifications and user manuals for each system: what is included, the sections of each document and how to get it.",
+    "open": "View documents",
     "items": [
       {
         "code": "AOS",
         "title": "Airport operations information system",
         "docs": "Functional specification · Assumptions · Schedule · Dispatching · Simulation · Passenger information",
-        "href": "https://cd-it.ru/documents/aos"
+        "slug": "aos"
       },
       {
         "code": "GIS",
         "title": "Airport geographic information system",
         "docs": "Functional specification · Dispatching · Mobile app · Bird control · Assumptions",
-        "href": "https://cd-it.ru/documents/gis"
+        "slug": "gis"
       },
       {
         "code": "Coreon",
         "title": "Operational resource management",
         "docs": "Functional specification · Assumptions · Dispatching · Mobile app",
-        "href": "https://cd-it.ru/documents/coreon"
+        "slug": "coreon"
       },
       {
         "code": "ROSA",
         "title": "Airport event registration and handling",
         "docs": "System description and rollout procedure",
-        "href": "https://cd-it.ru/documents/rosa"
+        "slug": "rosa"
       }
     ],
     "procurement": "Procurement",
     "procurementText": "Procurement regulations and procurement plan of Kod Otkrytiya LLC",
-    "procurementHref": "https://cd-it.ru/documents"
+    "all": "All documentation"
+  },
+  "documentation": {
+    "meta": {
+      "indexTitle": "Documentation",
+      "indexDescription": "Documentation for Kod Otkrytiya systems: functional specifications and user manuals for AOS, GIS, Coreon and ROSA, plus procurement documents.",
+      "systemTitle": "{code} documentation — {name}",
+      "systemDescription": "{code}: {name}. Document set, functional overview and how to obtain the documents."
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "home": "Home",
+      "docs": "Documentation"
+    },
+    "kicker": "Documentation",
+    "indexTitle": "Specifications and manuals for our systems",
+    "indexLead": "Functional specifications and user manuals for Kod Otkrytiya systems. The documents are in Russian; we send the current editions on request.",
+    "stats": {
+      "systems": "{count, plural, one {system} other {systems}}",
+      "documents": "{count, plural, one {document} other {documents}}",
+      "language": "document language",
+      "languageValue": "RU",
+      "format": "file format",
+      "formatValue": "PDF"
+    },
+    "systemsKicker": "Systems",
+    "systemsTitle": "Choose a system",
+    "documentsCount": "{count, plural, one {# document} other {# documents}}",
+    "openSystem": "View documents",
+    "kinds": {
+      "spec": "Specification",
+      "manual": "Manual",
+      "overview": "Overview",
+      "procurement": "Procurement"
+    },
+    "fileFormat": "PDF",
+    "fileStatus": "on request",
+    "download": "Download",
+    "request": "Request",
+    "requestAria": "Request the document “{title}”",
+    "requestSet": "Request the full set",
+    "showOnMap": "Show on the map",
+    "outline": "Document sections",
+    "onPage": "On this page",
+    "allSystems": "All systems",
+    "sections": {
+      "documents": "Document set",
+      "features": "Functional overview",
+      "support": "Operation and support"
+    },
+    "featuresLead": "A short summary of what the system does. The full picture is in the functional specification.",
+    "requestNote": "Document files are provided on request: leave a request and we will email you the current edition.",
+    "support": {
+      "install": {
+        "title": "Installation",
+        "text": "Kod Otkrytiya engineers deploy the system. No installation is required on the customer side."
+      },
+      "training": {
+        "title": "Training",
+        "text": "We train users and administrators and hand over role-based manuals and scenarios."
+      },
+      "maintenance": {
+        "title": "Maintenance",
+        "text": "Updates, enhancements and technical support under a maintenance agreement."
+      }
+    },
+    "contactsTitle": "Questions about documentation",
+    "email": "Email",
+    "phone": "Phone",
+    "pager": {
+      "label": "Other systems",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "procurement": {
+      "kicker": "Procurement",
+      "title": "Procurement documents",
+      "lead": "Procurement procedures of Kod Otkrytiya LLC. The documents are being prepared for publication on the website; until then we send them on request."
+    },
+    "help": {
+      "title": "Can’t find the document you need?",
+      "text": "Write to us: we will send the current edition or answer your questions about our systems.",
+      "cta": "Leave a request"
+    }
   }
 }

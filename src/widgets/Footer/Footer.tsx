@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { openCookieSettings } from '@/src/shared/ui/CookieConsent';
-import { CONTACTS, OPERATOR, operatorIds } from '@/src/shared/config';
+import { CONTACTS, DOCS_PATH, OPERATOR, operatorIds } from '@/src/shared/config';
 import cls from './Footer.module.scss';
 
 /**
@@ -21,7 +21,7 @@ export function Footer() {
   const companyLinks = [
     { label: t('links.about'), href: '/#about' },
     { label: tNav('products'), href: '/#journey' },
-    { label: t('links.documents'), href: '/#documents' },
+    { label: t('links.documents'), href: DOCS_PATH },
     { label: t('links.faq'), href: '/#faq' },
     { label: tNav('contact'), href: '/#contact' },
   ];
