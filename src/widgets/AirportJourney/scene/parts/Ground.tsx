@@ -3,6 +3,7 @@ import {
   APRON,
   DEPOT,
   FORECAST_YARD,
+  DRIVEWAY,
   PARKING,
   PARKING_COLS,
   PARKING_ROWS,
@@ -113,7 +114,7 @@ export function Ground({ dimAirfield, dimApron, dimParking, dimRoad, dimForecast
       {/* Парковка */}
       <IsoGroup dim={dimParking}>
         <Plate x={PARKING.x} y={PARKING.y} w={PARKING.w} d={PARKING.d} r={6} tone="asphalt" />
-        <Plate x={PARKING.x + PARKING.w - 46} y={PARKING.y + PARKING.d} w={32} d={ROAD.y - PARKING.y - PARKING.d} tone="asphalt" ink="hair" />
+        <Plate x={DRIVEWAY.x} y={DRIVEWAY.y} w={DRIVEWAY.w} d={DRIVEWAY.d} tone="asphalt" ink="hair" />
         {PARKING_ROWS.map((rowY) =>
           Array.from({ length: PARKING_COLS }, (_, col) => (
             <Plate

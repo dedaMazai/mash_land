@@ -27,7 +27,6 @@ export const PARKING_SPOT = { w: 34, d: 56, gap: 6 } as const;
 export const PARKING_ROWS = [PARKING.y + 12, PARKING.y + PARKING.d - 12 - PARKING_SPOT.d] as const;
 export const PARKING_COLS = 8;
 export const PARKING_GATE: Vec3 = [PARKING.x + PARKING.w - 30, PARKING.y + PARKING.d + 8, 0];
-export const PARKING_CAMERA: Vec3 = [PARKING.x + PARKING.w + 14, PARKING.y + PARKING.d + 4, 0];
 
 export const OFFICE: Box = { x: 1040, y: 60, w: 110, d: 100, h: 0 };
 export const OFFICE_FLOORS = 5;
@@ -37,6 +36,10 @@ export const OFFICE_ROOF_H = 3;
 export const OFFICE_UNIT = { w: 26, d: 20, h: 7 } as const;
 
 export const ROAD = { x: 0, y: 218, w: 1320, d: 42 } as const;
+/** Въезд на парковку: полоса от дороги до ворот */
+export const DRIVEWAY = { x: PARKING.x + PARKING.w - 46, y: PARKING.y + PARKING.d, w: 32, d: ROAD.y - PARKING.y - PARKING.d } as const;
+/** Камера распознавания номеров — на столбе у правой кромки въезда */
+export const PARKING_CAMERA: Vec3 = [DRIVEWAY.x + DRIVEWAY.w + 5, DRIVEWAY.y + 4, 0];
 
 export const HUB: Box = { x: 140, y: 290, w: 110, d: 100, h: 40 };
 export const TERMINAL: Box = { x: 300, y: 280, w: 600, d: 120, h: 44 };

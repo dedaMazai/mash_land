@@ -6,6 +6,7 @@ import { onFace, project, round2, toPath, type Vec2, type Vec3 } from '@/src/sha
 import {
   APRON,
   DEPOT,
+  DRIVEWAY,
   FORECAST_YARD,
   HANGAR,
   OFFICE,
@@ -325,18 +326,21 @@ const ENTRY_PATH: Vec3[] = [
 ];
 
 /**
- * Зона распознавания: камера у въезда смотрит влево вдоль дороги, на полосу, по которой
- * машина подъезжает и сворачивает в ворота. Линия сканирования поперёк луча ходит вдоль него.
+ * Зона распознавания: камера у кромки въезда смотрит на саму полосу въезда — от ворот
+ * до дороги, где машина сворачивает к парковке. Линия сканирования лежит поперёк полосы
+ * и ходит вдоль неё (к дороге и обратно).
  */
-const BEAM_REACH = 92;
 const BEAM: readonly Vec2[] = [
   [PARKING_CAMERA[0], PARKING_CAMERA[1]],
-  [PARKING_CAMERA[0] - BEAM_REACH, ROAD.y - 6],
-  [PARKING_CAMERA[0] - BEAM_REACH, ROAD.y + ROAD.d - 4],
+  [DRIVEWAY.x + DRIVEWAY.w, ROAD.y + 4],
+  [DRIVEWAY.x, ROAD.y + 4],
+  [DRIVEWAY.x, DRIVEWAY.y + 6],
 ];
-const SCAN_AT = 0.6;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const BEAM_SCAN: readonly Vec2[] = [BEAM[1], BEAM[2]].map(([x, y]) => [lerp(BEAM[0][0], x, SCAN_AT), lerp(BEAM[0][1], y, SCAN_AT)] as Vec2);
+const SCAN_Y = DRIVEWAY.y + DRIVEWAY.d * 0.6;
+const BEAM_SCAN: readonly Vec2[] = [
+  [DRIVEWAY.x + 2, SCAN_Y],
+  [DRIVEWAY.x + DRIVEWAY.w - 2, SCAN_Y],
+];
 
 /** Разметка занятости — под машинами, поэтому отдельным слоем */
 export function ParkingMarks({ active }: { active: boolean }) {
@@ -381,7 +385,7 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
         ]}
       />
       <Prism x={PARKING_CAMERA[0] - 5} y={PARKING_CAMERA[1] - 3} z={28} w={10} d={6} h={5} r={2} tone="navy" ink="hair" hatch={false} />
-      <line className={cls.scan} x1={round2(scan[0][0])} y1={round2(scan[0][1])} x2={round2(scan[1][0])} y2={round2(scan[1][1])} />
+      <line className={classNames(cls.scan, cls.scanAlongY)} x1={round2(scan[0][0])} y1={round2(scan[0][1])} x2={round2(scan[1][0])} y2={round2(scan[1][1])} />
       <Rise delay={0.4}>
         <IsoTag at={[PARKING_GATE[0], PARKING_GATE[1], 8]} tone="signal" lift={26}>
           {labels.parking.plate}

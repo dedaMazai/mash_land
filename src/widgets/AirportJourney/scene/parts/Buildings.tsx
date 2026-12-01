@@ -20,6 +20,7 @@ import cls from '../AirportScene.module.scss';
 const MULLION_STEP = 24;
 /** Радиус ствола КДП: плоская передняя грань шириной w − 2r под подпись */
 const TOWER_R = 6;
+const TOWER_BASE_H = 10;
 /** Лента остекления этажа бэк-офиса */
 const BAND_INSET = 6;
 const BAND_H = 12;
@@ -148,8 +149,9 @@ export function Tower({ dim }: { dim: boolean }) {
   const ring = (inset: number) => ({ x: x - inset, y: y - inset, w: w + inset * 2, d: d + inset * 2, r: TOWER_R + inset });
   return (
     <IsoGroup dim={dim}>
-      <Prism {...ring(8)} h={10} />
-      <Prism x={x} y={y} w={w} d={d} h={h} r={TOWER_R} />
+      {/* Ствол стоит на основании, а не начинается с земли: иначе он перекрывает переднюю грань плиты */}
+      <Prism {...ring(8)} h={TOWER_BASE_H} />
+      <Prism x={x} y={y} w={w} d={d} z={TOWER_BASE_H} h={h - TOWER_BASE_H} r={TOWER_R} />
       <Prism {...ring(10)} z={h} h={4} tone="paper" />
       <Prism {...ring(8)} z={h + 4} h={cabH} tone="glass" />
       {/* Светлая кровля: на тёмной плите терялись антенна и маяк */}

@@ -218,6 +218,21 @@ text.boardText {
   }
 }
 
+// Линия поперёк въезда ходит вдоль мировой оси y (на экране — влево-вниз)
+.scanAlongY {
+  animation-name: scan-y;
+}
+
+@keyframes scan-y {
+  from {
+    transform: translate(4px, -2px);
+  }
+
+  to {
+    transform: translate(-4px, 2px);
+  }
+}
+
 @keyframes scan {
   from {
     transform: translate(-6px, -3px);
