@@ -5,6 +5,8 @@ const isStaticExport = process.env.NEXT_PUBLIC_STATIC_EXPORT === '1';
 
 const serverConfig = {
   output: 'standalone',
+  // next dev по умолчанию отдаёт JS только localhost — открываем для машин из локальной сети
+  allowedDevOrigins: ['10.*.*.*', '192.168.*.*'],
   images: {
     formats: ['image/avif', 'image/webp'],
   },
