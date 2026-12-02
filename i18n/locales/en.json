@@ -694,6 +694,7 @@
     "outline": "Document sections",
     "onPage": "On this page",
     "allSystems": "All systems",
+    "switcher": "System documentation",
     "sections": {
       "documents": "Document set",
       "features": "Functional overview",
