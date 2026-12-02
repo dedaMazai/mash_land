@@ -326,7 +326,6 @@ const VIOLATOR_SPILL = spotIndex(VIOLATOR.row, VIOLATOR.col + 1);
 const SPOT_PITCH = PARKING_SPOT.w + PARKING_SPOT.gap;
 /** Габарит легковой машины на плане (см. `Vehicle`): ширина × длина */
 const CAR = { w: 15, d: 30 } as const;
-const VIOLATION_PAD = 4;
 
 export const spotCenter = (row: number, col: number): Vec2 => [
   PARKING.x + 14 + col * SPOT_PITCH + PARKING_SPOT.w / 2,
@@ -375,6 +374,19 @@ function useEntryParked(active: boolean): boolean {
 }
 
 /**
+ * Непрозрачность зелёной разметки целевого места. Машина в конце пути тает за
+ * ENTRY_FADE.out периода; разметка гаснет при её прибытии и проявляется при её угасании
+ * за то же время, поэтому оба перехода одинаковые и идут в такт с машиной.
+ */
+function targetMarkOpacity(raw: number): number {
+  const arrive = 1 - ENTRY_DWELL[1];
+  const leave = 1 - ENTRY_FADE.out;
+  if (raw < arrive) return 1;
+  if (raw < leave) return 1 - Math.min(1, (raw - arrive) / ENTRY_FADE.out);
+  return 1 - (1 - raw) / ENTRY_FADE.out;
+}
+
+/**
  * Сканер номеров: из головы камеры на столбе вниз идёт конус света на устье въезда
  * у дороги — туда, где машина сворачивает к воротам. Линия сканирования лежит
  * у основания конуса поперёк полосы и ходит вдоль неё.
@@ -395,9 +407,15 @@ const PLATE_TAG: Vec3 = [DRIVEWAY.x + 4, ROAD.y - 2, 8];
 
 /** Разметка занятости — под машинами, поэтому отдельным слоем */
 export function ParkingMarks({ active }: { active: boolean }) {
-  const parked = useEntryParked(active);
+  const reduced = useReducedMotion();
+  const targetRef = useRef<SVGGElement>(null);
   const [vx, vy] = violatorCenter();
-  const lineX = vx - 1;
+
+  // Разметка целевого места следует за машиной покадрово — через атрибут, без state
+  useTicker((time) => {
+    targetRef.current?.setAttribute('opacity', String(round2(targetMarkOpacity((time / ENTRY_DURATION) % 1))));
+  }, active && !reduced);
+
   return (
     <Layer active={active}>
       {PARKING_OCCUPIED.map((occupied, i) => {
@@ -409,21 +427,20 @@ export function ParkingMarks({ active }: { active: boolean }) {
         return (
           <Rise key={i} delay={0.2 + col * 0.06}>
             {/* Место, на которое встала машина, гаснет до серого — как остальные занятые */}
-            <g className={isTarget ? classNames(cls.fadeable, { [cls.faded]: parked }) : undefined}>
+            <g ref={isTarget ? targetRef : undefined}>
               <Plate x={x - PARKING_SPOT.w / 2 + 3} y={y - PARKING_SPOT.d / 2 + 3} w={PARKING_SPOT.w - 6} d={PARKING_SPOT.d - 6} r={3} tone="ok" ink="hair" />
             </g>
           </Rise>
         );
       })}
-      {/* Нарушение: пересечённая линия разметки и контур машины, а не целая площадка */}
+      {/* Зона нарушения — ровно одно парковочное место по центру машины, вставшей поперёк разметки */}
       <Rise delay={0.5}>
-        <Plate x={lineX} y={PARKING_ROWS[VIOLATOR.row] + 2} w={2} d={PARKING_SPOT.d - 4} tone="alert" ink="none" />
         <Plate
-          x={vx - CAR.w / 2 - VIOLATION_PAD}
-          y={vy - CAR.d / 2 - VIOLATION_PAD}
-          w={CAR.w + VIOLATION_PAD * 2}
-          d={CAR.d + VIOLATION_PAD * 2}
-          r={5}
+          x={vx - PARKING_SPOT.w / 2}
+          y={vy - PARKING_SPOT.d / 2}
+          w={PARKING_SPOT.w}
+          d={PARKING_SPOT.d}
+          r={4}
           tone="signalSoft"
           ink="bold"
           dashed
