@@ -118,13 +118,30 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
   min-width: 0;
 }
 
-// Вкладки систем над названием: текстом, как навигация по разделам, а не кнопками —
+// Крошки и вкладки систем. Колонки и зазор как у .hero: вкладки стоят ровно над стопкой,
+// их линия — во всю ширину колонки, как верхняя линия цифр под стопкой
+.topbar {
+  display: grid;
+  gap: $spacing-4;
+  // По базовой линии: мелкие крошки стоят на одной строке с текстом вкладок
+  align-items: baseline;
+  margin-bottom: $spacing-8;
+
+  .breadcrumbs {
+    margin-bottom: 0;
+  }
+
+  @include lg {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: $spacing-16;
+  }
+}
+
+// Вкладки систем: текстом, как навигация по разделам, а не кнопками —
 // не спорят с янтарной кнопкой «Запросить комплект»; выбранная подчёркнута янтарём
 .tabs {
-  margin-bottom: $spacing-6;
-
   ul {
-    display: inline-flex;
+    display: flex;
     gap: $spacing-6;
     max-width: 100%;
     list-style: none;

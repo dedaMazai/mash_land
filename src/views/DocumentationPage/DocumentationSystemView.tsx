@@ -42,28 +42,32 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
     <ContactModalProvider>
       <article className={cls.page}>
         <Container maxWidth="xxl">
-          <Breadcrumbs
-            label={t('breadcrumbs.label')}
-            items={[
-              { label: t('breadcrumbs.home'), href: '/' },
-              { label: t('breadcrumbs.docs'), href: docsPath() },
-              { label: system.code },
-            ]}
-          />
+          {/* Крошки слева, вкладки систем справа — над стопкой, колонки как у шапки */}
+          <div className={cls.topbar}>
+            <Breadcrumbs
+              label={t('breadcrumbs.label')}
+              items={[
+                { label: t('breadcrumbs.home'), href: '/' },
+                { label: t('breadcrumbs.docs'), href: docsPath() },
+                { label: system.code },
+              ]}
+            />
+            <DocSystemTabs
+              key={slug}
+              label={t('switcher')}
+              current={slug}
+              items={DOC_SYSTEMS.map((item) => ({
+                slug: item,
+                code: systems[item].code,
+                name: systems[item].name,
+                count: systems[item].documents.length,
+              }))}
+            />
+          </div>
 
           <header className={cls.hero}>
             <div className={cls.heroMain}>
-              <DocSystemTabs
-                key={slug}
-                label={t('switcher')}
-                current={slug}
-                items={DOC_SYSTEMS.map((item) => ({
-                  slug: item,
-                  code: systems[item].code,
-                  name: systems[item].name,
-                  count: systems[item].documents.length,
-                }))}
-              />
+              <p className={cls.kicker}>{t('kicker')}</p>
               {/*
                 Название и описание у систем разной длины. Невидимые копии остальных систем лежат
                 в той же ячейке сетки, поэтому блок всегда высотой с самый длинный текст на любой
