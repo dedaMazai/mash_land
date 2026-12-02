@@ -1,10 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { Beacon, Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, Wall, type MoverPose } from '@/src/shared/ui/Iso';
-import { useTicker, type Vec3 } from '@/src/shared/lib/iso';
+import { round2, useTicker, type Vec3 } from '@/src/shared/lib/iso';
 import {
   DEPOT,
   HANGAR,
@@ -127,12 +127,15 @@ export const TRIPS: readonly Trip[] = [
   trip('bus', DEPOT.x + 125, STANDS[1] - 80, 560, 22, 0.2, 5),
 ];
 
+/** Доля периода, которую машина стоит в концах пути (поровну в депо и у борта) */
+const TRIP_DWELL = 0.4;
+
 /** Машины рисуются в порядке «художника» после самолётов и ангара */
 export function ServiceVehicles({ active }: { active: boolean }) {
   return (
     <g aria-hidden="true">
       {TRIPS.map((t) => (
-        <Mover key={t.kind} path={t.path} duration={t.duration} offset={t.offset} yoyo dwell={0.4} active={active}>
+        <Mover key={t.kind} path={t.path} duration={t.duration} offset={t.offset} yoyo dwell={TRIP_DWELL} active={active}>
           {(pose: MoverPose) => <Vehicle kind={t.kind} pose={pose} />}
         </Mover>
       ))}
@@ -142,7 +145,55 @@ export function ServiceVehicles({ active }: { active: boolean }) {
 
 const DISPATCHER: Vec3 = [STANDS[1] + 80, 470, 120];
 
+/**
+ * Фаза рейса по кругу `Mover` в режиме yoyo, 0 — машина вернулась в депо:
+ * стоянка в депо → путь к борту → у борта (с 0.5) → обратный путь (с 0.7).
+ */
+const TRIP_SHIFT = TRIP_DWELL / 4;
+const TRIP_ARRIVE = 0.5;
+/** Бирка у борта гаснет, когда машина уезжает обратно, и проявляется к её возвращению в депо — уже с полным временем */
+const TAG_FADE = { from: 0.7, to: 0.75, back: 0.95 } as const;
+
+const tripPhase = (time: number, t: Trip): number => (time / t.duration + t.offset + TRIP_SHIFT) % 1;
+
+/** Сколько минут до прибытия показывает бирка: 0 — машина у борта */
+function etaAt(phase: number, minutes: number): number {
+  if (phase < TRIP_ARRIVE) return Math.max(1, Math.ceil(((TRIP_ARRIVE - phase) / TRIP_ARRIVE) * minutes));
+  return phase < TAG_FADE.to ? 0 : minutes;
+}
+
+function tagOpacity(phase: number): number {
+  if (phase < TAG_FADE.from) return 1;
+  if (phase < TAG_FADE.to) return 1 - (phase - TAG_FADE.from) / (TAG_FADE.to - TAG_FADE.from);
+  if (phase < TAG_FADE.back) return 0;
+  return (phase - TAG_FADE.back) / (1 - TAG_FADE.back);
+}
+
+/**
+ * Таймер до приезда техники. Минуты — состояние (меняются раз в пару секунд),
+ * прозрачность бирок пишется в атрибут покадрово, без React.
+ */
+function useTripEta(active: boolean): { eta: readonly number[]; tagRefs: RefObject<(SVGGElement | null)[]> } {
+  const reduced = useReducedMotion();
+  const [eta, setEta] = useState<readonly number[]>(() => TRIPS.map((t) => t.minutes));
+  const last = useRef(eta.join());
+  const tagRefs = useRef<(SVGGElement | null)[]>([]);
+  useTicker((time) => {
+    const next = TRIPS.map((t, i) => {
+      const phase = tripPhase(time, t);
+      tagRefs.current[i]?.setAttribute('opacity', String(round2(tagOpacity(phase))));
+      return etaAt(phase, t.minutes);
+    });
+    const key = next.join();
+    if (key === last.current) return;
+    last.current = key;
+    setEta(next);
+  }, active && !reduced);
+  return { eta: reduced ? TRIPS.map((t) => t.minutes) : eta, tagRefs };
+}
+
 export function RmsLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
+  const { eta, tagRefs } = useTripEta(active);
   return (
     <Layer active={active}>
       {TRIPS.map((t, i) => (
@@ -157,9 +208,15 @@ export function RmsLayer({ active, labels }: { active: boolean; labels: SceneLab
           />
           <Pulse at={t.stop} r={18} tone="signal" active={active} delay={i * 0.6} />
           <Rise delay={0.3 + i * 0.12}>
-            <IsoTag at={[t.stop[0], t.stop[1], 18]} lift={14}>
-              {`${t.minutes} ${labels.rms.travel}`}
-            </IsoTag>
+            <g
+              ref={(el) => {
+                tagRefs.current[i] = el;
+              }}
+            >
+              <IsoTag at={[t.stop[0], t.stop[1], 18]} lift={14} tone={eta[i] === 0 ? 'signal' : 'paper'}>
+                {eta[i] === 0 ? labels.rms.arrived : `${eta[i]} ${labels.rms.travel}`}
+              </IsoTag>
+            </g>
           </Rise>
         </g>
       ))}

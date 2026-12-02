@@ -10,7 +10,6 @@ import {
   DEPOT,
   DRIVEWAY,
   FORECAST_YARD,
-  HANGAR,
   OFFICE,
   OFFICE_FLOORS,
   OFFICE_FLOOR_H,
@@ -110,20 +109,31 @@ const TAXI_ROUTE: Vec3[] = [
   [APRON.x + APRON.w - 65, APRON.y + APRON.d - 20, 0],
 ];
 
+/** Полоса травы за ВПП (см. `Ground`): стая замечена здесь, до полосы она не долетает */
+const FAR_GRASS = { y: RUNWAY.y + RUNWAY.d + 10, d: 70 } as const;
+/** Точка, где замечена стая: центр кольца тревоги на траве за ВПП */
+const BIRD_ALERT: Vec3 = [770, FAR_GRASS.y + FAR_GRASS.d / 2, 0];
+const BIRD_ALERT_R = 34;
+/**
+ * Стая летит от леса за полем к ВПП низко над травой и растворяется в кольце тревоги, не долетая
+ * до полосы: конец пути правее кольца, чтобы птицы не прятались за ножкой бирки.
+ */
 const BIRD_PATH: Vec3[] = [
-  [700, RUNWAY.y + 140, 70],
-  [1300, RUNWAY.y - 40, 90],
+  [860, FAR_GRASS.y + 250, 34],
+  [830, FAR_GRASS.y + 40, 24],
 ];
+const BIRD_DURATION = 11;
+const BIRD_FADE = { in: 0.15, out: 0.4 } as const;
 const BIRDS: readonly Vec2[] = [
   [0, 0],
-  [14, -6],
-  [-12, -8],
-  [24, 4],
-  [6, 10],
+  [18, -8],
+  [-16, -10],
+  [32, 4],
+  [8, 13],
+  [-6, -22],
+  [22, 18],
 ];
-const BIRD_WING = 4;
-/** Точка, где замечена стая: центр кольца тревоги на оси ВПП */
-const BIRD_ALERT: Vec3 = [1050, RUNWAY_CENTER_Y, 0];
+const BIRD_WING = 6;
 
 const birdPath = ([bx, by]: Vec2) =>
   `M${bx - BIRD_WING} ${by - 2}Q${bx - BIRD_WING / 2} ${by - 4} ${bx} ${by}Q${bx + BIRD_WING / 2} ${by - 4} ${bx + BIRD_WING} ${by - 2}`;
@@ -134,7 +144,6 @@ interface Pin {
 }
 
 const PINS: readonly Pin[] = [
-  { at: [HANGAR.x + 80, HANGAR.y + HANGAR.d, 0], tone: 'ok' },
   { at: [STANDS[2], STAND_CENTER_Y + 60, 0], tone: 'signal' },
   { at: [900, RUNWAY.y, 0], tone: 'ok' },
 ];
@@ -160,8 +169,8 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
       ))}
       <Plate x={TAXIWAY.x} y={TAXIWAY.y} z={MAP_Z} w={TAXIWAY.w} d={TAXIWAY.d} r={4} tone="ghost" dashed />
       <Beads route={TAXI_ROUTE.map(([x, y]) => [x, y, MAP_Z] as Vec3)} count={2} speed={40} tone="signal" active={active} />
-      {/* Птицы над ВПП */}
-      <Mover path={BIRD_PATH} duration={16} active={active} fade={0.12}>
+      {/* Стая над травой за ВПП */}
+      <Mover path={BIRD_PATH} duration={BIRD_DURATION} active={active} fade={BIRD_FADE}>
         {() => (
           <g>
             {BIRDS.map((b, i) => (
@@ -170,7 +179,7 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
           </g>
         )}
       </Mover>
-      <Pulse at={BIRD_ALERT} r={60} tone="alert" active={active} />
+      <Pulse at={BIRD_ALERT} r={BIRD_ALERT_R} tone="alert" active={active} />
       {/* Бирка стоит в центре кольца тревоги — ножка указывает на точку, где замечена стая */}
       <Rise delay={0.5}>
         <IsoTag at={BIRD_ALERT} tone="signal" lift={34}>
@@ -338,6 +347,9 @@ const violatorCenter = (): Vec2 => {
   return [x + SPOT_PITCH / 2, y];
 };
 
+/** Отступ ножки бирки «Нарушение» от левого угла зоны — за скругление (r = 4) */
+const VIOLATION_TAG_INSET = 9;
+
 const isEntry = (i: number) => i === ENTRY_INDEX;
 const FREE_SPOTS = PARKING_OCCUPIED.filter((o, i) => !o && !isEntry(i)).length;
 
@@ -494,8 +506,11 @@ export function ParkingTags({ active, labels }: { active: boolean; labels: Scene
         </IsoTag>
       </Rise>
       <Rise delay={0.9}>
-        {/* В левом нижнем углу зоны нарушения — не перекрывает ни нарушителя, ни соседние машины */}
-        <IsoTag at={[vx - PARKING_SPOT.w / 2 + 4, vy + PARKING_SPOT.d / 2 - 4, 0]} tone="signal" lift={10} align="end">
+        {/*
+          Ножка стоит на нижней кромке зоны нарушения (за скруглением угла) — как у остальных бирок,
+          доходит до земли. Плашка уходит влево и не перекрывает ни нарушителя, ни соседние машины.
+        */}
+        <IsoTag at={[vx - PARKING_SPOT.w / 2 + VIOLATION_TAG_INSET, vy + PARKING_SPOT.d / 2, 0]} tone="signal" lift={20} align="end">
           {labels.parking.violation}
         </IsoTag>
       </Rise>

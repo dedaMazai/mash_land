@@ -16,10 +16,16 @@ export interface SceneLabels {
     erp: string;
   };
   aodb: { schedule: string; integration: string };
-  rms: { dispatcher: string; travel: string };
+  rms: { dispatcher: string; travel: string; arrived: string };
   coreon: { lanes: readonly string[]; now: string };
   informing: { departures: string; boarding: string; gate: string; update: string };
-  twin: { horizon: string; flows: string; months: readonly string[] };
+  twin: {
+    horizon: string;
+    flows: string;
+    months: readonly string[];
+    /** Пассажиропоток месяца, млн: «4,5 млн пасс.» */
+    flowValue: (value: number) => string;
+  };
   forecast: { forecast: string; fact: string; accuracy: string };
   gis: { birds: string; layer: string };
   rosa: { event: string; checklist: string; tag: string };

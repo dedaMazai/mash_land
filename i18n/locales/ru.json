@@ -535,7 +535,8 @@
       },
       "rms": {
         "dispatcher": "Цифровой диспетчер",
-        "travel": "мин"
+        "travel": "мин",
+        "arrived": "На месте"
       },
       "coreon": {
         "lanes": [
@@ -554,6 +555,7 @@
       "twin": {
         "horizon": "+12 мес",
         "flows": "Потоки пассажиров",
+        "flowValue": "{value, number} млн пасс.",
         "months": [
           "ЯНВ",
           "ФЕВ",

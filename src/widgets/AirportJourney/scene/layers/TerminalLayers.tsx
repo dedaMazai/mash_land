@@ -1,8 +1,10 @@
 'use client';
 
+import { useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, Wall } from '@/src/shared/ui/Iso';
-import type { Vec3 } from '@/src/shared/lib/iso';
+import { useTicker, type Vec3 } from '@/src/shared/lib/iso';
 import { STANDS, TERMINAL } from '../../model/layout';
 import type { SceneLabels } from '../../model/labels';
 import { Layer, Rise, useStepper } from './common';
@@ -152,9 +154,54 @@ const TWIN_FLOWS: readonly (readonly Vec3[])[] = TWIN_GATES.map((gx) => [
   [gx, TWIN_GATE_Y, TWIN_Z],
 ]);
 
+/**
+ * Модельный пассажиропоток по месяцам, млн: зимний спад, летний пик.
+ * Индекс = месяц на шкале (январь — 0).
+ */
+const MONTH_FLOW = [3.0, 2.7, 3.1, 3.2, 3.6, 4.1, 4.4, 4.5, 3.9, 3.4, 2.9, 3.3] as const;
+const MONTH_COUNT = MONTH_FLOW.length;
+
+type TwinLoad = 'low' | 'mid' | 'high';
+
+/** Загруженность месяца по пассажиропотоку: от неё цвет бегунка и густота потоков */
+const loadOf = (flow: number): TwinLoad => (flow < 3.3 ? 'low' : flow < 4 ? 'mid' : 'high');
+/** Светофор загруженности: спокойный месяц — зелёный, обычный — янтарный, пик — красный */
+const LOAD_TONE = { low: 'ok', mid: 'signal', high: 'alert' } as const;
+/** Пассажиров на каждом потоке одновременно */
+const LOAD_BEADS = { low: 1, mid: 2, high: 3 } as const;
+
+const MONTH_STEP = TIMELINE.w / MONTH_COUNT;
+const THUMB = { w: 6, from: TIMELINE.x + 4, to: TIMELINE.x + TIMELINE.w - 8 } as const;
+const THUMB_DURATION = 16;
+const THUMB_PATH: Vec3[] = [
+  [THUMB.from, 0, 0],
+  [THUMB.to, 0, 0],
+];
+
+/**
+ * Месяц под бегунком. Время тикера общее со сценой, поэтому положение совпадает с `Mover`;
+ * состояние меняется только при переходе в следующий месяц — 12 раз за проход.
+ */
+function useTwinMonth(active: boolean): number {
+  const reduced = useReducedMotion();
+  const [month, setMonth] = useState(0);
+  const last = useRef(0);
+  useTicker((time) => {
+    const raw = (time / THUMB_DURATION) % 1;
+    const center = THUMB.from + (THUMB.to - THUMB.from) * raw + THUMB.w / 2;
+    const next = Math.min(MONTH_COUNT - 1, Math.max(0, Math.floor((center - TIMELINE.x) / MONTH_STEP)));
+    if (next === last.current) return;
+    last.current = next;
+    setMonth(next);
+  }, active && !reduced);
+  return reduced ? 0 : month;
+}
+
 export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
   const months = labels.twin.months;
-  const monthStep = TIMELINE.w / months.length;
+  const month = useTwinMonth(active);
+  const flow = MONTH_FLOW[month];
+  const load = loadOf(flow);
   const corners: Vec3[] = [
     [TERMINAL.x, TERMINAL.y + TERMINAL.d, 0],
     [TERMINAL.x + TERMINAL.w, TERMINAL.y + TERMINAL.d, 0],
@@ -171,27 +218,29 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
       {TWIN_GATES.map((x) => (
         <Plate key={x} x={x - 12} y={TWIN_GATE_Y - 6} z={TWIN_Z} w={24} d={14} r={3} tone="signalSoft" ink="hair" />
       ))}
+      {/* Густота потоков следует за месяцем на шкале: в пик пассажиров больше */}
       {TWIN_FLOWS.map((route, i) => (
-        <Beads key={i} route={route} count={2} speed={34} size={3.6} tone="signal" active={active} phase={i / TWIN_FLOWS.length} />
+        <Beads key={i} route={route} count={LOAD_BEADS[load]} speed={34} size={3.6} tone="signal" active={active} phase={i / TWIN_FLOWS.length} />
       ))}
       <Prism x={TERMINAL.x} y={TERMINAL.y} z={TWIN_Z} w={TERMINAL.w} d={TERMINAL.d} h={TERMINAL.h} r={3} tone="ghost" dashed hatch={false} />
       {/* Шкала горизонта моделирования */}
       <Plate x={TIMELINE.x} y={TIMELINE.y} z={TWIN_Z} w={TIMELINE.w} d={TIMELINE.d} r={3} tone="paper" />
-      {months.map((month, i) => (
-        <IsoLabel key={month} at={[TIMELINE.x + i * monthStep + 8, TIMELINE.y + TIMELINE.d - 5, TWIN_Z]} face="top" size={10}>
-          {month}
+      {months.map((name, i) => (
+        <IsoLabel key={name} at={[TIMELINE.x + i * MONTH_STEP + 8, TIMELINE.y + TIMELINE.d - 5, TWIN_Z]} face="top" size={10}>
+          {name}
         </IsoLabel>
       ))}
-      <Mover
-        path={[
-          [TIMELINE.x + 4, 0, 0],
-          [TIMELINE.x + TIMELINE.w - 8, 0, 0],
-        ]}
-        duration={16}
-        active={active}
-        fade={0.05}
-      >
-        {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={6} d={TIMELINE.d + 6} h={12} r={3} tone="signal" hatch={false} />}
+      {/* Бегунок: цвет — загруженность месяца, бирка над ним — пассажиропоток */}
+      <Mover path={THUMB_PATH} duration={THUMB_DURATION} active={active} fade={0.05}>
+        {() => (
+          <g>
+            <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={THUMB.w} d={TIMELINE.d + 6} h={12} r={3} tone={LOAD_TONE[load]} hatch={false} />
+            {/* Выше бирки «+12 мес» у конца шкалы — проезжая, не наезжает на неё */}
+            <IsoTag at={[THUMB.w / 2, TIMELINE.y - 3, TWIN_Z + 12]} lift={40}>
+              {labels.twin.flowValue(flow)}
+            </IsoTag>
+          </g>
+        )}
       </Mover>
       {/* Стойки «реальный терминал → модель» — поверх шкалы, чтобы пунктир не обрывался на ней */}
       {corners.map(([x, y], i) => (

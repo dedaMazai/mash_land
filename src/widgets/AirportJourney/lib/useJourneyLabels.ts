@@ -27,7 +27,7 @@ export function useSceneLabels(): SceneLabels {
         erp: t('departments.erp'),
       },
       aodb: { schedule: t('aodb.schedule'), integration: t('aodb.integration') },
-      rms: { dispatcher: t('rms.dispatcher'), travel: t('rms.travel') },
+      rms: { dispatcher: t('rms.dispatcher'), travel: t('rms.travel'), arrived: t('rms.arrived') },
       coreon: { lanes: toStrings(t.raw('coreon.lanes')), now: t('coreon.now') },
       informing: {
         departures: t('informing.departures'),
@@ -35,7 +35,12 @@ export function useSceneLabels(): SceneLabels {
         gate: t('informing.gate'),
         update: t('informing.update'),
       },
-      twin: { horizon: t('twin.horizon'), flows: t('twin.flows'), months: toStrings(t.raw('twin.months')) },
+      twin: {
+        horizon: t('twin.horizon'),
+        flows: t('twin.flows'),
+        months: toStrings(t.raw('twin.months')),
+        flowValue: (value: number) => t('twin.flowValue', { value }),
+      },
       forecast: { forecast: t('forecast.forecast'), fact: t('forecast.fact'), accuracy: t('forecast.accuracy') },
       gis: { birds: t('gis.birds'), layer: t('gis.layer') },
       rosa: { event: t('rosa.event'), checklist: t('rosa.checklist'), tag: t('rosa.tag') },

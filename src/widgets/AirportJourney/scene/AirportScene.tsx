@@ -91,7 +91,8 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
   const view = shown ?? MAP_ZONE;
   const id = shown?.id ?? null;
   const dim = (tag: SceneTag) => isDimmed(view, tag);
-  const apronBusy = id === 'rms' || id === 'coreon';
+  // Техника перрона ездит на общем плане и в зонах, где она в фокусе; на прочих крупных планах она погашена и стоит
+  const apronBusy = id === 'map' || id === 'rms' || id === 'coreon';
   const xray = id === 'parking' || id === 'erp';
   const litFloor = useStepper(id === 'erp', ERP_FLOOR_MS, labels.erp.floors.length);
 

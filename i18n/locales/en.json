@@ -535,7 +535,8 @@
       },
       "rms": {
         "dispatcher": "Digital dispatcher",
-        "travel": "min"
+        "travel": "min",
+        "arrived": "On stand"
       },
       "coreon": {
         "lanes": [
@@ -554,6 +555,7 @@
       "twin": {
         "horizon": "+12 mo",
         "flows": "Passenger flows",
+        "flowValue": "{value, number}M pax",
         "months": [
           "JAN",
           "FEB",
