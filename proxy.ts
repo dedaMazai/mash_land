@@ -1,9 +1,12 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
-import { SITE_GATE_COOKIE, siteGateToken } from '@/src/shared/config';
+import { SITE_GATE_COOKIE, siteGateToken } from '@/src/shared/config/siteGate';
 
 const intlMiddleware = createMiddleware(routing);
+
+// Страницы, которым нужен выбор языка (прежний matcher next-intl)
+const INTL_PATH = /^\/(?!api|trpc|_next|_vercel|.*\..*).*/;
 
 const GATE_TEXT = {
   ru: {
@@ -87,12 +90,20 @@ function gatePage(request: NextRequest): NextResponse {
 }
 
 export default async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
   if (request.cookies.get(SITE_GATE_COOKIE)?.value !== (await siteGateToken())) {
+    if (pathname.startsWith('/api/')) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+    }
     return gatePage(request);
   }
-  return intlMiddleware(request);
+
+  return INTL_PATH.test(pathname) ? intlMiddleware(request) : NextResponse.next();
 }
 
+// Закрыто всё, кроме ассетов сборки, приёма пароля и иконки для страницы входа.
+// Пути с точкой тоже проверяем: через /ru.rsc иначе отдаётся содержимое страницы.
 export const config = {
-  matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)'
+  matcher: '/((?!_next/static|_next/image|api/unlock|favicon\\.ico|favicon\\.svg).*)'
 };

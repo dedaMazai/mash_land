@@ -5,7 +5,7 @@ import {
   SITE_PASSWORD,
   safeNextPath,
   siteGateToken,
-} from '@/src/shared/config';
+} from '@/src/shared/config/siteGate';
 
 // Относительный Location: за обратным прокси request.url указывает на внутренний адрес
 function seeOther(location: string): NextResponse {
@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
   response.cookies.set(SITE_GATE_COOKIE, await siteGateToken(), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: request.nextUrl.protocol === 'https:',
+    // За прокси с TLS запрос приходит по http — протокол клиента в x-forwarded-proto
+    secure: request.nextUrl.protocol === 'https:' || request.headers.get('x-forwarded-proto') === 'https',
     path: '/',
     maxAge: SITE_GATE_MAX_AGE,
   });
