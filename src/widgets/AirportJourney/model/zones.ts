@@ -34,7 +34,9 @@ export type SceneTag =
   | 'parking'
   | 'road'
   | 'office'
-  | 'forecast';
+  | 'forecast'
+  /** Лес вокруг аэропорта — фон, ни в одну зону не входит */
+  | 'forest';
 
 export interface Zone {
   id: ZoneId;

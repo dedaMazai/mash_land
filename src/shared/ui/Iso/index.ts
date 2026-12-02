@@ -28,6 +28,8 @@ export type {
   WallProps,
 } from './IsoShapes';
 export { IsoTag } from './IsoTag';
+export { IsoTree } from './IsoTree';
+export type { IsoTreeProps, TreeKind } from './IsoTree';
 export type { IsoTagProps } from './IsoTag';
 export { Beacon, Beads, Mover, Pulse, dwellCurve } from './IsoMotion';
 export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, PulseProps } from './IsoMotion';

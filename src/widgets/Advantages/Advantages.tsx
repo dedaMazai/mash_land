@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
+import { Grove } from '@/src/shared/ui/Grove';
 import { Section } from '@/src/shared/ui/Section';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './Advantages.module.scss';
@@ -45,6 +46,7 @@ export function Advantages({ number }: AdvantagesProps) {
                 <span className={cls.kicker}>{t('subtitle')}</span>
               </div>
               <h2 className={cls.title}>{t('title')}</h2>
+              <Grove variant="pair" className={cls.grove} />
             </motion.div>
           </div>
 

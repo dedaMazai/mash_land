@@ -5,12 +5,14 @@ import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { FocusRect } from '@/src/shared/lib/iso';
 import { IsoGroup, IsoScene } from '@/src/shared/ui/Iso';
+import { FOREST_BACK, FOREST_FRONT } from '../model/forest';
 import { FLOOR_RECT, STANDS, STAND_CENTER_Y } from '../model/layout';
 import type { SceneLabels } from '../model/labels';
 import { MAP_ZONE, isDimmed, type ProductId, type SceneTag, type Zone } from '../model/zones';
 import { useIsoCamera } from '../lib/useIsoCamera';
 import { Aircraft, Placed } from './parts/Aircraft';
 import { Hangar, Hub, JetBridges, Office, Terminal, Tower } from './parts/Buildings';
+import { Forest } from './parts/Forest';
 import { Ground } from './parts/Ground';
 import { RoadTraffic, Takeoff } from './layers/Ambient';
 import { AodbLayer, CoreonCrew, CoreonLayer, RmsLayer, ServiceVehicles } from './layers/ApronLayers';
@@ -103,6 +105,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
           dimRoad={dim('road')}
           dimForecast={dim('forecast')}
         />
+        <Forest trees={FOREST_BACK} dim={dim('forest')} />
 
         {/* Landside: парковка и бэк-офис */}
         <ParkingMarks active={id === 'parking'} />
@@ -153,6 +156,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
         <IsoGroup dim={dim('aircraft') && id !== 'rosa'}>
           <Takeoff />
         </IsoGroup>
+        <Forest trees={FOREST_FRONT} dim={dim('forest')} />
 
         {/* Надстройки зон */}
         <InformingTag active={id === 'informing'} labels={labels} />

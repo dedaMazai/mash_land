@@ -6,6 +6,7 @@ import { Container } from '@/src/shared/ui/Container';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { AnimatedNumber } from '@/src/shared/ui/AnimatedNumber';
+import { Grove } from '@/src/shared/ui/Grove';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './About.module.scss';
 
@@ -32,7 +33,10 @@ export function About({ number }: AboutProps) {
   return (
     <Section id="about" className={cls.about} padding="lg">
       <Container maxWidth="xxxl">
-        <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
+        <div className={cls.head}>
+          <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
+          <Grove variant="wide" className={cls.grove} />
+        </div>
 
         <div className={cls.grid}>
           <motion.p

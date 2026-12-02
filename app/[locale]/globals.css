@@ -87,6 +87,11 @@
   --iso-asphalt-side: #C4CBD0;
   --iso-mark: #FFFFFF;
   --iso-grass: #E2E8DE;
+  /* Лес вокруг аэропорта: приглушённый шалфей, чтобы не спорить с янтарём */
+  --iso-tree: #D3E5C8;
+  --iso-tree-side: #B3CFA6;
+  --iso-trunk: #C9B59F;
+  --iso-lawn: #E6EDE1;
   --iso-glass: #C3D0D8;
   --iso-glass-lit: #FFAC02;
   --iso-glass-ink: #131313;
@@ -202,6 +207,10 @@
   --iso-asphalt-side: #17191A;
   --iso-mark: #4A5258;
   --iso-grass: #18201A;
+  --iso-tree: #243329;
+  --iso-tree-side: #1B261F;
+  --iso-trunk: #3D352D;
+  --iso-lawn: #172019;
   --iso-glass: #B07A14;
   --iso-glass-lit: #FFAC02;
   --iso-glass-ink: #131313;

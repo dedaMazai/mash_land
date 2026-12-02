@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
+import { Grove } from '@/src/shared/ui/Grove';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { Accordion } from '@/src/shared/ui/Accordion';
@@ -28,7 +29,10 @@ export function Faq({ number }: FaqProps) {
     <Section id="faq" className={cls.faq} padding="lg">
       <Container maxWidth="xxxl">
         <div className={cls.grid}>
-          <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} className={cls.heading} />
+          <div className={cls.aside}>
+            <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
+            <Grove variant="compact" className={cls.grove} />
+          </div>
           <Accordion items={items.map((item, index) => ({ id: `faq-${index}`, title: item.q, content: item.a }))} />
         </div>
       </Container>

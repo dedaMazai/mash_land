@@ -434,3 +434,56 @@ $ink-width-bold: 1.8px;
   }
 }
 
+
+// ===================
+// Деревья
+// ===================
+
+.tree {
+  --t-light: var(--iso-tree);
+  --t-dark: var(--iso-tree-side);
+  --t-trunk: var(--iso-trunk);
+  --t-ink: var(--iso-ink-soft);
+}
+
+.dim .tree {
+  --t-light: var(--iso-out-top);
+  --t-dark: var(--iso-out-right);
+  --t-trunk: var(--iso-out-left);
+  --t-ink: var(--iso-out-ink);
+}
+
+.crown,
+.crownShade,
+.trunk {
+  transition:
+    fill $iso-fade,
+    stroke $iso-fade;
+}
+
+.crown {
+  fill: var(--t-light);
+  stroke: var(--t-ink);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.crownShade {
+  fill: var(--t-dark);
+  stroke: none;
+}
+
+.trunk {
+  fill: var(--t-trunk);
+  stroke: none;
+}
+
+.treeShadow {
+  fill: var(--iso-ink);
+  fill-opacity: 0.06;
+}
+
+.dim .treeShadow {
+  fill-opacity: 0.03;
+}
