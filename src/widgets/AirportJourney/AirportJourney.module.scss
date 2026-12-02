@@ -6,6 +6,8 @@ $card-radius: 18px;
 $mobile-header-inset: 76px;
 $min-height: 680px;
 $panel-bleed: 24px;
+// Высота растворения нижнего края схемы на десктопе
+$scene-fade: 160px;
 
 // ===================
 // Каркас. Десктоп (от lg): один экран — схема на всю ширину, панель слева.
@@ -59,7 +61,10 @@ $panel-bleed: 24px;
   @include lg {
     inset: 0;
     height: auto;
-    background: linear-gradient(90deg, var(--iso-floor) 24%, color-mix(in srgb, var(--iso-floor) 75%, transparent) 33%, transparent 42%);
+    // Снизу схема растворяется в фоне следующей секции: лес за ВПП не обрезается краем экрана
+    background:
+      linear-gradient(to bottom, transparent calc(100% - #{$scene-fade}), var(--bg-primary)),
+      linear-gradient(90deg, var(--iso-floor) 24%, color-mix(in srgb, var(--iso-floor) 75%, transparent) 33%, transparent 42%);
   }
 }
 
