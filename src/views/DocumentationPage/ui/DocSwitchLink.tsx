@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '@/src/shared/lib/scroll';
 type DocSwitchLinkProps = ComponentProps<typeof Link>;
 
 /** Клик, который откроет ссылку в этой же вкладке (не новая вкладка, не скачивание и т. п.) */
-const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
+export const isPlainClick = (event: MouseEvent<HTMLAnchorElement>) =>
   !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 /**

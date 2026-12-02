@@ -10,6 +10,7 @@ import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
 import { DocSwitchLink } from './ui/DocSwitchLink';
+import { DocSystemTabs } from './ui/DocSystemTabs';
 import { RequestIcon, SchemeIcon } from './ui/ActionIcons';
 import cls from './Documentation.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
@@ -41,41 +42,28 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
     <ContactModalProvider>
       <article className={cls.page}>
         <Container maxWidth="xxl">
-          {/* Крошки и переключатель систем: колонки как у шапки, переключатель — над стопкой */}
-          <div className={cls.topbar}>
-            <Breadcrumbs
-              label={t('breadcrumbs.label')}
-              items={[
-                { label: t('breadcrumbs.home'), href: '/' },
-                { label: t('breadcrumbs.docs'), href: docsPath() },
-                { label: system.code },
-              ]}
-            />
-            <nav className={cls.switcher} aria-label={t('switcher')}>
-              <ul>
-                {DOC_SYSTEMS.map((item) => {
-                  const isCurrent = item === slug;
-                  return (
-                    <li key={item}>
-                      <DocSwitchLink
-                        href={docsPath(item)}
-                        className={classNames(cls.switcherLink, { [cls.switcherLinkActive]: isCurrent })}
-                        aria-current={isCurrent ? 'page' : undefined}
-                        title={systems[item].name}
-                      >
-                        <span>{systems[item].code}</span>
-                        <span className={cls.switcherCount}>{systems[item].documents.length}</span>
-                      </DocSwitchLink>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          </div>
+          <Breadcrumbs
+            label={t('breadcrumbs.label')}
+            items={[
+              { label: t('breadcrumbs.home'), href: '/' },
+              { label: t('breadcrumbs.docs'), href: docsPath() },
+              { label: system.code },
+            ]}
+          />
 
           <header className={cls.hero}>
             <div className={cls.heroMain}>
-              <p className={cls.kicker}>{t('kicker')}</p>
+              <DocSystemTabs
+                key={slug}
+                label={t('switcher')}
+                current={slug}
+                items={DOC_SYSTEMS.map((item) => ({
+                  slug: item,
+                  code: systems[item].code,
+                  name: systems[item].name,
+                  count: systems[item].documents.length,
+                }))}
+              />
               {/*
                 Название и описание у систем разной длины. Невидимые копии остальных систем лежат
                 в той же ячейке сетки, поэтому блок всегда высотой с самый длинный текст на любой
