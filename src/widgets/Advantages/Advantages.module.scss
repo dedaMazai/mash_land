@@ -61,16 +61,6 @@
   margin: 0;
 }
 
-.grove {
-  display: none;
-
-  @include lg {
-    display: block;
-    width: 150px;
-    margin-top: $spacing-16;
-  }
-}
-
 .list {
   display: flex;
   flex-direction: column;

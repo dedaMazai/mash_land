@@ -4,25 +4,6 @@
   background-color: var(--bg-primary);
 }
 
-.head {
-  position: relative;
-}
-
-// Рощица у правого края заголовка — только там, где рядом с ним есть место.
-// По высоте ровно от линии заголовка до низа названия: верхушки не пересекают линию
-.grove {
-  display: none;
-
-  @include md {
-    display: block;
-    position: absolute;
-    top: $spacing-6;
-    right: 0;
-    width: auto;
-    height: calc(100% - #{$spacing-6});
-  }
-}
-
 .grid {
   display: grid;
   grid-template-columns: 1fr;

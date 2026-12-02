@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
-import { Grove } from '@/src/shared/ui/Grove';
+import { TreeScatter, type ScatterTree } from '@/src/shared/ui/TreeScatter';
 import { Section } from '@/src/shared/ui/Section';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './Advantages.module.scss';
@@ -22,6 +22,13 @@ const ADVANTAGE_KEYS = [
  * Advantages - манифест: sticky-заголовок слева,
  * нумерованные тезисы с линиями-разделителями справа
  */
+
+/** Редкие деревья фоном — продолжение леса со схемы */
+const ADVANTAGE_TREES: readonly ScatterTree[] = [
+  { side: 'left', x: 52, y: '36%', kind: 'spruce', size: 1 },
+  { side: 'left', x: 30, y: '41%', kind: 'spruce', size: 0.7 },
+  { side: 'right', x: 46, y: '74%', kind: 'round', size: 0.85 },
+];
 interface AdvantagesProps {
   number: string;
 }
@@ -31,6 +38,7 @@ export function Advantages({ number }: AdvantagesProps) {
 
   return (
     <Section id="advantages" className={cls.advantages} padding="lg">
+      <TreeScatter trees={ADVANTAGE_TREES} />
       <Container maxWidth="xxxl">
         <div className={cls.layout}>
           <div className={cls.headerCol}>
@@ -46,7 +54,6 @@ export function Advantages({ number }: AdvantagesProps) {
                 <span className={cls.kicker}>{t('subtitle')}</span>
               </div>
               <h2 className={cls.title}>{t('title')}</h2>
-              <Grove variant="pair" className={cls.grove} />
             </motion.div>
           </div>
 

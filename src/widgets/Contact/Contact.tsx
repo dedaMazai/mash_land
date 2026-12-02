@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { InvisibleSmartCaptcha } from '@yandex/smart-captcha';
 import { Link } from '@/i18n/navigation';
 import { Container } from '@/src/shared/ui/Container';
+import { TreeScatter, type ScatterTree } from '@/src/shared/ui/TreeScatter';
 import { Heading, Text } from '@/src/shared/ui/Typography';
 import { Section } from '@/src/shared/ui/Section';
 import { Toast } from '@/src/shared/ui/Toast';
@@ -16,6 +17,12 @@ import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Contact.module.scss';
 
+
+/** Редкие деревья фоном — продолжение леса со схемы */
+const CONTACT_TREES: readonly ScatterTree[] = [
+  { side: 'left', x: 40, y: '82%', kind: 'spruce', size: 1 },
+  { side: 'left', x: 62, y: '87%', kind: 'round', size: 0.75 },
+];
 interface FormData {
   name: string;
   email: string;
@@ -305,6 +312,7 @@ const FIELD_ORDER: readonly FieldName[] = ['name', 'email', 'message', 'privacy'
 export function Contact({ defaultTopics = [] }: ContactProps) {
   return (
     <Section id="contact" className={cls.contact} padding="lg">
+      <TreeScatter trees={CONTACT_TREES} />
       <Container maxWidth="xxxl">
         <ContactPanel defaultTopics={defaultTopics} readTopicFromUrl />
       </Container>

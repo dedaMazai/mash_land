@@ -16,19 +16,9 @@
 }
 
 // Заголовок прилипает слева, пока листаются вопросы
-.aside {
+.heading {
   @include lg {
     position: sticky;
     top: calc($header-height + $spacing-8);
-  }
-}
-
-.grove {
-  display: none;
-
-  @include lg {
-    display: block;
-    width: 190px;
-    margin-top: $spacing-12;
   }
 }

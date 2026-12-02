@@ -6,7 +6,7 @@ import { Container } from '@/src/shared/ui/Container';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { AnimatedNumber } from '@/src/shared/ui/AnimatedNumber';
-import { Grove } from '@/src/shared/ui/Grove';
+import { TreeScatter, type ScatterTree } from '@/src/shared/ui/TreeScatter';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import cls from './About.module.scss';
 
@@ -18,6 +18,14 @@ const STATS = [
   { key: 'support', value: 24, suffix: '/7' },
 ] as const;
 
+
+/** Редкие деревья фоном — продолжение леса со схемы */
+const ABOUT_TREES: readonly ScatterTree[] = [
+  { side: 'right', x: 380, y: '196px', kind: 'spruce', size: 0.9 },
+  { side: 'right', x: 214, y: '178px', kind: 'spruce', size: 1.1 },
+  { side: 'right', x: 186, y: '204px', kind: 'round', size: 0.85 },
+  { side: 'left', x: 46, y: '64%', kind: 'spruce', size: 0.85 },
+];
 interface AboutProps {
   number: string;
 }
@@ -32,11 +40,9 @@ export function About({ number }: AboutProps) {
 
   return (
     <Section id="about" className={cls.about} padding="lg">
+      <TreeScatter trees={ABOUT_TREES} />
       <Container maxWidth="xxxl">
-        <div className={cls.head}>
-          <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
-          <Grove variant="wide" className={cls.grove} />
-        </div>
+        <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />
 
         <div className={cls.grid}>
           <motion.p

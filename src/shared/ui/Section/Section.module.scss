@@ -2,6 +2,8 @@
 
 .section {
   position: relative;
+  // Свой контекст наложения: фоновые слои с z-index: -1 (деревья) лягут над фоном секции, но под контентом
+  isolation: isolate;
   width: 100%;
   max-width: 100vw;
   overflow-x: hidden;
