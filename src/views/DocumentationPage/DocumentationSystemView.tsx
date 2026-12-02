@@ -12,6 +12,7 @@ import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
 import { RequestIcon, SchemeIcon } from './ui/ActionIcons';
 import cls from './Documentation.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocumentationSystemViewProps {
   locale: string;
@@ -200,12 +201,12 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
 
               <nav className={cls.pager} aria-label={t('pager.label')}>
                 <Link href={docsPath(prev.slug)} className={cls.pagerLink}>
-                  <span className={cls.pagerDir}><span className={classNames(cls.arrow, {}, [cls.arrowPrev])} aria-hidden="true">←</span> {t('pager.prev')}</span>
+                  <span className={cls.pagerDir}><ArrowGlyph dir="prev" /> {t('pager.prev')}</span>
                   <span className={cls.pagerCode}>{prev.code}</span>
                   <span className={cls.pagerName}>{prev.name}</span>
                 </Link>
                 <Link href={docsPath(next.slug)} className={classNames(cls.pagerLink, {}, [cls.pagerNext])}>
-                  <span className={cls.pagerDir}>{t('pager.next')} <span className={cls.arrow} aria-hidden="true">→</span></span>
+                  <span className={cls.pagerDir}>{t('pager.next')} <ArrowGlyph /></span>
                   <span className={cls.pagerCode}>{next.code}</span>
                   <span className={cls.pagerName}>{next.name}</span>
                 </Link>

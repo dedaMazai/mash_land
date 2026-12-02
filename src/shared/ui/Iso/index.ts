@@ -7,7 +7,6 @@ export {
   IsoGroup,
   IsoLabel,
   IsoLine,
-  IsoTag,
   Panel,
   Plate,
   Prism,
@@ -22,12 +21,13 @@ export type {
   IsoGroupProps,
   IsoLabelProps,
   IsoLineProps,
-  IsoTagProps,
   IsoTone,
   PanelProps,
   PlateProps,
   PrismProps,
   WallProps,
 } from './IsoShapes';
+export { IsoTag } from './IsoTag';
+export type { IsoTagProps } from './IsoTag';
 export { Beacon, Beads, Mover, Pulse, dwellCurve } from './IsoMotion';
 export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, PulseProps } from './IsoMotion';

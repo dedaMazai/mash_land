@@ -1,0 +1,33 @@
+@use '@/src/app/styles/variables' as *;
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.next {
+  transform-origin: right center;
+}
+
+.prev {
+  transform-origin: left center;
+}
+
+.down {
+  transform-origin: center bottom;
+}
+
+// Реагирует на наведение на ссылку или кнопку, внутри которой стоит
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(a, button, [role='button']):hover .next {
+    transform: translateX(4px) scaleX(0.8);
+  }
+
+  :where(a, button, [role='button']):hover .prev {
+    transform: translateX(-4px) scaleX(0.8);
+  }
+
+  :where(a, button, [role='button']):hover .down {
+    transform: translateY(3px) scaleY(0.8);
+  }
+}

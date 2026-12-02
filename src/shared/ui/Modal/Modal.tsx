@@ -40,7 +40,9 @@ export function Modal({ open, onClose, label, closeLabel, children, className }:
     if (!open) return undefined;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const root = document.documentElement;
-    const overflow = root.style.overflow;
+    const { overflow, scrollbarGutter } = root.style;
+    // Место под полосу прокрутки сохраняется — страница под окном не «прыгает» вбок
+    root.style.scrollbarGutter = 'stable';
     root.style.overflow = 'hidden';
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') onCloseRef.current();
@@ -52,6 +54,7 @@ export function Modal({ open, onClose, label, closeLabel, children, className }:
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKey);
       root.style.overflow = overflow;
+      root.style.scrollbarGutter = scrollbarGutter;
       previous?.focus({ preventScroll: true });
     };
   }, [open]);

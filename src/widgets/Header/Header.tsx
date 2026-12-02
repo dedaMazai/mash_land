@@ -14,6 +14,7 @@ import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { scrollToSection, splitHref, useActiveSection } from '@/src/shared/lib/scroll';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Header.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 type NavKey = 'products' | 'about' | 'documents' | 'faq' | 'contact';
 
@@ -248,7 +249,7 @@ export function Header() {
                   onNavigate={closeMobileMenu}
                 >
                   {t('submitRequest')}
-                  <span aria-hidden="true">→</span>
+                  <ArrowGlyph />
                 </AnchorLink>
               </div>
             </nav>

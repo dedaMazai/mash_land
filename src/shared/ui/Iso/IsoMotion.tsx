@@ -208,6 +208,8 @@ export interface MoverProps {
    * объект не «выскакивает» и не «упирается» в край маршрута
    */
   fade?: number | { in: number; out: number };
+  /** Рисовать на земле под точкой маршрута (z = 0) — тень, синхронная с объектом на том же пути */
+  ground?: boolean;
   /** Модель рисуется в мировом начале координат с учётом позы */
   children: (pose: MoverPose) => ReactNode;
 }
@@ -224,7 +226,7 @@ function poseFromHeading(heading: number): MoverPose {
  * точное перемещение). Поза (ось движения) меняется только на поворотах,
  * поэтому React перерисовывает модель редко.
  */
-export function Mover({ path, duration, active = true, offset = 0, yoyo = false, dwell = 0, fade, children }: MoverProps) {
+export function Mover({ path, duration, active = true, offset = 0, yoyo = false, dwell = 0, fade, ground = false, children }: MoverProps) {
   const reduced = useReducedMotion();
   const world = useMemo(() => createWorldPath(path), [path]);
   const ref = useRef<SVGGElement>(null);
@@ -254,7 +256,7 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
     if (!el) return;
     const { t, reverse } = progressAt(time);
     const sample = sampleWorldPath(world, t);
-    const [px, py] = project(sample.point[0], sample.point[1], sample.point[2]);
+    const [px, py] = project(sample.point[0], sample.point[1], ground ? 0 : sample.point[2]);
     el.setAttribute('transform', `translate(${round2(px)} ${round2(py)})`);
     if (fadeIn > 0 || fadeOut > 0) el.setAttribute('opacity', String(round2(opacityAt((time / duration + offset) % 1))));
     const next = poseFromHeading(reverse ? sample.heading + Math.PI : sample.heading);
@@ -265,7 +267,7 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
     }
   }, active && !reduced);
 
-  const [sx, sy] = project(first.point[0], first.point[1], first.point[2]);
+  const [sx, sy] = project(first.point[0], first.point[1], ground ? 0 : first.point[2]);
 
   return (
     <g

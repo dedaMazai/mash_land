@@ -205,9 +205,14 @@
   background-color: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: $radius-lg;
-  padding: $spacing-8;
+  // На телефоне карточка уже экрана — поля внутри скромнее, чтобы чипы тем не ломались в две строки
+  padding: $spacing-6 $spacing-5;
   position: relative;
   overflow: hidden;
+
+  @include md {
+    padding: $spacing-8;
+  }
 
   @include lg {
     padding: $spacing-10;
@@ -380,6 +385,12 @@
   column-gap: 0.3em;
   font-size: $font-size-sm;
   line-height: 1.5;
+}
+
+// Ссылка на согласие остаётся рядом с «Даю» и переносится внутри себя, а не уезжает под чекбокс
+.checkboxRow > .privacyLink {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .checkboxLabel {

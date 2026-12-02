@@ -9,6 +9,7 @@ import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import { PRODUCTS, type Product, type ProductId } from '../model/zones';
 import { toStrings } from '../lib/useJourneyLabels';
 import cls from '../AirportJourney.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface Metric {
   value: string;
@@ -71,9 +72,7 @@ export function MapPanel({ hovered, onHover, onSelect }: MapPanelProps) {
             >
               <span className={cls.legendNum}>{pad(i + 1)}</span>
               <span className={cls.legendName}>{t(`zones.${product.id}.short`)}</span>
-              <span className={cls.legendArrow} aria-hidden="true">
-                →
-              </span>
+              <ArrowGlyph className={cls.legendArrow} />
             </button>
           </li>
         ))}
@@ -106,7 +105,7 @@ export function ProductCard({ product, number, total, prev, next, onBack, onSele
     <article className={cls.card} aria-labelledby={`zone-${product.id}-title`}>
       <header className={cls.cardHead}>
         <button type="button" className={cls.backButton} onClick={onBack}>
-          <span aria-hidden="true">←</span>
+          <ArrowGlyph dir="prev" />
           {tj('nav.back')}
         </button>
         <span className={cls.cardCounter}>{`${pad(number)} / ${pad(total)}`}</span>
@@ -153,7 +152,7 @@ export function ProductCard({ product, number, total, prev, next, onBack, onSele
           {product.docs && (
             <Link className={cls.docsLink} href={product.docs}>
               {tj('docs')}
-              <span aria-hidden="true">→</span>
+              <ArrowGlyph />
             </Link>
           )}
         </div>
@@ -161,11 +160,11 @@ export function ProductCard({ product, number, total, prev, next, onBack, onSele
 
       <nav className={cls.cardNav} aria-label={tj('nav.label')}>
         <button type="button" className={cls.navButton} onClick={() => onSelect(prev.id)}>
-          <span className={cls.navDir}>← {tj('nav.prev')}</span>
+          <span className={cls.navDir}><ArrowGlyph dir="prev" /> {tj('nav.prev')}</span>
           <span className={cls.navName}>{tj(`zones.${prev.id}.short`)}</span>
         </button>
         <button type="button" className={classNames(cls.navButton, cls.navButtonNext)} onClick={() => onSelect(next.id)}>
-          <span className={cls.navDir}>{tj('nav.next')} →</span>
+          <span className={cls.navDir}>{tj('nav.next')} <ArrowGlyph /></span>
           <span className={cls.navName}>{tj(`zones.${next.id}.short`)}</span>
         </button>
       </nav>

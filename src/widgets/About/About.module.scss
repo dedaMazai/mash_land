@@ -73,6 +73,8 @@
 .stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  // Отступ от списка выше: иначе последняя строка пункта упирается в линию
+  margin-top: $spacing-10;
   border-top: 1px solid var(--border);
 
   @include lg {

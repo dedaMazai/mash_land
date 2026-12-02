@@ -1,9 +1,9 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { ContactRequestLink, type ContactTopic } from '@/src/widgets/Contact';
-import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { DocEntry } from '../content/types';
 import cls from '../Documentation.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocItemProps {
   doc: DocEntry;
@@ -60,7 +60,7 @@ export const DocItem: FC<DocItemProps> = ({ doc, number, topic, defaultOpen = fa
         </span>
         {doc.file ? (
           <a href={doc.file} className={cls.fileAction} download>
-            {t('download')} <span className={classNames(cls.arrow, {}, [cls.arrowDown])} aria-hidden="true">↓</span>
+            {t('download')} <ArrowGlyph dir="down" />
           </a>
         ) : (
           <ContactRequestLink
@@ -69,7 +69,7 @@ export const DocItem: FC<DocItemProps> = ({ doc, number, topic, defaultOpen = fa
             className={cls.fileAction}
             aria-label={t('requestAria', { title: doc.title })}
           >
-            {t('request')} <span className={cls.arrow} aria-hidden="true">→</span>
+            {t('request')} <ArrowGlyph />
           </ContactRequestLink>
         )}
       </div>

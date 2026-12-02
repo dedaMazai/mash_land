@@ -9,6 +9,7 @@ import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
 import { DOCS_PATH, docsPath, isDocSystem, type DocSystemSlug } from '@/src/shared/config';
 import cls from './Documents.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocumentEntry {
   code: string;
@@ -59,7 +60,7 @@ export function Documents({ number }: DocumentsProps) {
                 <span className={cls.docs}>{item.docs}</span>
                 <span className={cls.open}>
                   {t('open')}
-                  <span aria-hidden="true">→</span>
+                  <ArrowGlyph />
                 </span>
               </Link>
             </motion.li>
@@ -69,12 +70,16 @@ export function Documents({ number }: DocumentsProps) {
         <div className={cls.footer}>
           <Link className={cls.procurement} href={`${DOCS_PATH}#procurement`}>
             <span className={cls.procurementLabel}>{t('procurement')}</span>
-            <span>{t('procurementText')}</span>
-            <span aria-hidden="true">→</span>
+            {/* Стрелка привязана к последнему слову и не уезжает на отдельную строку */}
+            <span>
+              {t('procurementText')}
+              {'\u00a0'}
+              <ArrowGlyph />
+            </span>
           </Link>
           <Link className={cls.all} href={DOCS_PATH}>
             {t('all')}
-            <span aria-hidden="true">→</span>
+            <ArrowGlyph />
           </Link>
         </div>
       </Container>

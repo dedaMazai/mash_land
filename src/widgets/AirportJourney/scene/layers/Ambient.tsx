@@ -14,6 +14,8 @@ const CLIMB_END_Z = 340;
 /** Стоянка на пороге перед разбегом; в конце пути стоянки нет — борт уже растворился */
 const TAKEOFF_DWELL = [0.16, 0] as const;
 const TAKEOFF_FADE = { in: 0.04, out: 0.16 } as const;
+/** Тень тает с момента отрыва (≈ середина периода): чем выше борт, тем она бледнее */
+const SHADOW_FADE = { in: 0.04, out: 0.5 } as const;
 /** Машины проявляются при въезде на дорогу и гаснут на выезде, а не обрываются */
 const ROAD_FADE = 0.06;
 const RUNWAY_START_X = RUNWAY.x + 70;
@@ -25,7 +27,6 @@ const TAKEOFF_PATH: Vec3[] = [
   [LIFT_OFF_X, RUNWAY_CENTER_Y, 0],
   [CLIMB_END_X, RUNWAY_CENTER_Y, CLIMB_END_Z],
 ];
-const TAKEOFF_SHADOW: Vec3[] = TAKEOFF_PATH.map(([x, y]) => [x, y, 0]);
 
 const LANE_A = ROAD.y + 11;
 const LANE_B = ROAD.y + ROAD.d - 11;
@@ -62,7 +63,7 @@ export function RoadTraffic() {
 export function Takeoff() {
   return (
     <g aria-hidden="true">
-      <Mover path={TAKEOFF_SHADOW} duration={TAKEOFF_DURATION} dwell={TAKEOFF_DWELL} fade={TAKEOFF_FADE}>
+      <Mover path={TAKEOFF_PATH} duration={TAKEOFF_DURATION} dwell={TAKEOFF_DWELL} fade={SHADOW_FADE} ground>
         {(pose: MoverPose) => <AircraftShadow pose={pose} />}
       </Mover>
       <Mover path={TAKEOFF_PATH} duration={TAKEOFF_DURATION} dwell={TAKEOFF_DWELL} fade={TAKEOFF_FADE}>

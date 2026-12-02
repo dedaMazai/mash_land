@@ -10,6 +10,7 @@ import { LegalRichText } from './LegalRichText';
 import { LegalToc, type LegalTocItem } from './LegalToc';
 import { PrintButton } from './PrintButton';
 import cls from './LegalDocument.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface LegalDocumentProps {
   document: LegalDocumentContent;
@@ -157,7 +158,7 @@ export const LegalDocument: FC<LegalDocumentProps> = (props) => {
             <footer className={cls.docFooter}>
               {related && (
                 <Link href={related.href} className={cls.relatedLink}>
-                  {related.label} <span aria-hidden="true">→</span>
+                  {related.label} <ArrowGlyph />
                 </Link>
               )}
               <a href="#document-top" className={cls.backToTop}>

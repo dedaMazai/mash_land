@@ -184,6 +184,15 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
   flex-wrap: wrap;
   gap: $spacing-3;
   margin-top: $spacing-8;
+
+  // На телефоне кнопки одной ширины во всю колонку, а не «лесенкой»
+  > * {
+    flex: 1 1 100%;
+
+    @include sm {
+      flex: 0 0 auto;
+    }
+  }
 }
 
 .heroArt {
@@ -596,47 +605,6 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
   @include focus-visible;
 }
 
-// ========================
-// Стрелки в кнопках и карточках: при наведении стрелка «тянется» по направлению —
-// смещается и сжимается по ширине с мягкой пружиной, при уходе возвращается
-// ========================
-.arrow {
-  display: inline-block;
-  transform-origin: right center;
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.arrowPrev {
-  transform-origin: left center;
-}
-
-.arrowDown {
-  transform-origin: center bottom;
-}
-
-@mixin arrow-hover {
-  @media (prefers-reduced-motion: no-preference) {
-    @include hover {
-      .arrow {
-        transform: translateX(4px) scaleX(0.8);
-      }
-
-      .arrowPrev {
-        transform: translateX(-4px) scaleX(0.8);
-      }
-
-      .arrowDown {
-        transform: translateY(3px) scaleY(0.8);
-      }
-    }
-  }
-}
-
-.fileAction,
-.pagerLink,
-.systemCard {
-  @include arrow-hover;
-}
 
 // ========================
 // Modules (functional overview)

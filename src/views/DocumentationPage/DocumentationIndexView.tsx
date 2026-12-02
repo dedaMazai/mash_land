@@ -10,6 +10,7 @@ import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
 import cls from './Documentation.module.scss';
+import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocumentationIndexViewProps {
   locale: string;
@@ -90,7 +91,7 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
                         {rest > 0 && <span className={cls.systemMore}>+{rest}</span>}
                       </span>
                       <span className={cls.systemOpen}>
-                        {t('openSystem')} <span className={cls.arrow} aria-hidden="true">→</span>
+                        {t('openSystem')} <ArrowGlyph />
                       </span>
                     </Link>
                   </li>

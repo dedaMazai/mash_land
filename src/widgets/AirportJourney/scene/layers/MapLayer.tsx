@@ -1,7 +1,8 @@
 'use client';
 
-import type { CSSProperties, KeyboardEvent } from 'react';
+import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
+import { useFitText } from '@/src/shared/lib/hooks';
 import { prism, project, round2 } from '@/src/shared/lib/iso';
 import { PRODUCTS, type Product, type ProductId } from '../../model/zones';
 import { Layer } from './common';
@@ -19,7 +20,8 @@ interface MapLayerProps {
 const PIN_R = 17;
 const LABEL_H = 30;
 const LABEL_PAD = 10;
-const CHAR_W = 7.6;
+/** Оценка ширины символа до замера (с запасом под кириллицу) */
+const CHAR_W = 8.4;
 /** Невидимая зона касания вокруг кружка: на телефоне метка ~24px, палец промахивается */
 const PIN_HIT_R = 26;
 
@@ -108,19 +110,32 @@ interface PinGraphicProps {
 function PinGraphic({ product, index, name }: PinGraphicProps) {
   const [px, py] = project(product.pin[0], product.pin[1], product.pin[2]);
   const labelW = name.length * CHAR_W + LABEL_PAD * 2;
+  const textX = px + PIN_R * 1.4 + LABEL_PAD / 2;
+  const labelX = px + PIN_R * 0.4;
+  const nameRef = useRef<SVGTextElement>(null);
+  const labelRef = useRef<SVGRectElement>(null);
+
+  // Плашка заканчивается ровно в LABEL_PAD после текста — без «упора» на длинных названиях
+  useFitText(
+    nameRef,
+    (length) => labelRef.current?.setAttribute('width', String(round2(textX + length + LABEL_PAD - labelX))),
+    [name, px],
+  );
+
   return (
     <>
       <circle className={cls.pinHit} cx={round2(px)} cy={round2(py)} r={PIN_HIT_R} />
       <line className={cls.pinStem} x1={round2(px)} y1={round2(py)} x2={round2(px)} y2={round2(py + PIN_R * 1.6)} />
       <rect
+        ref={labelRef}
         className={cls.pinLabel}
-        x={round2(px + PIN_R * 0.4)}
+        x={round2(labelX)}
         y={round2(py - LABEL_H / 2)}
         width={round2(labelW + PIN_R)}
         height={LABEL_H}
         rx={LABEL_H / 2}
       />
-      <text className={cls.pinName} x={round2(px + PIN_R * 1.4 + LABEL_PAD / 2)} y={round2(py + 4.5)}>
+      <text ref={nameRef} className={cls.pinName} x={round2(textX)} y={round2(py + 4.5)}>
         {name}
       </text>
       <circle className={cls.pinDot} cx={round2(px)} cy={round2(py)} r={PIN_R} />

@@ -87,7 +87,13 @@
 .navList {
   display: flex;
   align-items: center;
-  gap: $spacing-8;
+  // На 1024–1279 меню, переключатели и кнопка заявки делят строку — промежутки уже
+  gap: $spacing-5;
+
+  @include xl {
+    gap: $spacing-8;
+  }
+
   list-style: none;
   margin: 0;
   padding: 0;
@@ -100,6 +106,7 @@
 .navLink {
   position: relative;
   @include mono-label;
+  white-space: nowrap;
   color: var(--text-secondary);
   text-decoration: none;
   padding: $spacing-2 0;
@@ -167,7 +174,7 @@
 }
 
 .ctaButton {
-  // Custom styles if needed
+  white-space: nowrap;
 }
 
 // Mobile Menu Button
