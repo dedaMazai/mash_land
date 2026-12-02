@@ -107,6 +107,17 @@ export function InformingInterior({ active, labels }: { active: boolean; labels:
       {PAX_ROUTES.map((route, i) => (
         <Beads key={i} route={route} count={3} speed={28} size={3.6} tone="paper" active={active} track={false} phase={i * 0.4} />
       ))}
+    </Layer>
+  );
+}
+
+/**
+ * Бирка «обновление» над табло. Интерьер рисуется под поднятой кровлей, и на узких экранах
+ * кровля закрывала бирку — поэтому она отдельным слоем поверх зданий.
+ */
+export function InformingTag({ active, labels }: { active: boolean; labels: SceneLabels }) {
+  return (
+    <Layer active={active}>
       <Rise delay={0.8}>
         <IsoTag at={[BOARDS[1].x1, BOARDS[1].y, SLICE_Z + BOARD_H]} tone="signal" lift={12}>
           {labels.informing.update}
@@ -178,6 +189,7 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
         ]}
         duration={16}
         active={active}
+        fade={0.05}
       >
         {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={6} d={TIMELINE.d + 6} h={12} r={3} tone="signal" hatch={false} />}
       </Mover>

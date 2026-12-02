@@ -579,7 +579,8 @@
       },
       "rosa": {
         "event": "Сложные метеоусловия",
-        "checklist": "ЧЕК-ЛИСТ"
+        "checklist": "ЧЕК-ЛИСТ",
+        "tag": "РОСА"
       },
       "parking": {
         "free": "Свободно",
@@ -595,7 +596,15 @@
           "MS PROJECT"
         ]
       },
-      "openDepartment": "Открыть отделение"
+      "openDepartment": "Открыть отделение",
+      "buildings": {
+        "terminal": "ТЕРМИНАЛ",
+        "gates": "ВЫХОДЫ 11 — 13",
+        "hub": "ХАБ AODB",
+        "atc": "КДП",
+        "hangar": "АНГАР · ТОиР",
+        "forecastYard": "ИИ · ПРОГНОЗ"
+      }
     },
     "nav": {
       "label": "Соседние отделения",

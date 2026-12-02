@@ -77,9 +77,15 @@ export function MapLayer({ active, hovered, names, ariaOpen, onHover, onSelect }
         </g>
       ))}
 
-      {/* Наведённая метка поверх соседних — копия без обработки событий */}
+      {/* Наведённая метка поверх соседних — копия без обработки событий.
+          key по метке: при каждом наведении копия монтируется заново и «вспухает» (pinPop) */}
       {hoveredIndex >= 0 && (
-        <g className={classNames(cls.pin, cls.pinOn, cls.pinGhost)} style={pinOrigin(PRODUCTS[hoveredIndex])} aria-hidden="true">
+        <g
+          key={PRODUCTS[hoveredIndex].id}
+          className={classNames(cls.pin, cls.pinOn, cls.pinGhost)}
+          style={pinOrigin(PRODUCTS[hoveredIndex])}
+          aria-hidden="true"
+        >
           <PinGraphic product={PRODUCTS[hoveredIndex]} index={hoveredIndex} name={names[PRODUCTS[hoveredIndex].id]} />
         </g>
       )}

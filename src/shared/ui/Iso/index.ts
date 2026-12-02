@@ -29,5 +29,5 @@ export type {
   PrismProps,
   WallProps,
 } from './IsoShapes';
-export { Beacon, Beads, Mover, Pulse } from './IsoMotion';
+export { Beacon, Beads, Mover, Pulse, dwellCurve } from './IsoMotion';
 export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, PulseProps } from './IsoMotion';

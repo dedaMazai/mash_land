@@ -27,6 +27,8 @@ export const PARKING_SPOT = { w: 34, d: 56, gap: 6 } as const;
 export const PARKING_ROWS = [PARKING.y + 12, PARKING.y + PARKING.d - 12 - PARKING_SPOT.d] as const;
 export const PARKING_COLS = 8;
 export const PARKING_GATE: Vec3 = [PARKING.x + PARKING.w - 30, PARKING.y + PARKING.d + 8, 0];
+/** Место напротив ворот не размечено: через него машины проезжают с въезда в проход */
+export const PARKING_ENTRY_SPOT = { row: 1, col: PARKING_COLS - 1 } as const;
 
 export const OFFICE: Box = { x: 1040, y: 60, w: 110, d: 100, h: 0 };
 export const OFFICE_FLOORS = 5;

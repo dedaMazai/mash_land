@@ -6,6 +6,7 @@ import {
   DRIVEWAY,
   PARKING,
   PARKING_COLS,
+  PARKING_ENTRY_SPOT,
   PARKING_ROWS,
   PARKING_SPOT,
   ROAD,
@@ -115,19 +116,22 @@ export function Ground({ dimAirfield, dimApron, dimParking, dimRoad, dimForecast
       <IsoGroup dim={dimParking}>
         <Plate x={PARKING.x} y={PARKING.y} w={PARKING.w} d={PARKING.d} r={6} tone="asphalt" />
         <Plate x={DRIVEWAY.x} y={DRIVEWAY.y} w={DRIVEWAY.w} d={DRIVEWAY.d} tone="asphalt" ink="hair" />
-        {PARKING_ROWS.map((rowY) =>
-          Array.from({ length: PARKING_COLS }, (_, col) => (
-            <Plate
-              key={`${rowY}-${col}`}
-              x={PARKING.x + 14 + col * (PARKING_SPOT.w + PARKING_SPOT.gap)}
-              y={rowY}
-              w={PARKING_SPOT.w}
-              d={PARKING_SPOT.d}
-              tone="asphalt"
-              ink="hair"
-              dashed
-            />
-          )),
+        {PARKING_ROWS.map((rowY, row) =>
+          Array.from({ length: PARKING_COLS }, (_, col) => {
+            if (row === PARKING_ENTRY_SPOT.row && col === PARKING_ENTRY_SPOT.col) return null;
+            return (
+              <Plate
+                key={`${rowY}-${col}`}
+                x={PARKING.x + 14 + col * (PARKING_SPOT.w + PARKING_SPOT.gap)}
+                y={rowY}
+                w={PARKING_SPOT.w}
+                d={PARKING_SPOT.d}
+                tone="asphalt"
+                ink="hair"
+                dashed
+              />
+            );
+          }),
         )}
       </IsoGroup>
     </g>

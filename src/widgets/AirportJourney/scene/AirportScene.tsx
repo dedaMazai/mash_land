@@ -14,7 +14,7 @@ import { Hangar, Hub, JetBridges, Office, Terminal, Tower } from './parts/Buildi
 import { Ground } from './parts/Ground';
 import { RoadTraffic, Takeoff } from './layers/Ambient';
 import { AodbLayer, CoreonCrew, CoreonLayer, RmsLayer, ServiceVehicles } from './layers/ApronLayers';
-import { InformingInterior, TwinLayer } from './layers/TerminalLayers';
+import { InformingInterior, InformingTag, TwinLayer } from './layers/TerminalLayers';
 import {
   ErpLayer,
   ForecastLayer,
@@ -116,7 +116,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
 
         {/* Ряд зданий (в зонах landside — «рентген», чтобы не заслонять парковку и офис) */}
         <IsoGroup ghost={xray}>
-          <Hub dim={dim('hub')} />
+          <Hub dim={dim('hub')} label={labels.buildings.hub} />
           <IsoGroup dim={dim('forecast')}>
             <ForecastLayer active={id === 'forecast'} labels={labels} />
           </IsoGroup>
@@ -124,8 +124,10 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
             dim={dim('terminal')}
             roofLifted={id === 'informing'}
             interior={<InformingInterior active={id === 'informing'} labels={labels} />}
+            name={labels.buildings.terminal}
+            gates={labels.buildings.gates}
           />
-          <Tower dim={dim('tower')} />
+          <Tower dim={dim('tower')} label={labels.buildings.atc} />
 
           {/* Перрон */}
           <JetBridges dim={dim('terminal')} />
@@ -136,7 +138,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
               </Placed>
             ))}
           </IsoGroup>
-          <Hangar dim={dim('hangar')} />
+          <Hangar dim={dim('hangar')} label={labels.buildings.hangar} />
         </IsoGroup>
         {/* Наземные метки зон — до техники и самолётов: те проезжают поверх */}
         <CoreonCrew active={id === 'coreon'} />
@@ -152,6 +154,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
         </IsoGroup>
 
         {/* Надстройки зон */}
+        <InformingTag active={id === 'informing'} labels={labels} />
         <AodbLayer active={id === 'aodb'} labels={labels} />
         <RmsLayer active={id === 'rms'} labels={labels} />
         <CoreonLayer active={id === 'coreon'} labels={labels} />

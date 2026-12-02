@@ -579,7 +579,8 @@
       },
       "rosa": {
         "event": "Adverse weather",
-        "checklist": "CHECKLIST"
+        "checklist": "CHECKLIST",
+        "tag": "ROSA"
       },
       "parking": {
         "free": "Free",
@@ -595,7 +596,15 @@
           "MS PROJECT"
         ]
       },
-      "openDepartment": "Open department"
+      "openDepartment": "Open department",
+      "buildings": {
+        "terminal": "TERMINAL",
+        "gates": "GATES 11 — 13",
+        "hub": "AODB HUB",
+        "atc": "ATC",
+        "hangar": "HANGAR · MRO",
+        "forecastYard": "AI · FORECAST"
+      }
     },
     "nav": {
       "label": "Neighbouring departments",

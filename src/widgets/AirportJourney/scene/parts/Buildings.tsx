@@ -44,7 +44,7 @@ function mullions(x0: number, x1: number, y: number, z0: number, z1: number) {
 // Дата-хаб / ситуационный центр (AODB)
 // ===================
 
-export function Hub({ dim }: { dim: boolean }) {
+export function Hub({ dim, label }: { dim: boolean; label: string }) {
   const { x, y, w, d, h } = HUB;
   return (
     <IsoGroup dim={dim}>
@@ -52,7 +52,7 @@ export function Hub({ dim }: { dim: boolean }) {
       <Wall from={[x + 8, y + d]} to={[x + w - 8, y + d]} z={14} h={14} tone="glass" ink="hair" />
       {/* Подпись внутри стеклянной ленты: базовая линия чуть ниже её середины */}
       <IsoLabel at={[x + 16, y + d, 18]} face="left" size={7} surface="glass">
-        AODB HUB
+        {label}
       </IsoLabel>
       {/* Оборудование на кровле */}
       <Prism x={x + 14} y={y + 16} w={24} d={18} z={h} h={10} r={2} tone="paper" ink="hair" />
@@ -80,9 +80,12 @@ interface TerminalProps {
   roofLifted: boolean;
   /** Слой интерьера, рисуется между стенами и кровлей */
   interior?: ReactNode;
+  /** Надпись на кровле и подпись выходов над остеклением */
+  name: string;
+  gates: string;
 }
 
-export function Terminal({ dim, roofLifted, interior }: TerminalProps) {
+export function Terminal({ dim, roofLifted, interior, name, gates }: TerminalProps) {
   const { x, y, w, d, h } = TERMINAL;
   const glassZ0 = 8;
   const glassZ1 = 34;
@@ -93,7 +96,7 @@ export function Terminal({ dim, roofLifted, interior }: TerminalProps) {
       {mullions(x + 12, x + w - 12, y + d, glassZ0, glassZ1)}
       <Wall from={[x + w, y + d - 10]} to={[x + w, y + 10]} z={glassZ0} h={glassZ1 - glassZ0} tone="glass" face="right" ink="hair" />
       <IsoLabel at={[x + 18, y + d, glassZ1 + 3]} face="left" size={6}>
-        GATES 11 — 13
+        {gates}
       </IsoLabel>
 
       {interior}
@@ -104,7 +107,7 @@ export function Terminal({ dim, roofLifted, interior }: TerminalProps) {
           <Plate key={i} x={x + 40 + i * 110} y={y + 30} z={h + TERMINAL_ROOF_H} w={70} d={60} r={3} tone="glass" ink="hair" />
         ))}
         <IsoLabel at={[x + 30, y + d - 4, h + TERMINAL_ROOF_H]} face="top" size={16}>
-          TERMINAL
+          {name}
         </IsoLabel>
       </g>
     </IsoGroup>
@@ -140,7 +143,7 @@ export function JetBridges({ dim }: { dim: boolean }) {
 // КДП (диспетчерская вышка)
 // ===================
 
-export function Tower({ dim }: { dim: boolean }) {
+export function Tower({ dim, label }: { dim: boolean; label: string }) {
   const { x, y, w, d, h, cabH } = TOWER;
   const cx = x + w / 2;
   const cy = y + d / 2;
@@ -164,7 +167,7 @@ export function Tower({ dim }: { dim: boolean }) {
       />
       <Beacon at={[cx, cy, h + 36 + cabH]} tone="signal" period={1.2} />
       <IsoLabel at={[cx, y + d, 26]} face="left" size={7} anchor="middle">
-        ATC
+        {label}
       </IsoLabel>
     </IsoGroup>
   );
@@ -174,7 +177,7 @@ export function Tower({ dim }: { dim: boolean }) {
 // Ангар
 // ===================
 
-export function Hangar({ dim }: { dim: boolean }) {
+export function Hangar({ dim, label }: { dim: boolean; label: string }) {
   const { x, y, w, d, h } = HANGAR;
   return (
     <IsoGroup dim={dim}>
@@ -194,7 +197,7 @@ export function Hangar({ dim }: { dim: boolean }) {
       ))}
       {/* Подпись в полосе между воротами (36) и карнизом (46): базовая линия с запасом снизу */}
       <IsoLabel at={[x + 20, y + d, 38.5]} face="left" size={7}>
-        HANGAR · MRO
+        {label}
       </IsoLabel>
     </IsoGroup>
   );

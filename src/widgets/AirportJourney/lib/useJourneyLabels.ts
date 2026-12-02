@@ -38,9 +38,17 @@ export function useSceneLabels(): SceneLabels {
       twin: { horizon: t('twin.horizon'), flows: t('twin.flows'), months: toStrings(t.raw('twin.months')) },
       forecast: { forecast: t('forecast.forecast'), fact: t('forecast.fact'), accuracy: t('forecast.accuracy') },
       gis: { birds: t('gis.birds'), layer: t('gis.layer') },
-      rosa: { event: t('rosa.event'), checklist: t('rosa.checklist') },
+      rosa: { event: t('rosa.event'), checklist: t('rosa.checklist'), tag: t('rosa.tag') },
       parking: { free: t('parking.free'), plate: t('parking.plate'), violation: t('parking.violation') },
       erp: { floors: toStrings(t.raw('erp.floors')) },
+      buildings: {
+        terminal: t('buildings.terminal'),
+        gates: t('buildings.gates'),
+        hub: t('buildings.hub'),
+        atc: t('buildings.atc'),
+        hangar: t('buildings.hangar'),
+        forecastYard: t('buildings.forecastYard'),
+      },
     }),
     [t],
   );

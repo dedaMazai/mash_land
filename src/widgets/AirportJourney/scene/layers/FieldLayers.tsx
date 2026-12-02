@@ -1,8 +1,10 @@
 'use client';
 
+import { useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { Beacon, Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, type MoverPose } from '@/src/shared/ui/Iso';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
-import { onFace, project, round2, toPath, type Vec2, type Vec3 } from '@/src/shared/lib/iso';
+import { onFace, project, round2, toPath, useTicker, type Vec2, type Vec3 } from '@/src/shared/lib/iso';
 import {
   APRON,
   DEPOT,
@@ -17,6 +19,7 @@ import {
   PARKING,
   PARKING_CAMERA,
   PARKING_COLS,
+  PARKING_ENTRY_SPOT,
   PARKING_GATE,
   PARKING_ROWS,
   PARKING_SPOT,
@@ -56,7 +59,7 @@ export function ForecastLayer({ active, labels }: { active: boolean; labels: Sce
         <Prism key={i} x={x0 + i * BAR.step} y={BAR.y} w={BAR.w} d={BAR.d} h={h * FACT_RATIO[i]} r={2} tone="paper" ink="hair" />
       ))}
       <IsoLabel at={[FORECAST_YARD.x + 12, FORECAST_YARD.y + FORECAST_YARD.d - 12, 0]} face="top" size={12}>
-        AI · FORECAST
+        {labels.buildings.forecastYard}
       </IsoLabel>
       <Layer active={active}>
         {/* Прогноз вырастает справа и гаснет вместе со слоем — без «выскакиваний» */}
@@ -119,6 +122,8 @@ const BIRDS: readonly Vec2[] = [
   [6, 10],
 ];
 const BIRD_WING = 4;
+/** Точка, где замечена стая: центр кольца тревоги на оси ВПП */
+const BIRD_ALERT: Vec3 = [1050, RUNWAY_CENTER_Y, 0];
 
 const birdPath = ([bx, by]: Vec2) =>
   `M${bx - BIRD_WING} ${by - 2}Q${bx - BIRD_WING / 2} ${by - 4} ${bx} ${by}Q${bx + BIRD_WING / 2} ${by - 4} ${bx + BIRD_WING} ${by - 2}`;
@@ -156,7 +161,7 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
       <Plate x={TAXIWAY.x} y={TAXIWAY.y} z={MAP_Z} w={TAXIWAY.w} d={TAXIWAY.d} r={4} tone="ghost" dashed />
       <Beads route={TAXI_ROUTE.map(([x, y]) => [x, y, MAP_Z] as Vec3)} count={2} speed={40} tone="signal" active={active} />
       {/* Птицы над ВПП */}
-      <Mover path={BIRD_PATH} duration={16} active={active}>
+      <Mover path={BIRD_PATH} duration={16} active={active} fade={0.12}>
         {() => (
           <g>
             {BIRDS.map((b, i) => (
@@ -165,9 +170,10 @@ export function GisLayer({ active, labels }: { active: boolean; labels: SceneLab
           </g>
         )}
       </Mover>
-      <Pulse at={[1050, RUNWAY_CENTER_Y, 0]} r={60} tone="alert" active={active} />
+      <Pulse at={BIRD_ALERT} r={60} tone="alert" active={active} />
+      {/* Бирка стоит в центре кольца тревоги — ножка указывает на точку, где замечена стая */}
       <Rise delay={0.5}>
-        <IsoTag at={[1050, RUNWAY.y + RUNWAY.d, 0]} tone="signal" lift={22}>
+        <IsoTag at={BIRD_ALERT} tone="signal" lift={34}>
           {labels.gis.birds}
         </IsoTag>
       </Rise>
@@ -207,7 +213,7 @@ export function GisPins({ active }: { active: boolean }) {
 export function TaxiingAircraft({ active }: { active: boolean }) {
   return (
     <Layer active={active}>
-      <Mover path={TAXI_ROUTE} duration={22} active={active} dwell={0.2}>
+      <Mover path={TAXI_ROUTE} duration={22} active={active} dwell={0.2} fade={0.08}>
         {(pose: MoverPose) => <Aircraft pose={pose} tail="brand" />}
       </Mover>
     </Layer>
@@ -290,7 +296,7 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
       </Rise>
       <Rise delay={0.2}>
         <IsoTag at={ROSA_TAG} tone="brand" lift={12}>
-          РОСА
+          {labels.rosa.tag}
         </IsoTag>
       </Rise>
     </Layer>
@@ -301,29 +307,72 @@ export function RosaLayer({ active, labels }: { active: boolean; labels: SceneLa
 // Копаркинг: свободные места, въезд, распознавание номера
 // ===================
 
-/** Занятость мест: true — занято. Индекс = ряд * PARKING_COLS + колонка */
+const spotIndex = (row: number, col: number) => row * PARKING_COLS + col;
+const ENTRY_INDEX = spotIndex(PARKING_ENTRY_SPOT.row, PARKING_ENTRY_SPOT.col);
+
+/** Занятость мест: true — занято. Индекс = ряд * PARKING_COLS + колонка; место въезда не размечено */
 export const PARKING_OCCUPIED: readonly boolean[] = [
   true, false, true, true, false, true, true, false,
-  true, true, false, true, true, false, true, true,
+  true, true, false, true, true, true, true, false,
 ];
 /** Место, куда заезжает машина в анимации (свободно в статике) */
 export const PARKING_TARGET = { row: 0, col: 4 } as const;
+/**
+ * Нарушитель встал поперёк разметки: занимает места 4 и 5 второго ряда.
+ * Машина стоит на разделительной линии, место 5 поэтому не свободно и без своей машины.
+ */
 const VIOLATOR = { row: 1, col: 4 } as const;
+const VIOLATOR_SPILL = spotIndex(VIOLATOR.row, VIOLATOR.col + 1);
+const SPOT_PITCH = PARKING_SPOT.w + PARKING_SPOT.gap;
+/** Габарит легковой машины на плане (см. `Vehicle`): ширина × длина */
+const CAR = { w: 15, d: 30 } as const;
+const VIOLATION_PAD = 4;
 
 export const spotCenter = (row: number, col: number): Vec2 => [
-  PARKING.x + 14 + col * (PARKING_SPOT.w + PARKING_SPOT.gap) + PARKING_SPOT.w / 2,
+  PARKING.x + 14 + col * SPOT_PITCH + PARKING_SPOT.w / 2,
   PARKING_ROWS[row] + PARKING_SPOT.d / 2,
 ];
+
+/** Центр машины-нарушителя — на линии между её двумя местами */
+const violatorCenter = (): Vec2 => {
+  const [x, y] = spotCenter(VIOLATOR.row, VIOLATOR.col);
+  return [x + SPOT_PITCH / 2, y];
+};
+
+const isEntry = (i: number) => i === ENTRY_INDEX;
+const FREE_SPOTS = PARKING_OCCUPIED.filter((o, i) => !o && !isEntry(i)).length;
 
 const AISLE_Y = (PARKING_ROWS[0] + PARKING_SPOT.d + PARKING_ROWS[1]) / 2;
 const [targetX, targetY] = spotCenter(PARKING_TARGET.row, PARKING_TARGET.col);
 const ENTRY_PATH: Vec3[] = [
-  [ROAD.x + ROAD.w + 40, ROAD.y + ROAD.d - 8, 0],
+  [PARKING_GATE[0] + 280, ROAD.y + ROAD.d - 8, 0],
   [PARKING_GATE[0], ROAD.y + ROAD.d - 8, 0],
   [PARKING_GATE[0], AISLE_Y, 0],
   [targetX, AISLE_Y, 0],
   [targetX, targetY, 0],
 ];
+const ENTRY_DURATION = 13;
+/** Машина появляется уже в движении, а на месте стоит заметное время */
+const ENTRY_DWELL = [0, 0.24] as const;
+const ENTRY_FADE = { in: 0.06, out: 0.07 } as const;
+
+/**
+ * Машина въезда стоит на месте и ещё видна. Время тикера общее для всей сцены,
+ * поэтому фаза совпадает с `Mover`; состояние меняется дважды за круг.
+ */
+function useEntryParked(active: boolean): boolean {
+  const reduced = useReducedMotion();
+  const [parked, setParked] = useState(false);
+  const last = useRef(false);
+  useTicker((time) => {
+    const raw = (time / ENTRY_DURATION) % 1;
+    const next = raw >= 1 - ENTRY_DWELL[1] && raw < 1 - ENTRY_FADE.out;
+    if (next === last.current) return;
+    last.current = next;
+    setParked(next);
+  }, active && !reduced);
+  return parked && active && !reduced;
+}
 
 /**
  * Сканер номеров: из головы камеры на столбе вниз идёт конус света на устье въезда
@@ -346,37 +395,54 @@ const PLATE_TAG: Vec3 = [DRIVEWAY.x + 4, ROAD.y - 2, 8];
 
 /** Разметка занятости — под машинами, поэтому отдельным слоем */
 export function ParkingMarks({ active }: { active: boolean }) {
-  const [vx, vy] = spotCenter(VIOLATOR.row, VIOLATOR.col);
+  const parked = useEntryParked(active);
+  const [vx, vy] = violatorCenter();
+  const lineX = vx - 1;
   return (
     <Layer active={active}>
       {PARKING_OCCUPIED.map((occupied, i) => {
-        if (occupied) return null;
+        if (occupied || isEntry(i)) return null;
         const row = Math.floor(i / PARKING_COLS);
         const col = i % PARKING_COLS;
         const [x, y] = spotCenter(row, col);
+        const isTarget = row === PARKING_TARGET.row && col === PARKING_TARGET.col;
         return (
           <Rise key={i} delay={0.2 + col * 0.06}>
-            <Plate x={x - PARKING_SPOT.w / 2 + 3} y={y - PARKING_SPOT.d / 2 + 3} w={PARKING_SPOT.w - 6} d={PARKING_SPOT.d - 6} r={3} tone="ok" ink="hair" />
+            {/* Место, на которое встала машина, гаснет до серого — как остальные занятые */}
+            <g className={isTarget ? classNames(cls.fadeable, { [cls.faded]: parked }) : undefined}>
+              <Plate x={x - PARKING_SPOT.w / 2 + 3} y={y - PARKING_SPOT.d / 2 + 3} w={PARKING_SPOT.w - 6} d={PARKING_SPOT.d - 6} r={3} tone="ok" ink="hair" />
+            </g>
           </Rise>
         );
       })}
+      {/* Нарушение: пересечённая линия разметки и контур машины, а не целая площадка */}
       <Rise delay={0.5}>
-        <Plate x={vx - PARKING_SPOT.w / 2 - 6} y={vy - PARKING_SPOT.d / 2} w={PARKING_SPOT.w + 30} d={PARKING_SPOT.d} r={4} tone="signalSoft" ink="bold" dashed />
+        <Plate x={lineX} y={PARKING_ROWS[VIOLATOR.row] + 2} w={2} d={PARKING_SPOT.d - 4} tone="alert" ink="none" />
+        <Plate
+          x={vx - CAR.w / 2 - VIOLATION_PAD}
+          y={vy - CAR.d / 2 - VIOLATION_PAD}
+          w={CAR.w + VIOLATION_PAD * 2}
+          d={CAR.d + VIOLATION_PAD * 2}
+          r={5}
+          tone="signalSoft"
+          ink="bold"
+          dashed
+        />
       </Rise>
     </Layer>
   );
 }
 
 export function ParkingLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
-  const free = PARKING_OCCUPIED.filter((o) => !o).length;
+  const parked = useEntryParked(active);
   const beam = toPath(CONE.map(([x, y, z]) => project(x, y, z)));
   const scan = BEAM_SCAN.map(([x, y, z]) => project(x, y, z));
-  const [vx, vy] = spotCenter(VIOLATOR.row, VIOLATOR.col);
+  const [vx, vy] = violatorCenter();
 
   return (
     <Layer active={active}>
       <path className={cls.beam} d={beam} />
-      <Mover path={ENTRY_PATH} duration={13} active={active} dwell={0.3}>
+      <Mover path={ENTRY_PATH} duration={ENTRY_DURATION} active={active} dwell={ENTRY_DWELL} fade={ENTRY_FADE}>
         {(pose: MoverPose) => <Vehicle kind="car" pose={pose} tone="signal" />}
       </Mover>
       {/* Камера на столбе */}
@@ -395,11 +461,11 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
       </Rise>
       <Rise delay={0.7}>
         <IsoTag at={[PARKING.x + 60, PARKING.y, 0]} tone="paper" lift={18}>
-          {`${labels.parking.free}: ${free}`}
+          {`${labels.parking.free}: ${FREE_SPOTS - (parked ? 1 : 0)}`}
         </IsoTag>
       </Rise>
       <Rise delay={0.9}>
-        <IsoTag at={[vx + 4, vy + PARKING_SPOT.d / 2, 0]} tone="signal" lift={30}>
+        <IsoTag at={[vx, vy + CAR.d / 2, 12]} tone="signal" lift={30}>
           {labels.parking.violation}
         </IsoTag>
       </Rise>
@@ -416,10 +482,10 @@ export function ParkedCars({ showTarget }: { showTarget: boolean }) {
         const row = Math.floor(i / PARKING_COLS);
         const col = i % PARKING_COLS;
         const isTarget = row === PARKING_TARGET.row && col === PARKING_TARGET.col;
-        if (!occupied && !isTarget) return null;
-        const [x, y] = spotCenter(row, col);
-        const shift = row === VIOLATOR.row && col === VIOLATOR.col ? 8 : 0;
-        const [px, py] = project(x + shift, y, 0);
+        if ((!occupied && !isTarget) || isEntry(i) || i === VIOLATOR_SPILL) return null;
+        const isViolator = row === VIOLATOR.row && col === VIOLATOR.col;
+        const [x, y] = isViolator ? violatorCenter() : spotCenter(row, col);
+        const [px, py] = project(x, y, 0);
         return (
           <g
             key={i}

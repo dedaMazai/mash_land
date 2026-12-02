@@ -1,7 +1,10 @@
 'use client';
 
+import { useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { Beacon, Beads, IsoLabel, IsoLine, IsoTag, Mover, Plate, Prism, Pulse, Wall, type MoverPose } from '@/src/shared/ui/Iso';
-import type { Vec3 } from '@/src/shared/lib/iso';
+import { useTicker, type Vec3 } from '@/src/shared/lib/iso';
 import {
   DEPOT,
   HANGAR,
@@ -228,12 +231,42 @@ export function CoreonCrew({ active }: { active: boolean }) {
     </Layer>
   );
 }
+const PLAYHEAD_FROM = BOARD.x + 100;
+const PLAYHEAD_TO = BOARD.x + BOARD.w - 20;
 const PLAYHEAD_PATH: Vec3[] = [
-  [BOARD.x + 100, 0, 0],
-  [BOARD.x + BOARD.w - 20, 0, 0],
+  [PLAYHEAD_FROM, 0, 0],
+  [PLAYHEAD_TO, 0, 0],
 ];
+const PLAYHEAD_DURATION = 12;
+/** Линия «сейчас» проявляется в начале шкалы и гаснет в конце — без скачка назад */
+const PLAYHEAD_FADE = 0.05;
+const PLAYHEAD_H = 22;
+
+/**
+ * Какие задачи уже позади линии «сейчас» (битовая маска по индексу в BARS).
+ * Время тикера общее со сценой, поэтому положение совпадает с `Mover`; состояние
+ * меняется только когда линия проходит конец задачи.
+ */
+function useDoneBars(active: boolean): number {
+  const reduced = useReducedMotion();
+  const [mask, setMask] = useState(0);
+  const last = useRef(0);
+  useTicker((time) => {
+    const raw = (time / PLAYHEAD_DURATION) % 1;
+    const x = PLAYHEAD_FROM + (PLAYHEAD_TO - PLAYHEAD_FROM) * raw;
+    let next = 0;
+    BARS.forEach((bar, i) => {
+      if (BOARD.x + bar.x1 <= x) next |= 1 << i;
+    });
+    if (next === last.current) return;
+    last.current = next;
+    setMask(next);
+  }, active && !reduced);
+  return reduced ? 0 : mask;
+}
 
 export function CoreonLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
+  const done = useDoneBars(active);
   return (
     <Layer active={active}>
       {[BOARD.x + 10, BOARD.x + BOARD.w - 10].map((x) => (
@@ -258,18 +291,21 @@ export function CoreonLayer({ active, labels }: { active: boolean; labels: Scene
       ))}
       {BARS.map((bar, i) => (
         <Rise key={i} delay={0.2 + i * 0.12}>
-          <Prism
-            x={BOARD.x + bar.x0}
-            y={laneY(bar.lane) + 5}
-            z={BOARD.z}
-            w={bar.x1 - bar.x0}
-            d={LANE_D - 10}
-            h={5}
-            r={4}
-            tone={bar.tone === 'ok' ? 'ok' : 'signal'}
-            ink="hair"
-            hatch={false}
-          />
+          {/* Выполненные задачи (левее линии «сейчас») приглушаются */}
+          <g className={classNames(cls.bar, { [cls.barDone]: (done & (1 << i)) !== 0 })}>
+            <Prism
+              x={BOARD.x + bar.x0}
+              y={laneY(bar.lane) + 5}
+              z={BOARD.z}
+              w={bar.x1 - bar.x0}
+              d={LANE_D - 10}
+              h={5}
+              r={4}
+              tone={bar.tone === 'ok' ? 'ok' : 'signal'}
+              ink="hair"
+              hatch={false}
+            />
+          </g>
         </Rise>
       ))}
       {/* Одна задача за раз «падает» на исполнителя */}
@@ -291,17 +327,22 @@ export function CoreonLayer({ active, labels }: { active: boolean; labels: Scene
         );
       })}
       {WORKERS.map((w, i) => (GROUND_WORKERS.includes(i) ? null : <Worker key={i} at={w} index={i} />))}
-      <Mover path={PLAYHEAD_PATH} duration={12} active={active}>
-        {() => <Wall from={[0, BOARD.y + 2]} to={[0, BOARD.y + BOARD.d - 2]} z={BOARD.z} h={22} tone="signalSoft" face="right" ink="hair" />}
+      {/* Линия «сейчас»: пастельная стенка и бирка едут вместе (координаты от x = 0) */}
+      <Mover path={PLAYHEAD_PATH} duration={PLAYHEAD_DURATION} active={active} fade={PLAYHEAD_FADE}>
+        {() => (
+          <g>
+            <Wall from={[0, BOARD.y + 2]} to={[0, BOARD.y + BOARD.d - 2]} z={BOARD.z} h={PLAYHEAD_H} tone="signalSoft" face="right" ink="hair" />
+            <Rise delay={0.5}>
+              <IsoTag at={[0, BOARD.y + 2, BOARD.z + PLAYHEAD_H]} lift={12}>
+                {labels.coreon.now}
+              </IsoTag>
+            </Rise>
+          </g>
+        )}
       </Mover>
       <Rise delay={0.2}>
         <IsoTag at={[BOARD.x + BOARD.w - 60, BOARD.y, BOARD.z + 4]} tone="signal" lift={16}>
           Coreon
-        </IsoTag>
-      </Rise>
-      <Rise delay={0.5}>
-        <IsoTag at={[BOARD.x + 150, BOARD.y, BOARD.z + 4]} lift={16}>
-          {labels.coreon.now}
         </IsoTag>
       </Rise>
     </Layer>

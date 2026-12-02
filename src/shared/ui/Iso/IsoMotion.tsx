@@ -201,8 +201,13 @@ export interface MoverProps {
   offset?: number;
   /** Ходить туда-обратно вместо петли */
   yoyo?: boolean;
-  /** Пауза в конечных точках (доля периода) */
-  dwell?: number;
+  /** Пауза в конечных точках (доля периода): поровну на оба конца или `[в начале, в конце]` */
+  dwell?: number | readonly [number, number];
+  /**
+   * Плавное проявление в начале периода и угасание в конце (доли периода):
+   * объект не «выскакивает» и не «упирается» в край маршрута
+   */
+  fade?: number | { in: number; out: number };
   /** Модель рисуется в мировом начале координат с учётом позы */
   children: (pose: MoverPose) => ReactNode;
 }
@@ -219,13 +224,21 @@ function poseFromHeading(heading: number): MoverPose {
  * точное перемещение). Поза (ось движения) меняется только на поворотах,
  * поэтому React перерисовывает модель редко.
  */
-export function Mover({ path, duration, active = true, offset = 0, yoyo = false, dwell = 0, children }: MoverProps) {
+export function Mover({ path, duration, active = true, offset = 0, yoyo = false, dwell = 0, fade, children }: MoverProps) {
   const reduced = useReducedMotion();
   const world = useMemo(() => createWorldPath(path), [path]);
   const ref = useRef<SVGGElement>(null);
   const first = sampleWorldPath(world, offset);
   const [pose, setPose] = useState<MoverPose>(() => poseFromHeading(first.heading));
   const poseKey = useRef(`${pose.axis}${pose.sign}`);
+  const fadeIn = typeof fade === 'number' ? fade : (fade?.in ?? 0);
+  const fadeOut = typeof fade === 'number' ? fade : (fade?.out ?? 0);
+  const opacityAt = (raw: number): number => {
+    let value = 1;
+    if (fadeIn > 0) value = Math.min(value, raw / fadeIn);
+    if (fadeOut > 0) value = Math.min(value, (1 - raw) / fadeOut);
+    return Math.max(0, Math.min(1, value));
+  };
 
   const progressAt = (time: number): { t: number; reverse: boolean } => {
     const raw = (time / duration + offset) % 1;
@@ -243,6 +256,7 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
     const sample = sampleWorldPath(world, t);
     const [px, py] = project(sample.point[0], sample.point[1], sample.point[2]);
     el.setAttribute('transform', `translate(${round2(px)} ${round2(py)})`);
+    if (fadeIn > 0 || fadeOut > 0) el.setAttribute('opacity', String(round2(opacityAt((time / duration + offset) % 1))));
     const next = poseFromHeading(reverse ? sample.heading + Math.PI : sample.heading);
     const key = `${next.axis}${next.sign}`;
     if (key !== poseKey.current) {
@@ -254,17 +268,21 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
   const [sx, sy] = project(first.point[0], first.point[1], first.point[2]);
 
   return (
-    <g ref={ref} transform={`translate(${round2(sx)} ${round2(sy)})`}>
+    <g
+      ref={ref}
+      transform={`translate(${round2(sx)} ${round2(sy)})`}
+      opacity={!reduced && (fadeIn > 0 || fadeOut > 0) ? round2(opacityAt(offset % 1)) : undefined}
+    >
       {children(pose)}
     </g>
   );
 }
 
 /** Растягивает середину периода, оставляя «стоянку» на концах */
-function dwellCurve(t: number, dwell: number): number {
-  if (dwell <= 0) return t;
-  const half = dwell / 2;
-  if (t < half) return 0;
-  if (t > 1 - half) return 1;
-  return (t - half) / (1 - dwell);
+export function dwellCurve(t: number, dwell: number | readonly [number, number]): number {
+  const [head, tail] = typeof dwell === 'number' ? [dwell / 2, dwell / 2] : dwell;
+  if (head + tail <= 0) return t;
+  if (t < head) return 0;
+  if (t > 1 - tail) return 1;
+  return (t - head) / (1 - head - tail);
 }

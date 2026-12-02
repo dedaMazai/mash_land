@@ -22,7 +22,9 @@ export interface SceneLabels {
   twin: { horizon: string; flows: string; months: readonly string[] };
   forecast: { forecast: string; fact: string; accuracy: string };
   gis: { birds: string; layer: string };
-  rosa: { event: string; checklist: string };
+  rosa: { event: string; checklist: string; tag: string };
   parking: { free: string; plate: string; violation: string };
   erp: { floors: readonly string[] };
+  /** Надписи на фасадах и кровлях зданий */
+  buildings: { terminal: string; gates: string; hub: string; atc: string; hangar: string; forecastYard: string };
 }
