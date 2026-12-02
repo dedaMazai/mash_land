@@ -36,14 +36,18 @@
   right: var(--tx);
 }
 
+// Деревья вне схемы продолжают её нижний край, где лес уже тает под градиентом в фон, —
+// поэтому они так же приглушены (≈ цвет крон у края схемы), а не ярче её
+$tree-opacity: 0.7;
+
 .shown .tree {
-  opacity: 1;
+  opacity: $tree-opacity;
   translate: 0 0;
 }
 
 @include reduced-motion {
   .tree {
-    opacity: 1;
+    opacity: $tree-opacity;
     translate: none;
     transition: none;
   }
