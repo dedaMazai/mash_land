@@ -24,10 +24,6 @@ $button-transition: $transition-colors, box-shadow $transition-base $ease-defaul
 
   &:hover {
       color: var(--accent-ink);
-
-      .addonLeft svg, .addonRight svg {
-          color: var(--accent-ink);
-      }
   }
 }
 
@@ -55,8 +51,9 @@ $button-transition: $transition-colors, box-shadow $transition-base $ease-defaul
   }
 }
 
+// Иконки всегда в цвет текста кнопки (currentColor), в том числе при наведении и в тёмной теме
 .addonRight svg, .addonLeft svg {
-  color: var(--text-primary);
+  color: inherit;
 }
 
 // prevIcon размеры для обычных кнопок

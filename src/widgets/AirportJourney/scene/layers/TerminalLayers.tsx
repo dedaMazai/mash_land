@@ -167,9 +167,14 @@ type TwinLoad = 'low' | 'mid' | 'high';
 const loadOf = (flow: number): TwinLoad => (flow < 3.3 ? 'low' : flow < 4 ? 'mid' : 'high');
 /** Светофор загруженности: спокойный месяц — зелёный, обычный — янтарный, пик — красный */
 const LOAD_TONE = { low: 'ok', mid: 'signal', high: 'alert' } as const;
-/** Пассажиров на каждом потоке одновременно */
-const LOAD_BEADS = { low: 1, mid: 2, high: 3 } as const;
+/** Пассажиров на каждом потоке одновременно: в пик (красный бегунок) поток заметно гуще */
+const LOAD_BEADS = { low: 1, mid: 3, high: 6 } as const;
 const MAX_BEADS = LOAD_BEADS.high;
+/**
+ * Сдвиг фазы k-го пассажира на потоке. Порядок подобран так, что видимые первые 1, 3 и 6
+ * всегда идут равномерно: 0 → 0, ⅓, ⅔ → шаг ⅙.
+ */
+const BEAD_PHASE = [0, 1 / 3, 2 / 3, 1 / 6, 1 / 2, 5 / 6] as const;
 
 const MONTH_STEP = TIMELINE.w / MONTH_COUNT;
 const THUMB = { w: 6, from: TIMELINE.x + 4, to: TIMELINE.x + TIMELINE.w - 8 } as const;
@@ -235,7 +240,7 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
               tone="signal"
               active={active}
               track={k === 0}
-              phase={i / TWIN_FLOWS.length + k / MAX_BEADS}
+              phase={i / TWIN_FLOWS.length + BEAD_PHASE[k]}
             />
           </g>
         )),

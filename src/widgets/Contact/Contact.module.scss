@@ -332,6 +332,7 @@
 
 .label {
   @include mono-label;
+  font-weight: $font-weight-semibold;
   // Подписи полей темнее плейсхолдеров: читаются как заголовки полей, а не как подсказки
   color: var(--text-secondary);
 }
