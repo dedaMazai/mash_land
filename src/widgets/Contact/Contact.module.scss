@@ -332,7 +332,8 @@
 
 .label {
   @include mono-label;
-  color: var(--text-muted);
+  // Подписи полей темнее плейсхолдеров: читаются как заголовки полей, а не как подсказки
+  color: var(--text-secondary);
 }
 
 .input,
