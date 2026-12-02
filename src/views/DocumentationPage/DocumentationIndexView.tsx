@@ -1,6 +1,5 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import { Container } from '@/src/shared/ui/Container';
 import { ContactModalProvider, ContactRequestButton } from '@/src/widgets/Contact';
 import { CONTACTS, DOC_SYSTEMS, docsPath } from '@/src/shared/config';
@@ -9,6 +8,7 @@ import { getDocumentation } from './content';
 import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
+import { DocSwitchLink } from './ui/DocSwitchLink';
 import cls from './Documentation.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
@@ -76,7 +76,7 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
                 const rest = system.documents.length - PREVIEW_DOCS;
                 return (
                   <li key={slug}>
-                    <Link href={docsPath(slug)} className={cls.systemCard}>
+                    <DocSwitchLink href={docsPath(slug)} className={cls.systemCard}>
                       <span className={cls.systemTop}>
                         <span className={cls.systemCode}>{system.code}</span>
                         <span className={cls.systemCount}>
@@ -93,7 +93,7 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
                       <span className={cls.systemOpen}>
                         {t('openSystem')} <ArrowGlyph />
                       </span>
-                    </Link>
+                    </DocSwitchLink>
                   </li>
                 );
               })}

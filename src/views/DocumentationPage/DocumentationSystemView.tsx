@@ -1,6 +1,5 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import { Container } from '@/src/shared/ui/Container';
 import { Button } from '@/src/shared/ui/Button';
 import { ContactModalProvider, ContactRequestButton } from '@/src/widgets/Contact';
@@ -10,6 +9,7 @@ import { getDocumentation } from './content';
 import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
+import { DocSwitchLink } from './ui/DocSwitchLink';
 import { RequestIcon, SchemeIcon } from './ui/ActionIcons';
 import cls from './Documentation.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
@@ -116,14 +116,14 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
                     const isCurrent = item === slug;
                     return (
                       <li key={item}>
-                        <Link
+                        <DocSwitchLink
                           href={docsPath(item)}
                           className={classNames(cls.asideLink, { [cls.asideLinkActive]: isCurrent })}
                           aria-current={isCurrent ? 'page' : undefined}
                         >
                           <span className={cls.asideCode}>{systems[item].code}</span>
                           <span className={cls.asideCount}>{systems[item].documents.length}</span>
-                        </Link>
+                        </DocSwitchLink>
                       </li>
                     );
                   })}
@@ -200,16 +200,16 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
               </section>
 
               <nav className={cls.pager} aria-label={t('pager.label')}>
-                <Link href={docsPath(prev.slug)} className={cls.pagerLink}>
+                <DocSwitchLink href={docsPath(prev.slug)} className={cls.pagerLink}>
                   <span className={cls.pagerDir}><ArrowGlyph dir="prev" /> {t('pager.prev')}</span>
                   <span className={cls.pagerCode}>{prev.code}</span>
                   <span className={cls.pagerName}>{prev.name}</span>
-                </Link>
-                <Link href={docsPath(next.slug)} className={classNames(cls.pagerLink, {}, [cls.pagerNext])}>
+                </DocSwitchLink>
+                <DocSwitchLink href={docsPath(next.slug)} className={classNames(cls.pagerLink, {}, [cls.pagerNext])}>
                   <span className={cls.pagerDir}>{t('pager.next')} <ArrowGlyph /></span>
                   <span className={cls.pagerCode}>{next.code}</span>
                   <span className={cls.pagerName}>{next.name}</span>
-                </Link>
+                </DocSwitchLink>
               </nav>
             </div>
           </div>

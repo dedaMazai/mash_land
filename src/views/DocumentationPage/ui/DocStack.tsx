@@ -38,6 +38,11 @@ const clampSheets = (count: number) => Math.max(1, Math.min(count, MAX_SHEETS));
  */
 let lastShown: number | null = null;
 
+/** Прокрутка «доехала» до шапки — можно менять высоту стопки */
+const SCROLL_SETTLED_PX = 2;
+/** Дольше прокрутку не ждём (её мог прервать пользователь) */
+const SCROLL_WAIT_MS = 1200;
+
 /** Подъём над столом в экранных px: в изометрии высота z — чисто вертикальный сдвиг */
 const lift = (z: number) => ({ '--lift': `${round2(-z)}px` }) as CSSProperties;
 
@@ -56,15 +61,21 @@ export const DocStack: FC<DocStackProps> = ({ count }) => {
   useEffect(() => {
     lastShown = target;
     if (shown === target) return undefined;
-    // Первый кадр — прежняя высота, следующий — новая: переход виден, а не схлопывается
-    let second = 0;
-    const first = requestAnimationFrame(() => {
-      second = requestAnimationFrame(() => setShown(target));
-    });
-    return () => {
-      cancelAnimationFrame(first);
-      cancelAnimationFrame(second);
+    // При смене системы страница плавно едет наверх (DocSwitchLink): стопка ждёт, пока прокрутка
+    // дойдёт до шапки, иначе смена высоты прошла бы за краем экрана. Проверка — по кадрам,
+    // без событий: `scrollend` есть не во всех браузерах. Если прокрутки нет, ждать нечего.
+    const started = performance.now();
+    let frame = 0;
+    const settled = () => window.scrollY <= SCROLL_SETTLED_PX || performance.now() - started > SCROLL_WAIT_MS;
+    const wait = () => {
+      frame = requestAnimationFrame(() => {
+        // Кадр с прежней высотой уже нарисован — следующий ставит новую: переход виден, а не схлопывается
+        if (settled()) frame = requestAnimationFrame(() => setShown(target));
+        else wait();
+      });
     };
+    wait();
+    return () => cancelAnimationFrame(frame);
   }, [target, shown]);
 
   const lidZ = (shown - 1) * STEP;
