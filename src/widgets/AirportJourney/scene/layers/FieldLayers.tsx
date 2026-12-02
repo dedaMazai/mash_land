@@ -450,11 +450,9 @@ export function ParkingMarks({ active }: { active: boolean }) {
   );
 }
 
-export function ParkingLayer({ active, labels }: { active: boolean; labels: SceneLabels }) {
-  const parked = useEntryParked(active);
+export function ParkingLayer({ active }: { active: boolean }) {
   const beam = toPath(CONE.map(([x, y, z]) => project(x, y, z)));
   const scan = BEAM_SCAN.map(([x, y, z]) => project(x, y, z));
-  const [vx, vy] = violatorCenter();
 
   return (
     <Layer active={active}>
@@ -471,6 +469,20 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
       />
       <Prism x={PARKING_CAMERA[0] - 5} y={PARKING_CAMERA[1] - 3} z={CAMERA_Z} w={10} d={6} h={5} r={2} tone="navy" ink="hair" hatch={false} />
       <line className={classNames(cls.scan, cls.scanAlongY)} x1={round2(scan[0][0])} y1={round2(scan[0][1])} x2={round2(scan[1][0])} y2={round2(scan[1][1])} />
+    </Layer>
+  );
+}
+
+/**
+ * Бирки Копаркинга. Ряд зданий в этой зоне рисуется «рентгеном» поверх парковки,
+ * и его полупрозрачный силуэт бледнил бирки — поэтому они отдельным слоем поверх зданий.
+ */
+export function ParkingTags({ active, labels }: { active: boolean; labels: SceneLabels }) {
+  const parked = useEntryParked(active);
+  const [vx, vy] = violatorCenter();
+
+  return (
+    <Layer active={active}>
       <Rise delay={0.4}>
         <IsoTag at={PLATE_TAG} tone="signal" lift={26}>
           {labels.parking.plate}
@@ -482,7 +494,8 @@ export function ParkingLayer({ active, labels }: { active: boolean; labels: Scen
         </IsoTag>
       </Rise>
       <Rise delay={0.9}>
-        <IsoTag at={[vx, vy + CAR.d / 2, 12]} tone="signal" lift={30}>
+        {/* В левом нижнем углу зоны нарушения — не перекрывает ни нарушителя, ни соседние машины */}
+        <IsoTag at={[vx - PARKING_SPOT.w / 2 + 4, vy + PARKING_SPOT.d / 2 - 4, 0]} tone="signal" lift={10} align="end">
           {labels.parking.violation}
         </IsoTag>
       </Rise>

@@ -12,6 +12,8 @@ export interface IsoTagProps {
   tone?: 'paper' | 'signal' | 'brand';
   /** Смещение бирки вверх в экранных пикселях */
   lift?: number;
+  /** `end` — плашка уходит влево от ножки (ножка у правого края): бирка не заходит на объект справа */
+  align?: 'center' | 'end';
   className?: string;
 }
 
@@ -21,10 +23,12 @@ const TAG_PAD_X = 10;
 const TAG_H = 24;
 
 /** Экранная бирка на «ножке» — читается при любом ракурсе */
-function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoTagProps) {
+function IsoTagBase({ at, children, tone = 'paper', lift = 18, align = 'center', className }: IsoTagProps) {
   const [px, py] = project(at[0], at[1], at[2]);
   const width = children.length * TAG_CHAR_W + TAG_PAD_X * 2;
   const top = py - lift - TAG_H;
+  /** Левый край плашки по её ширине: по центру ножки или так, чтобы ножка была у правого скругления */
+  const boxX = (w: number) => (align === 'end' ? px + TAG_H / 2 - w : px - w / 2);
   const textRef = useRef<SVGTextElement>(null);
   const boxRef = useRef<SVGRectElement>(null);
 
@@ -36,9 +40,9 @@ function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoT
       if (!box) return;
       const fitted = length + TAG_PAD_X * 2;
       box.setAttribute('width', String(round2(fitted)));
-      box.setAttribute('x', String(round2(px - fitted / 2)));
+      box.setAttribute('x', String(round2(boxX(fitted))));
     },
-    [children, px],
+    [children, px, align],
   );
 
   // Бирка масштабируется обратно зуму камеры (--zoom) вокруг точки привязки:
@@ -50,8 +54,14 @@ function IsoTagBase({ at, children, tone = 'paper', lift = 18, className }: IsoT
       style={origin}
     >
       <path className={cls.ink} d={`M${round2(px)} ${round2(py)}V${round2(top + TAG_H)}`} />
-      <rect ref={boxRef} className={cls.tagBox} x={round2(px - width / 2)} y={round2(top)} width={round2(width)} height={TAG_H} rx={TAG_H / 2} />
-      <text ref={textRef} className={cls.tagText} x={round2(px)} y={round2(top + TAG_H / 2 + 4.5)} textAnchor="middle">
+      <rect ref={boxRef} className={cls.tagBox} x={round2(boxX(width))} y={round2(top)} width={round2(width)} height={TAG_H} rx={TAG_H / 2} />
+      <text
+        ref={textRef}
+        className={cls.tagText}
+        x={round2(align === 'end' ? px + TAG_H / 2 - TAG_PAD_X : px)}
+        y={round2(top + TAG_H / 2 + 4.5)}
+        textAnchor={align === 'end' ? 'end' : 'middle'}
+      >
         {children}
       </text>
     </g>

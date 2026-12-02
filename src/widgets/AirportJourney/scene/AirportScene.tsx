@@ -22,6 +22,7 @@ import {
   GisPins,
   ParkedCars,
   ParkingLayer,
+  ParkingTags,
   ParkingMarks,
   RosaLayer,
   TaxiingAircraft,
@@ -109,7 +110,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
           <ParkedCars showTarget={id !== 'parking'} />
         </IsoGroup>
         <Office dim={dim('office')} floors={labels.erp.floors} litFloor={id === 'erp' ? litFloor : -1} />
-        <ParkingLayer active={id === 'parking'} labels={labels} />
+        <ParkingLayer active={id === 'parking'} />
         <IsoGroup dim={dim('road')}>
           <RoadTraffic />
         </IsoGroup>
@@ -155,6 +156,7 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
 
         {/* Надстройки зон */}
         <InformingTag active={id === 'informing'} labels={labels} />
+        <ParkingTags active={id === 'parking'} labels={labels} />
         <AodbLayer active={id === 'aodb'} labels={labels} />
         <RmsLayer active={id === 'rms'} labels={labels} />
         <CoreonLayer active={id === 'coreon'} labels={labels} />
