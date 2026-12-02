@@ -193,6 +193,27 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
       flex: 0 0 auto;
     }
   }
+
+  > :hover .iconArrow,
+  > :focus-visible .iconArrow {
+    translate: 0 1.5px;
+  }
+
+  > :hover .iconPin,
+  > :focus-visible .iconPin {
+    translate: 0 -1.5px;
+  }
+}
+
+// Иконки кнопок (см. ActionIcons): отклик на наведение
+.iconArrow,
+.iconPin {
+  translate: 0 0;
+  transition: translate 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+  @include reduced-motion {
+    transition: none;
+  }
 }
 
 .heroArt {
@@ -213,6 +234,30 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
   margin-inline: auto;
   overflow: visible;
   shape-rendering: geometricPrecision;
+}
+
+// Лист стопки: высота над столом — в --lift, смена системы плавно поднимает или опускает его
+.sheet {
+  transform: translateY(var(--lift, 0px));
+  transition:
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease;
+
+  &[data-hidden] {
+    opacity: 0;
+    // Прячется, когда уже ушёл под верхний лист, и проявляется, едва начав выдвигаться
+    transition:
+      transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease 0.35s;
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &[data-hidden] {
+      transition: none;
+    }
+  }
 }
 
 .facts {
