@@ -449,7 +449,8 @@ $ink-width-bold: 1.8px;
 .dim .tree {
   --t-light: var(--iso-out-top);
   --t-dark: var(--iso-out-right);
-  --t-trunk: var(--iso-out-left);
+  // Ствол приглушаем, но не до цвета пола — иначе погашенные кроны «висят» в воздухе
+  --t-trunk: color-mix(in srgb, var(--iso-trunk) 55%, var(--iso-out-right));
   --t-ink: var(--iso-out-ink);
 }
 

@@ -14,12 +14,13 @@ export interface IsoTreeProps {
   className?: string;
 }
 
-const TRUNK = { w: 3, h: { spruce: 6, round: 11 } } as const;
+const TRUNK = { w: 3, h: { spruce: 11, round: 11 } } as const;
 /** Ярусы ели снизу вверх: радиус основания, высота основания, высота конуса */
 const SPRUCE_TIERS = [
-  { r: 12, z: 5, h: 15 },
-  { r: 9.5, z: 14, h: 14 },
-  { r: 7, z: 23, h: 13 },
+  // Нижний ярус поднят над землёй — из-под него виден короткий ствол, как у ели на референсе
+  { r: 12, z: 9, h: 15 },
+  { r: 9.5, z: 18, h: 14 },
+  { r: 7, z: 27, h: 13 },
 ] as const;
 const ROUND_CROWN = { r: 11, h: 30 } as const;
 const SHADOW_R = 1.15;

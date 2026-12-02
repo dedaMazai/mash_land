@@ -27,35 +27,42 @@ interface Grove {
   layer: 'back' | 'front';
 }
 
-const MIN_GAP = 13;
+const MIN_GAP = 15;
 const SIZE_MIN = 0.85;
-const SIZE_SPREAD = 0.55;
+const SIZE_SPREAD = 0.45;
 const MAX_TRIES = 40;
 
 /**
- * Куртины выстроены поясами по периметру, чтобы лес читался массивами, а не россыпью:
- * север — за парковкой и офисом, восток — за ангаром, юг — за ВПП. Запад не засаживаем:
- * на десктопе там текст героя. Внутри периметра аэропорта деревьев нет.
+ * Куртины выстроены поясами по периметру: север — за парковкой и офисом, восток — за ангаром,
+ * запад — за хабом, юг — за ВПП. Круги широкие, деревья в них редкие — лес читается россыпью,
+ * без «проплешин» между плотными рощами. Внутри периметра аэропорта деревьев нет.
  */
 const GROVES: readonly Grove[] = [
-  // Север: за парковкой и офисом
-  { x: 160, y: -150, r: 70, count: 11, spruce: 0.8, layer: 'back' },
-  { x: 420, y: -120, r: 60, count: 9, spruce: 0.7, layer: 'back' },
-  { x: 690, y: -170, r: 80, count: 13, spruce: 0.8, layer: 'back' },
-  { x: 960, y: -110, r: 60, count: 8, spruce: 0.6, layer: 'back' },
-  { x: 1230, y: -160, r: 80, count: 12, spruce: 0.8, layer: 'back' },
-  // Северо-восток: между офисом и концом дороги
-  { x: 1410, y: 60, r: 45, count: 5, spruce: 0.5, layer: 'back' },
-  // Восток: за ангаром
-  { x: 1520, y: 280, r: 70, count: 9, spruce: 0.75, layer: 'back' },
-  { x: 1520, y: 560, r: 80, count: 11, spruce: 0.8, layer: 'back' },
-  // Landside слева от парковки
-  { x: 140, y: 110, r: 50, count: 6, spruce: 0.4, layer: 'back' },
+  // Север
+  { x: -150, y: -120, r: 90, count: 7, spruce: 0.8, layer: 'back' },
+  { x: 120, y: -170, r: 110, count: 10, spruce: 0.75, layer: 'back' },
+  { x: 420, y: -150, r: 100, count: 9, spruce: 0.7, layer: 'back' },
+  { x: 700, y: -190, r: 120, count: 11, spruce: 0.8, layer: 'back' },
+  { x: 980, y: -140, r: 100, count: 9, spruce: 0.7, layer: 'back' },
+  { x: 1250, y: -170, r: 110, count: 10, spruce: 0.75, layer: 'back' },
+  { x: 1480, y: -60, r: 90, count: 7, spruce: 0.8, layer: 'back' },
+  // Северо-восток: за концом дороги (не вплотную к офису — на его крупном плане не теснит здание)
+  { x: 1410, y: 60, r: 45, count: 4, spruce: 0.5, layer: 'back' },
+  // Восток
+  { x: 1560, y: 300, r: 90, count: 7, spruce: 0.7, layer: 'back' },
+  { x: 1530, y: 560, r: 100, count: 8, spruce: 0.75, layer: 'back' },
+  // Запад и landside слева от парковки
+  { x: -80, y: 100, r: 70, count: 5, spruce: 0.6, layer: 'back' },
+  { x: 150, y: 110, r: 60, count: 5, spruce: 0.4, layer: 'back' },
+  { x: -170, y: 360, r: 90, count: 8, spruce: 0.75, layer: 'back' },
+  { x: -140, y: 620, r: 80, count: 6, spruce: 0.7, layer: 'back' },
   // Юг: за ВПП
-  { x: 640, y: 1060, r: 70, count: 10, spruce: 0.8, layer: 'front' },
-  { x: 960, y: 1030, r: 60, count: 8, spruce: 0.7, layer: 'front' },
-  { x: 1300, y: 1070, r: 80, count: 12, spruce: 0.8, layer: 'front' },
-  { x: 1620, y: 940, r: 70, count: 9, spruce: 0.7, layer: 'front' },
+  { x: 100, y: 1040, r: 90, count: 7, spruce: 0.75, layer: 'front' },
+  { x: 400, y: 1050, r: 100, count: 9, spruce: 0.7, layer: 'front' },
+  { x: 720, y: 1060, r: 110, count: 10, spruce: 0.8, layer: 'front' },
+  { x: 1050, y: 1040, r: 100, count: 9, spruce: 0.7, layer: 'front' },
+  { x: 1350, y: 1060, r: 110, count: 9, spruce: 0.75, layer: 'front' },
+  { x: 1640, y: 950, r: 100, count: 8, spruce: 0.7, layer: 'front' },
 ];
 
 /** mulberry32: короткий детерминированный генератор */
