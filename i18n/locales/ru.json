@@ -555,7 +555,7 @@
       "twin": {
         "horizon": "+12 мес",
         "flows": "Потоки пассажиров",
-        "flowValue": "{value, number} млн пасс.",
+        "flowValue": "{value, number} млн/мес",
         "months": [
           "ЯНВ",
           "ФЕВ",

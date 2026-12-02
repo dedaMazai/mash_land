@@ -169,6 +169,7 @@ const loadOf = (flow: number): TwinLoad => (flow < 3.3 ? 'low' : flow < 4 ? 'mid
 const LOAD_TONE = { low: 'ok', mid: 'signal', high: 'alert' } as const;
 /** Пассажиров на каждом потоке одновременно */
 const LOAD_BEADS = { low: 1, mid: 2, high: 3 } as const;
+const MAX_BEADS = LOAD_BEADS.high;
 
 const MONTH_STEP = TIMELINE.w / MONTH_COUNT;
 const THUMB = { w: 6, from: TIMELINE.x + 4, to: TIMELINE.x + TIMELINE.w - 8 } as const;
@@ -218,10 +219,27 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
       {TWIN_GATES.map((x) => (
         <Plate key={x} x={x - 12} y={TWIN_GATE_Y - 6} z={TWIN_Z} w={24} d={14} r={3} tone="signalSoft" ink="hair" />
       ))}
-      {/* Густота потоков следует за месяцем на шкале: в пик пассажиров больше */}
-      {TWIN_FLOWS.map((route, i) => (
-        <Beads key={i} route={route} count={LOAD_BEADS[load]} speed={34} size={3.6} tone="signal" active={active} phase={i / TWIN_FLOWS.length} />
-      ))}
+      {/*
+        Густота потоков следует за месяцем на шкале: в пик пассажиров больше. На каждом потоке всегда
+        MAX_BEADS пассажиров с постоянным сдвигом фазы, лишние плавно гаснут — смена месяца не переставляет
+        остальных (при смене count у Beads все бусины перескакивали бы на новые места).
+      */}
+      {TWIN_FLOWS.map((route, i) =>
+        Array.from({ length: MAX_BEADS }, (_, k) => (
+          <g key={`${i}-${k}`} className={classNames(cls.fadeable, { [cls.faded]: k >= LOAD_BEADS[load] })}>
+            <Beads
+              route={route}
+              count={1}
+              speed={34}
+              size={3.6}
+              tone="signal"
+              active={active}
+              track={k === 0}
+              phase={i / TWIN_FLOWS.length + k / MAX_BEADS}
+            />
+          </g>
+        )),
+      )}
       <Prism x={TERMINAL.x} y={TERMINAL.y} z={TWIN_Z} w={TERMINAL.w} d={TERMINAL.d} h={TERMINAL.h} r={3} tone="ghost" dashed hatch={false} />
       {/* Шкала горизонта моделирования */}
       <Plate x={TIMELINE.x} y={TIMELINE.y} z={TWIN_Z} w={TIMELINE.w} d={TIMELINE.d} r={3} tone="paper" />
@@ -230,17 +248,9 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
           {name}
         </IsoLabel>
       ))}
-      {/* Бегунок: цвет — загруженность месяца, бирка над ним — пассажиропоток */}
+      {/* Бегунок: цвет — загруженность месяца под ним */}
       <Mover path={THUMB_PATH} duration={THUMB_DURATION} active={active} fade={0.05}>
-        {() => (
-          <g>
-            <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={THUMB.w} d={TIMELINE.d + 6} h={12} r={3} tone={LOAD_TONE[load]} hatch={false} />
-            {/* Выше бирки «+12 мес» у конца шкалы — проезжая, не наезжает на неё */}
-            <IsoTag at={[THUMB.w / 2, TIMELINE.y - 3, TWIN_Z + 12]} lift={40}>
-              {labels.twin.flowValue(flow)}
-            </IsoTag>
-          </g>
-        )}
+        {() => <Prism x={0} y={TIMELINE.y - 3} z={TWIN_Z} w={THUMB.w} d={TIMELINE.d + 6} h={12} r={3} tone={LOAD_TONE[load]} hatch={false} />}
       </Mover>
       {/* Стойки «реальный терминал → модель» — поверх шкалы, чтобы пунктир не обрывался на ней */}
       {corners.map(([x, y], i) => (
@@ -260,8 +270,12 @@ export function TwinLayer({ active, labels }: { active: boolean; labels: SceneLa
         </IsoTag>
       </Rise>
       <Rise delay={0.6}>
+        {/*
+          Пассажиропоток месяца под бегунком — в той же бирке, что и подпись потоков: отдельная бирка
+          на бегунке на узких экранах налезала на «Цифровой двойник» и «+12 мес»
+        */}
         <IsoTag at={[TWIN_ENTRY_X, TERMINAL.y + 6, TWIN_Z]} tone="paper" lift={14}>
-          {labels.twin.flows}
+          {`${labels.twin.flows} · ${labels.twin.flowValue(flow)}`}
         </IsoTag>
       </Rise>
       <Rise delay={0.8}>

@@ -23,7 +23,7 @@ export interface SceneLabels {
     horizon: string;
     flows: string;
     months: readonly string[];
-    /** Пассажиропоток месяца, млн: «4,5 млн пасс.» */
+    /** Пассажиропоток месяца, млн: «4,5 млн/мес» */
     flowValue: (value: number) => string;
   };
   forecast: { forecast: string; fact: string; accuracy: string };

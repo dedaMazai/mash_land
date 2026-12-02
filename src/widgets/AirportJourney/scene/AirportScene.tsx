@@ -91,8 +91,6 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
   const view = shown ?? MAP_ZONE;
   const id = shown?.id ?? null;
   const dim = (tag: SceneTag) => isDimmed(view, tag);
-  // Техника перрона ездит на общем плане и в зонах, где она в фокусе; на прочих крупных планах она погашена и стоит
-  const apronBusy = id === 'map' || id === 'rms' || id === 'coreon';
   const xray = id === 'parking' || id === 'erp';
   const litFloor = useStepper(id === 'erp', ERP_FLOOR_MS, labels.erp.floors.length);
 
@@ -149,7 +147,12 @@ export function AirportScene({ zone, focus, insetTop, labels, hovered, onHover, 
         <CoreonCrew active={id === 'coreon'} />
         <GisPins active={id === 'gis'} />
         <IsoGroup dim={dim('vehicles')}>
-          <ServiceVehicles active={apronBusy} />
+          {/*
+            Техника ездит всегда (кроме перелёта камеры — тогда стоит весь тикер): её положение считается
+            от общего времени сцены, и если бы она замирала в части зон, на возврате к общему плану
+            или к RMS машины перескакивали бы. Таймеры RMS идут по тому же времени.
+          */}
+          <ServiceVehicles active />
         </IsoGroup>
 
         {/* Лётное поле */}

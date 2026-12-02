@@ -9,6 +9,7 @@ import {
   APRON,
   DEPOT,
   DRIVEWAY,
+  FAR_GRASS,
   FORECAST_YARD,
   OFFICE,
   OFFICE_FLOORS,
@@ -109,18 +110,19 @@ const TAXI_ROUTE: Vec3[] = [
   [APRON.x + APRON.w - 65, APRON.y + APRON.d - 20, 0],
 ];
 
-/** Полоса травы за ВПП (см. `Ground`): стая замечена здесь, до полосы она не долетает */
-const FAR_GRASS = { y: RUNWAY.y + RUNWAY.d + 10, d: 70 } as const;
-/** Точка, где замечена стая: центр кольца тревоги на траве за ВПП */
-const BIRD_ALERT: Vec3 = [770, FAR_GRASS.y + FAR_GRASS.d / 2, 0];
+/**
+ * Точка, где замечена стая: центр кольца тревоги на траве за ВПП. По x — не у левого края кадра ГИС:
+ * на ноутбуках там лежит карточка отделения и закрывала бы кольцо.
+ */
+const BIRD_ALERT: Vec3 = [920, FAR_GRASS.y + FAR_GRASS.d / 2, 0];
 const BIRD_ALERT_R = 34;
 /**
  * Стая летит от леса за полем к ВПП низко над травой и растворяется в кольце тревоги, не долетая
  * до полосы: конец пути правее кольца, чтобы птицы не прятались за ножкой бирки.
  */
 const BIRD_PATH: Vec3[] = [
-  [860, FAR_GRASS.y + 250, 34],
-  [830, FAR_GRASS.y + 40, 24],
+  [BIRD_ALERT[0] + 90, FAR_GRASS.y + 250, 34],
+  [BIRD_ALERT[0] + 60, FAR_GRASS.y + 40, 24],
 ];
 const BIRD_DURATION = 11;
 const BIRD_FADE = { in: 0.15, out: 0.4 } as const;

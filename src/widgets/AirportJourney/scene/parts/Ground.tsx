@@ -4,6 +4,7 @@ import {
   DEPOT,
   FORECAST_YARD,
   DRIVEWAY,
+  FAR_GRASS,
   PARKING,
   PARKING_COLS,
   PARKING_ENTRY_SPOT,
@@ -47,7 +48,7 @@ export function Ground({ dimAirfield, dimApron, dimParking, dimRoad, dimForecast
       {/* Лётное поле: трава, ВПП, рулёжка */}
       <IsoGroup dim={dimAirfield}>
         <Plate x={-40} y={TAXIWAY.y + TAXIWAY.d + 10} w={1480} d={RUNWAY.y - TAXIWAY.y - TAXIWAY.d - 20} r={10} tone="grass" ink="hair" />
-        <Plate x={-40} y={RUNWAY.y + RUNWAY.d + 10} w={1480} d={70} r={10} tone="grass" ink="hair" />
+        <Plate x={FAR_GRASS.x} y={FAR_GRASS.y} w={FAR_GRASS.w} d={FAR_GRASS.d} r={10} tone="grass" ink="hair" />
 
         <Plate x={RUNWAY.x} y={RUNWAY.y} w={RUNWAY.w} d={RUNWAY.d} r={4} tone="asphalt" />
         {runwayDashes.map((x) => (

@@ -555,7 +555,7 @@
       "twin": {
         "horizon": "+12 mo",
         "flows": "Passenger flows",
-        "flowValue": "{value, number}M pax",
+        "flowValue": "{value, number}M/mo",
         "months": [
           "JAN",
           "FEB",

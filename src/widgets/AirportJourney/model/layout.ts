@@ -62,6 +62,8 @@ export const SERVICE_ROAD_Y = 625;
 export const TAXIWAY = { x: 100, y: 650, w: 1200, d: 30 } as const;
 export const RUNWAY = { x: 0, y: 760, w: 1400, d: 70 } as const;
 export const RUNWAY_CENTER_Y = RUNWAY.y + RUNWAY.d / 2;
+/** Полоса травы за ВПП (ближе к зрителю) */
+export const FAR_GRASS = { x: -40, y: RUNWAY.y + RUNWAY.d + 10, w: 1480, d: 70 } as const;
 
 export const FORECAST_YARD = { x: 30, y: 430, w: 210, d: 170 } as const;
 
