@@ -118,6 +118,22 @@ $anchor-offset: calc(#{$header-height} + #{$spacing-6});
   min-width: 0;
 }
 
+// Название и описание: все системы в одной ячейке, видна текущая — высота по самой длинной
+.heroText {
+  display: grid;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+.heroTextGhost {
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
 .kicker {
   @include mono-label;
   display: inline-flex;

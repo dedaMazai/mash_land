@@ -53,11 +53,29 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
           <header className={cls.hero}>
             <div className={cls.heroMain}>
               <p className={cls.kicker}>{t('kicker')}</p>
-              <h1 className={cls.heroTitle}>
-                <span className={cls.heroCode}>{system.code}</span>
-                <span className={cls.heroName}>{system.name}</span>
-              </h1>
-              <p className={cls.lead}>{system.lead}</p>
+              {/*
+                Название и описание у систем разной длины. Невидимые копии остальных систем лежат
+                в той же ячейке сетки, поэтому блок всегда высотой с самый длинный текст на любой
+                ширине — при переключении систем кнопки и стопка не прыгают.
+              */}
+              <div className={cls.heroText}>
+                <div>
+                  <h1 className={cls.heroTitle}>
+                    <span className={cls.heroCode}>{system.code}</span>
+                    <span className={cls.heroName}>{system.name}</span>
+                  </h1>
+                  <p className={cls.lead}>{system.lead}</p>
+                </div>
+                {DOC_SYSTEMS.filter((item) => item !== slug).map((item) => (
+                  <div key={item} className={cls.heroTextGhost} aria-hidden="true" data-nosnippet="">
+                    <div className={cls.heroTitle}>
+                      <span className={cls.heroCode}>{systems[item].code}</span>
+                      <span className={cls.heroName}>{systems[item].name}</span>
+                    </div>
+                    <p className={cls.lead}>{systems[item].lead}</p>
+                  </div>
+                ))}
+              </div>
               <div className={cls.actions}>
                 <ContactRequestButton
                   topic={slug}
