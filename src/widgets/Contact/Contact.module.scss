@@ -150,6 +150,12 @@
   gap: $spacing-3;
 }
 
+// <legend> не участвует во flex-раскладке fieldset, gap до неё не доходит — отступ задаём явно
+.topics > legend {
+  padding: 0;
+  margin-bottom: $spacing-3;
+}
+
 .topicList {
   display: flex;
   flex-wrap: wrap;
