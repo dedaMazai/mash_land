@@ -1,11 +1,26 @@
 @use '@/src/app/styles/variables' as *;
 
+$button-transition: $transition-colors, box-shadow $transition-base $ease-default, scale 120ms $ease-default;
+
 .Button {
   cursor: pointer;
   color: var(--text-primary);
   padding: $spacing-2 $spacing-4;
   display: flex;
   align-items: center;
+  gap: $spacing-2;
+  // Отклик на нажатие: кнопка чуть «проседает» (свойство `scale`, переход — в $button-transition)
+  scale: 1;
+
+  &:active:not(:disabled, .disabled) {
+    scale: 0.97;
+  }
+
+  @include reduced-motion {
+    &:active:not(:disabled, .disabled) {
+      scale: 1;
+    }
+  }
 
   &:hover {
       color: var(--accent-ink);
@@ -17,7 +32,7 @@
 }
 
 .withAddon {
-  padding: 0 $spacing-4;
+  gap: $spacing-3;
 }
 
 .addonLeft, .addonRight, .prevIcon {
@@ -174,7 +189,7 @@
   font-family: $font-heading;
   font-weight: $font-weight-semibold;
   letter-spacing: 0.01em;
-  transition: $transition-colors;
+  transition: $button-transition;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -254,7 +269,7 @@
   font-family: $font-heading;
   font-weight: $font-weight-semibold;
   letter-spacing: 0.01em;
-  transition: $transition-colors;
+  transition: $button-transition;
   display: flex;
   align-items: center;
   justify-content: center;

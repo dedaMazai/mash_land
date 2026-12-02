@@ -90,9 +90,9 @@ export const Button = forwardRef(
       const content = (
           <>
               {prevIcon && <div className={cls.prevIcon}>{prevIcon}</div>}
-              <div className={cls.addonLeft}>{addonLeft}</div>
+              {addonLeft && <span className={cls.addonLeft}>{addonLeft}</span>}
               {children}
-              <div className={cls.addonRight}>{addonRight}</div>
+              {addonRight && <span className={cls.addonRight}>{addonRight}</span>}
           </>
       );
 

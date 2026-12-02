@@ -1,14 +1,15 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { ContactRequestLink, type ContactTopic } from '@/src/widgets/Contact';
+import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { DocEntry } from '../content/types';
 import cls from '../Documentation.module.scss';
 
 interface DocItemProps {
   doc: DocEntry;
   number: string;
-  /** Куда ведёт «Запросить», пока файла нет: заявка с выбранной темой */
-  requestHref: string;
+  /** Тема заявки для «Запросить», пока файла нет (на общей странице — без темы) */
+  topic?: ContactTopic;
   /** Разделы раскрыты сразу (первый документ — основной) */
   defaultOpen?: boolean;
 }
@@ -22,9 +23,9 @@ const FileIcon: FC = () => (
 
 /**
  * DocItem — строка документа: номер, тип, название, краткое содержание,
- * разделы и файл. Файлов пока нет — показываем «по запросу» и ссылку на заявку
+ * разделы и файл. Файлов пока нет — показываем «по запросу» и кнопку заявки (окно с формой)
  */
-export const DocItem: FC<DocItemProps> = ({ doc, number, requestHref, defaultOpen = false }) => {
+export const DocItem: FC<DocItemProps> = ({ doc, number, topic, defaultOpen = false }) => {
   const t = useTranslations('documentation');
 
   return (
@@ -59,12 +60,17 @@ export const DocItem: FC<DocItemProps> = ({ doc, number, requestHref, defaultOpe
         </span>
         {doc.file ? (
           <a href={doc.file} className={cls.fileAction} download>
-            {t('download')} <span aria-hidden="true">↓</span>
+            {t('download')} <span className={classNames(cls.arrow, {}, [cls.arrowDown])} aria-hidden="true">↓</span>
           </a>
         ) : (
-          <Link href={requestHref} className={cls.fileAction} aria-label={t('requestAria', { title: doc.title })}>
-            {t('request')} <span aria-hidden="true">→</span>
-          </Link>
+          <ContactRequestLink
+            topic={topic}
+            message={t('requestDocMessage', { title: doc.title })}
+            className={cls.fileAction}
+            aria-label={t('requestAria', { title: doc.title })}
+          >
+            {t('request')} <span className={cls.arrow} aria-hidden="true">→</span>
+          </ContactRequestLink>
         )}
       </div>
     </li>

@@ -200,10 +200,11 @@
 }
 
 // Form Wrapper
+// Светлая карточка выделяет форму на сером фоне секции и модального окна
 .formWrapper {
-  background-color: transparent;
+  background-color: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: $radius-none;
+  border-radius: $radius-lg;
   padding: $spacing-8;
   position: relative;
   overflow: hidden;

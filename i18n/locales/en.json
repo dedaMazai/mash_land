@@ -208,7 +208,8 @@
     "switchLanguage": "Переключить на русский",
     "closeNotification": "Close notification",
     "footerNav": "Footer navigation",
-    "required": "required field"
+    "required": "required field",
+    "closeDialog": "Close dialog"
   },
   "errorPage": {
     "kicker": "Error",
@@ -687,7 +688,7 @@
     "request": "Request",
     "requestAria": "Request the document “{title}”",
     "requestSet": "Request the full set",
-    "showOnMap": "Show on the map",
+    "showOnMap": "Show on the diagram",
     "outline": "Document sections",
     "onPage": "On this page",
     "allSystems": "All systems",
@@ -729,6 +730,8 @@
       "title": "Can’t find the document you need?",
       "text": "Write to us: we will send the current edition or answer your questions about our systems.",
       "cta": "Leave a request"
-    }
+    },
+    "requestSetMessage": "Please send me the full {code} documentation set: {name}.",
+    "requestDocMessage": "Please send me the document “{title}”."
   }
 }

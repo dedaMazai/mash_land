@@ -1,0 +1,67 @@
+@use '@/src/app/styles/variables' as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: $z-index-modal;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: rgba(19, 19, 19, 0.56);
+  overscroll-behavior: contain;
+
+  @include md {
+    align-items: center;
+    padding: $spacing-6;
+  }
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  outline: none;
+  padding: $spacing-16 $spacing-5 $spacing-8;
+
+  @include md {
+    max-width: 1200px;
+    max-height: calc(100dvh - #{$spacing-12});
+    border-radius: $radius-xl;
+    // Сверху место под крестик, чтобы он не заходил на содержимое
+    padding: $spacing-16 $spacing-12 $spacing-12;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.close {
+  position: absolute;
+  top: $spacing-4;
+  right: $spacing-4;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: $radius-full;
+  background: var(--bg-accent);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: $transition-colors, scale 120ms $ease-default;
+
+  @include hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+  }
+
+  &:active {
+    scale: 0.94;
+  }
+
+  @include focus-visible;
+}

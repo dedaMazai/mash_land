@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, FormEvent, useCallback, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, useId, FormEvent, useCallback, KeyboardEvent } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useLocale, useTranslations } from 'next-intl';
 import { InvisibleSmartCaptcha } from '@yandex/smart-captcha';
@@ -278,6 +278,15 @@ interface ContactProps {
   defaultTopics?: readonly ContactTopic[];
 }
 
+export interface ContactPanelProps extends ContactProps {
+  /** Текст сообщения, подставленный заранее (заявка на документ со страницы документации) */
+  defaultMessage?: string;
+  /** Предвыбор темы из `?service=` — только у секции на главной */
+  readTopicFromUrl?: boolean;
+  /** Колонки «въезжают» при прокрутке; в модальном окне не нужно — окно анимируется само */
+  revealOnScroll?: boolean;
+}
+
 /** Читает ?service=web из адреса и убирает его, чтобы не мешал при шаринге ссылки */
 function consumeTopicFromUrl(): ContactTopic | null {
   const url = new URL(window.location.href);
@@ -291,16 +300,32 @@ function consumeTopicFromUrl(): ContactTopic | null {
 const FIELD_ORDER: readonly FieldName[] = ['name', 'email', 'message', 'privacy'];
 
 /**
- * Contact — секция с формой обратной связи:
- * выбор темы, валидация с подсказками, невидимая капча, Telegram как альтернатива
+ * Contact — секция «Контакты» на главной: заголовок, контакты слева и форма справа
  */
 export function Contact({ defaultTopics = [] }: ContactProps) {
+  return (
+    <Section id="contact" className={cls.contact} padding="lg">
+      <Container maxWidth="xxxl">
+        <ContactPanel defaultTopics={defaultTopics} readTopicFromUrl />
+      </Container>
+    </Section>
+  );
+}
+
+/**
+ * ContactPanel — содержимое блока заявки (контакты + форма), общее для секции на главной
+ * и модального окна: выбор темы, валидация с подсказками, невидимая капча, Telegram как альтернатива
+ */
+export function ContactPanel({ defaultTopics = [], defaultMessage, readTopicFromUrl = false, revealOnScroll = true }: ContactPanelProps) {
   const t = useTranslations('contact');
+  // id полей уникальны: форма может стоять и в секции, и в модальном окне
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
   const tA11y = useTranslations('a11y');
   const locale = useLocale();
   // В статическом зеркале нет /api/contact — заявки только через Telegram
   const [contactMethod, setContactMethod] = useState<ContactMethod>(IS_STATIC_EXPORT && HAS_TELEGRAM ? 'telegram' : 'email');
-  const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
+  const [formData, setFormData] = useState<FormData>(() => ({ ...EMPTY_FORM, message: defaultMessage ?? '' }));
   const [topics, setTopics] = useState<ContactTopic[]>(() => [...defaultTopics]);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
@@ -338,6 +363,7 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
 
   // Предвыбор темы из ссылки вида /?service=web#contact (CTA со страниц услуг)
   useEffect(() => {
+    if (!readTopicFromUrl) return undefined;
     const applyFromUrl = () => {
       const topic = consumeTopicFromUrl();
       if (!topic) return;
@@ -347,7 +373,7 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
     applyFromUrl();
     window.addEventListener('popstate', applyFromUrl);
     return () => window.removeEventListener('popstate', applyFromUrl);
-  }, []);
+  }, [readTopicFromUrl]);
 
   const toggleTopic = (topic: ContactTopic) => {
     setTopics((prev) => (prev.includes(topic) ? prev.filter((item) => item !== topic) : [...prev, topic]));
@@ -585,14 +611,14 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
 
   const fieldA11y = (field: FieldName) => ({
     'aria-invalid': errors[field] ? true : undefined,
-    'aria-describedby': errors[field] ? `${field}-error` : undefined,
+    'aria-describedby': errors[field] ? fid(`${field}-error`) : undefined,
   });
 
   const renderError = (field: FieldName) => (
     <AnimatePresence>
       {errors[field] && (
         <motion.span
-          id={`${field}-error`}
+          id={fid(`${field}-error`)}
           className={cls.error}
           role="alert"
           initial={{ opacity: 0, y: -5 }}
@@ -612,340 +638,331 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
   const showSuccess = formStatus.submitted && formStatus.success && successInfo !== null;
   const loadingStage = formStatus.stage ?? 'send';
 
+  const reveal = (x: number, delay = 0) =>
+    revealOnScroll
+      ? { initial: { opacity: 0, x }, whileInView: { opacity: 1, x: 0 }, viewport: { once: true }, transition: { duration: 0.6, delay } }
+      : {};
+
   return (
-    <Section id="contact" className={cls.contact} padding="lg">
-      <Container maxWidth="xxxl">
-        <div className={cls.grid}>
-          {/* Left Column - Title & Info */}
-          <motion.div
-            className={cls.info}
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Heading level={2} className={cls.title}>
-              {t('title')}
-            </Heading>
-            <Text size="lg" color="secondary" className={cls.tagline}>
-              {t('tagline')}
-            </Text>
+    <>
+      <div className={cls.grid}>
+        {/* Left Column - Title & Info */}
+        <motion.div className={cls.info} {...reveal(-30)}>
+          <Heading level={2} className={cls.title}>
+            {t('title')}
+          </Heading>
+          <Text size="lg" color="secondary" className={cls.tagline}>
+            {t('tagline')}
+          </Text>
 
-            <ul className={cls.details}>
+          <ul className={cls.details}>
+            <li>
+              <a href={`mailto:${CONTACTS.email}`} className={cls.detailItem}>
+                <EmailIcon />
+                <span className={cls.detailLink}>{CONTACTS.email}</span>
+              </a>
+            </li>
+            <li>
+              <a href={CONTACTS.phoneHref} className={cls.detailItem}>
+                <PhoneIcon />
+                <span className={cls.detailLink}>{CONTACTS.phone}</span>
+              </a>
+            </li>
+            {HAS_TELEGRAM && (
               <li>
-                <a href={`mailto:${CONTACTS.email}`} className={cls.detailItem}>
-                  <EmailIcon />
-                  <span className={cls.detailLink}>{CONTACTS.email}</span>
-                </a>
-              </li>
-              <li>
-                <a href={CONTACTS.phoneHref} className={cls.detailItem}>
-                  <PhoneIcon />
-                  <span className={cls.detailLink}>{CONTACTS.phone}</span>
-                </a>
-              </li>
-              {HAS_TELEGRAM && (
-                <li>
-                  <a href={CONTACTS.telegramManager} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
-                    <TelegramIcon />
-                    <span className={cls.detailLink}>{CONTACTS.telegramManagerHandle}</span>
-                  </a>
-                </li>
-              )}
-              <li>
-                <a href={CONTACTS.mapUrl} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
-                  <LocationIcon />
-                  <span className={cls.detailLink}>{t('location')}</span>
-                </a>
-              </li>
-            </ul>
-
-            <p className={cls.responseNote}>
-              <span className={cls.responseDot} aria-hidden="true" />
-              {t('responseTime')}
-            </p>
-          </motion.div>
-
-          {/* Right Column - Form */}
-          <motion.div
-            className={cls.formWrapper}
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            {!IS_STATIC_EXPORT && HAS_TELEGRAM && (
-              <div
-                className={cls.methodTabs}
-                role="tablist"
-                aria-label={t('form.methodLabel')}
-                onKeyDown={handleTabKeyDown}
-                inert={showSuccess}
-              >
-                <button
-                  ref={emailTabRef}
-                  type="button"
-                  role="tab"
-                  id="contact-tab-email"
-                  aria-selected={contactMethod === 'email'}
-                  aria-controls="contact-panel"
-                  tabIndex={contactMethod === 'email' ? 0 : -1}
-                  className={classNames(cls.methodTab, { [cls.active]: contactMethod === 'email' })}
-                  onClick={() => switchMethod('email')}
-                >
-                  <EmailIcon />
-                  {t('form.methodEmail')}
-                </button>
-                <button
-                  ref={telegramTabRef}
-                  type="button"
-                  role="tab"
-                  id="contact-tab-telegram"
-                  aria-selected={contactMethod === 'telegram'}
-                  aria-controls="contact-panel"
-                  tabIndex={contactMethod === 'telegram' ? 0 : -1}
-                  className={classNames(cls.methodTab, { [cls.active]: contactMethod === 'telegram' })}
-                  onClick={() => switchMethod('telegram')}
-                >
+                <a href={CONTACTS.telegramManager} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
                   <TelegramIcon />
-                  {t('form.methodTelegram')}
-                </button>
-
-                <motion.div
-                  className={cls.tabIndicator}
-                  animate={{ x: contactMethod === 'email' ? '0%' : '100%' }}
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  aria-hidden="true"
-                />
-              </div>
+                  <span className={cls.detailLink}>{CONTACTS.telegramManagerHandle}</span>
+                </a>
+              </li>
             )}
+            <li>
+              <a href={CONTACTS.mapUrl} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
+                <LocationIcon />
+                <span className={cls.detailLink}>{t('location')}</span>
+              </a>
+            </li>
+          </ul>
 
+          <p className={cls.responseNote}>
+            <span className={cls.responseDot} aria-hidden="true" />
+            {t('responseTime')}
+          </p>
+        </motion.div>
+
+        {/* Right Column - Form */}
+        <motion.div className={cls.formWrapper} {...reveal(30, 0.2)}>
+          {!IS_STATIC_EXPORT && HAS_TELEGRAM && (
             <div
-              className={cls.formContent}
-              id="contact-panel"
-              role={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : 'tabpanel'}
-              aria-labelledby={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : contactMethod === 'email' ? 'contact-tab-email' : 'contact-tab-telegram'}
+              className={cls.methodTabs}
+              role="tablist"
+              aria-label={t('form.methodLabel')}
+              onKeyDown={handleTabKeyDown}
               inert={showSuccess}
             >
-              <AnimatePresence mode="wait">
-                {contactMethod === 'telegram' ? (
-                  <TelegramCTA key="telegram" t={t} />
-                ) : (
-                  <motion.form
-                    ref={formRef}
-                    key="form"
-                    // ym-hide-content — Вебвизор не записывает содержимое формы с персональными данными
-                    className={classNames(cls.form, 'ym-hide-content')}
-                    onSubmit={handleSubmit}
-                    noValidate
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <fieldset className={cls.topics}>
-                      <legend className={cls.label}>{t('form.topicsLabel')}</legend>
-                      <div className={cls.topicList}>
-                        {CONTACT_TOPICS.map((topic) => {
-                          const selected = topics.includes(topic);
-                          return (
-                            <button
-                              key={topic}
-                              type="button"
-                              className={classNames(cls.topicChip, { [cls.topicChipActive]: selected })}
-                              aria-pressed={selected}
-                              onClick={() => toggleTopic(topic)}
-                            >
-                              {t(`form.topics.${topic}`)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
+              <button
+                ref={emailTabRef}
+                type="button"
+                role="tab"
+                id={fid('contact-tab-email')}
+                aria-selected={contactMethod === 'email'}
+                aria-controls={fid('contact-panel')}
+                tabIndex={contactMethod === 'email' ? 0 : -1}
+                className={classNames(cls.methodTab, { [cls.active]: contactMethod === 'email' })}
+                onClick={() => switchMethod('email')}
+              >
+                <EmailIcon />
+                {t('form.methodEmail')}
+              </button>
+              <button
+                ref={telegramTabRef}
+                type="button"
+                role="tab"
+                id={fid('contact-tab-telegram')}
+                aria-selected={contactMethod === 'telegram'}
+                aria-controls={fid('contact-panel')}
+                tabIndex={contactMethod === 'telegram' ? 0 : -1}
+                className={classNames(cls.methodTab, { [cls.active]: contactMethod === 'telegram' })}
+                onClick={() => switchMethod('telegram')}
+              >
+                <TelegramIcon />
+                {t('form.methodTelegram')}
+              </button>
 
-                    <div className={cls.formRow}>
-                      <div className={cls.formGroup}>
-                        <label htmlFor="name" className={cls.label}>
-                          {t('form.name')}{requiredMark}
-                        </label>
-                        <input
-                          type="text"
-                          id="name"
-                          name="name"
-                          autoComplete="name"
-                          value={formData.name}
-                          onChange={handleChange}
-                          placeholder={t('form.namePlaceholder')}
-                          className={classNames(cls.input, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.name) })}
-                          maxLength={200}
-                          required
-                          {...fieldA11y('name')}
-                        />
-                        {renderError('name')}
-                      </div>
+              <motion.div
+                className={cls.tabIndicator}
+                animate={{ x: contactMethod === 'email' ? '0%' : '100%' }}
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                aria-hidden="true"
+              />
+            </div>
+          )}
 
-                      <div className={cls.formGroup}>
-                        <label htmlFor="email" className={cls.label}>
-                          {t('form.email')}{requiredMark}
-                        </label>
-                        <input
-                          type="email"
-                          id="email"
-                          name="email"
-                          autoComplete="email"
-                          inputMode="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          placeholder={t('form.emailPlaceholder')}
-                          className={classNames(cls.input, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.email) })}
-                          maxLength={254}
-                          required
-                          {...fieldA11y('email')}
-                        />
-                        {renderError('email')}
-                      </div>
+          <div
+            className={cls.formContent}
+            id={fid('contact-panel')}
+            role={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : 'tabpanel'}
+            aria-labelledby={IS_STATIC_EXPORT || !HAS_TELEGRAM ? undefined : contactMethod === 'email' ? fid('contact-tab-email') : fid('contact-tab-telegram')}
+            inert={showSuccess}
+          >
+            <AnimatePresence mode="wait">
+              {contactMethod === 'telegram' ? (
+                <TelegramCTA key="telegram" t={t} />
+              ) : (
+                <motion.form
+                  ref={formRef}
+                  key="form"
+                  // ym-hide-content — Вебвизор не записывает содержимое формы с персональными данными
+                  className={classNames(cls.form, 'ym-hide-content')}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <fieldset className={cls.topics}>
+                    <legend className={cls.label}>{t('form.topicsLabel')}</legend>
+                    <div className={cls.topicList}>
+                      {CONTACT_TOPICS.map((topic) => {
+                        const selected = topics.includes(topic);
+                        return (
+                          <button
+                            key={topic}
+                            type="button"
+                            className={classNames(cls.topicChip, { [cls.topicChipActive]: selected })}
+                            aria-pressed={selected}
+                            onClick={() => toggleTopic(topic)}
+                          >
+                            {t(`form.topics.${topic}`)}
+                          </button>
+                        );
+                      })}
                     </div>
+                  </fieldset>
 
+                  <div className={cls.formRow}>
                     <div className={cls.formGroup}>
-                      <label htmlFor="company" className={cls.label}>
-                        {t('form.company')}
+                      <label htmlFor={fid('name')} className={cls.label}>
+                        {t('form.name')}{requiredMark}
                       </label>
                       <input
                         type="text"
-                        id="company"
-                        name="company"
-                        autoComplete="organization"
-                        value={formData.company}
+                        id={fid('name')}
+                        name="name"
+                        autoComplete="name"
+                        value={formData.name}
                         onChange={handleChange}
-                        placeholder={t('form.companyPlaceholder')}
-                        className={classNames(cls.input, 'ym-disable-keys')}
+                        placeholder={t('form.namePlaceholder')}
+                        className={classNames(cls.input, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.name) })}
                         maxLength={200}
+                        required
+                        {...fieldA11y('name')}
                       />
+                      {renderError('name')}
                     </div>
 
                     <div className={cls.formGroup}>
-                      <label htmlFor="message" className={cls.label}>
-                        {t('form.message')}{requiredMark}
+                      <label htmlFor={fid('email')} className={cls.label}>
+                        {t('form.email')}{requiredMark}
                       </label>
-                      <textarea
-                        id="message"
-                        name="message"
-                        value={formData.message}
+                      <input
+                        type="email"
+                        id={fid('email')}
+                        name="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        value={formData.email}
                         onChange={handleChange}
-                        placeholder={t('form.messagePlaceholder')}
-                        className={classNames(cls.textarea, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.message) })}
-                        rows={4}
-                        maxLength={5000}
+                        placeholder={t('form.emailPlaceholder')}
+                        className={classNames(cls.input, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.email) })}
+                        maxLength={254}
                         required
-                        {...fieldA11y('message')}
+                        {...fieldA11y('email')}
                       />
-                      {renderError('message')}
+                      {renderError('email')}
                     </div>
+                  </div>
 
-                    <div className={cls.checkboxGroup}>
-                      <div className={cls.checkboxRow}>
-                        <label className={cls.checkboxLabel}>
-                          <input
-                            type="checkbox"
-                            name="privacy"
-                            checked={privacyAccepted}
-                            onChange={(e) => handlePrivacyChange(e.target.checked)}
-                            className={cls.checkbox}
-                            aria-label={`${t('form.privacy')} ${t('form.privacyLink')}`}
-                            required
-                            {...fieldA11y('privacy')}
-                          />
-                          <span
-                            className={classNames(cls.checkboxCustom, { [cls.checkboxInvalid]: Boolean(errors.privacy) })}
-                            aria-hidden="true"
-                          >
-                            {privacyAccepted && <CheckIcon />}
-                          </span>
-                          <span className={cls.checkboxText}>{t('form.privacy')}</span>
-                        </label>
-                        <Link href="/personal_data_consent" target="_blank" className={cls.privacyLink}>
-                          {t('form.privacyLink')}
-                        </Link>
-                      </div>
-                      {renderError('privacy')}
-                      <p className={cls.policyNote}>
-                        {t.rich('form.policyNote', {
-                          link: (chunks) => (
-                            <Link href="/privacy_policy" target="_blank" className={cls.privacyLink}>
-                              {chunks}
-                            </Link>
-                          ),
-                        })}
-                      </p>
+                  <div className={cls.formGroup}>
+                    <label htmlFor={fid('company')} className={cls.label}>
+                      {t('form.company')}
+                    </label>
+                    <input
+                      type="text"
+                      id={fid('company')}
+                      name="company"
+                      autoComplete="organization"
+                      value={formData.company}
+                      onChange={handleChange}
+                      placeholder={t('form.companyPlaceholder')}
+                      className={classNames(cls.input, 'ym-disable-keys')}
+                      maxLength={200}
+                    />
+                  </div>
+
+                  <div className={cls.formGroup}>
+                    <label htmlFor={fid('message')} className={cls.label}>
+                      {t('form.message')}{requiredMark}
+                    </label>
+                    <textarea
+                      id={fid('message')}
+                      name="message"
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder={t('form.messagePlaceholder')}
+                      className={classNames(cls.textarea, 'ym-disable-keys', { [cls.inputError]: Boolean(errors.message) })}
+                      rows={4}
+                      maxLength={5000}
+                      required
+                      {...fieldA11y('message')}
+                    />
+                    {renderError('message')}
+                  </div>
+
+                  <div className={cls.checkboxGroup}>
+                    <div className={cls.checkboxRow}>
+                      <label className={cls.checkboxLabel}>
+                        <input
+                          type="checkbox"
+                          name="privacy"
+                          checked={privacyAccepted}
+                          onChange={(e) => handlePrivacyChange(e.target.checked)}
+                          className={cls.checkbox}
+                          aria-label={`${t('form.privacy')} ${t('form.privacyLink')}`}
+                          required
+                          {...fieldA11y('privacy')}
+                        />
+                        <span
+                          className={classNames(cls.checkboxCustom, { [cls.checkboxInvalid]: Boolean(errors.privacy) })}
+                          aria-hidden="true"
+                        >
+                          {privacyAccepted && <CheckIcon />}
+                        </span>
+                        <span className={cls.checkboxText}>{t('form.privacy')}</span>
+                      </label>
+                      <Link href="/personal_data_consent" target="_blank" className={cls.privacyLink}>
+                        {t('form.privacyLink')}
+                      </Link>
                     </div>
-
-                    <button
-                      type="submit"
-                      className={cls.submitButton}
-                      aria-busy={formStatus.loading}
-                      disabled={formStatus.loading}
-                    >
-                      <AnimatePresence mode="wait" initial={false}>
-                        {formStatus.loading ? (
-                          <motion.span
-                            key={`loading-${loadingStage}`}
-                            className={cls.buttonContent}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -8 }}
-                            transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
-                          >
-                            <span className={cls.stageIndex} aria-hidden="true">
-                              {loadingStage === 'verify' ? '01' : '02'} / 02
-                            </span>
-                            {t(loadingStage === 'verify' ? 'form.stageVerify' : 'form.stageSend')}
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            key="submit"
-                            className={cls.buttonContent}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                          >
-                            {t('form.submit')}
-                            <SendIcon />
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
-                      {formStatus.loading && <span className={cls.progressBar} aria-hidden="true" />}
-                    </button>
-
-                    <p className={cls.formNote}>
-                      {requiredMark}<span className={cls.visuallyHidden}>{tA11y('required')}</span> {t('form.requiredNote')}
+                    {renderError('privacy')}
+                    <p className={cls.policyNote}>
+                      {t.rich('form.policyNote', {
+                        link: (chunks) => (
+                          <Link href="/privacy_policy" target="_blank" className={cls.privacyLink}>
+                            {chunks}
+                          </Link>
+                        ),
+                      })}
                     </p>
+                  </div>
 
-                    {CAPTCHA_SITEKEY && (
-                      <InvisibleSmartCaptcha
-                        key={captchaKey}
-                        sitekey={CAPTCHA_SITEKEY}
-                        language={locale === 'ru' ? 'ru' : 'en'}
-                        visible={captchaVisible}
-                        onSuccess={(token) => void sendForm(token)}
-                        onChallengeVisible={handleChallengeVisible}
-                        onChallengeHidden={handleChallengeHidden}
-                        onNetworkError={handleCaptchaError}
-                        onJavascriptError={handleCaptchaError}
-                      />
-                    )}
-                  </motion.form>
-                )}
-              </AnimatePresence>
-            </div>
+                  <button
+                    type="submit"
+                    className={cls.submitButton}
+                    aria-busy={formStatus.loading}
+                    disabled={formStatus.loading}
+                  >
+                    <AnimatePresence mode="wait" initial={false}>
+                      {formStatus.loading ? (
+                        <motion.span
+                          key={`loading-${loadingStage}`}
+                          className={cls.buttonContent}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+                        >
+                          <span className={cls.stageIndex} aria-hidden="true">
+                            {loadingStage === 'verify' ? '01' : '02'} / 02
+                          </span>
+                          {t(loadingStage === 'verify' ? 'form.stageVerify' : 'form.stageSend')}
+                        </motion.span>
+                      ) : (
+                        <motion.span
+                          key="submit"
+                          className={cls.buttonContent}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                        >
+                          {t('form.submit')}
+                          <SendIcon />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                    {formStatus.loading && <span className={cls.progressBar} aria-hidden="true" />}
+                  </button>
 
-            <AnimatePresence>
-              {showSuccess && successInfo && (
-                <SuccessState key="success" {...successInfo} onReset={resetForm} t={t} />
+                  <p className={cls.formNote}>
+                    {requiredMark}<span className={cls.visuallyHidden}>{tA11y('required')}</span> {t('form.requiredNote')}
+                  </p>
+
+                  {CAPTCHA_SITEKEY && (
+                    <InvisibleSmartCaptcha
+                      key={captchaKey}
+                      sitekey={CAPTCHA_SITEKEY}
+                      language={locale === 'ru' ? 'ru' : 'en'}
+                      visible={captchaVisible}
+                      onSuccess={(token) => void sendForm(token)}
+                      onChallengeVisible={handleChallengeVisible}
+                      onChallengeHidden={handleChallengeHidden}
+                      onNetworkError={handleCaptchaError}
+                      onJavascriptError={handleCaptchaError}
+                    />
+                  )}
+                </motion.form>
               )}
             </AnimatePresence>
-          </motion.div>
-        </div>
-      </Container>
+          </div>
+
+          <AnimatePresence>
+            {showSuccess && successInfo && (
+              <SuccessState key="success" {...successInfo} onReset={resetForm} t={t} />
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </div>
 
       <Toast
         message={formStatus.error || ''}
@@ -954,7 +971,7 @@ export function Contact({ defaultTopics = [] }: ContactProps) {
         onClose={clearError}
         duration={8000}
       />
-    </Section>
+    </>
   );
 }
 

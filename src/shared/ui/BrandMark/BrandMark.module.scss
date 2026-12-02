@@ -1,40 +1,36 @@
 @use '@/src/app/styles/variables' as *;
 
-$mark-size: 34px;
+// Знак по высоте равен двум строкам названия, как в фирменном логотипе
+$name-size: 17px;
+$name-leading: 1.02;
+$mark-height: 32px;
 
 .BrandMark {
   display: inline-flex;
   align-items: center;
-  gap: $spacing-3;
+  gap: 12px;
+  color: inherit;
 }
 
 .mark {
-  width: $mark-size;
-  height: $mark-size;
+  height: $mark-height;
+  width: auto;
+  aspect-ratio: 582 / 678;
   flex: none;
-}
-
-// Плашка графитовая в обеих темах — знак всегда читается одинаково
-.tile {
-  fill: #131313;
-}
-
-.outer {
-  fill: #FFAC02;
-}
-
-.inner {
-  fill: #F7F7F7;
-}
-
-:global(.dark) .tile {
-  stroke: #2c2f33;
-  stroke-width: 12px;
+  fill: currentColor;
 }
 
 .name {
+  display: flex;
+  flex-direction: column;
   font-family: $font-heading;
-  font-weight: $font-weight-bold;
-  letter-spacing: -0.03em;
+  font-size: $name-size;
+  font-weight: $font-weight-medium;
+  line-height: $name-leading;
+  letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.line {
+  display: block;
 }

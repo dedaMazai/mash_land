@@ -341,7 +341,8 @@ export function CoreonLayer({ active, labels }: { active: boolean; labels: Scene
         )}
       </Mover>
       <Rise delay={0.2}>
-        <IsoTag at={[BOARD.x + BOARD.w - 60, BOARD.y, BOARD.z + 4]} tone="signal" lift={16}>
+        {/* У передней кромки доски: по задней едет бирка «Сейчас» и наезжала бы на эту */}
+        <IsoTag at={[BOARD.x + BOARD.w - 50, BOARD.y + BOARD.d, BOARD.z]} tone="signal" lift={16}>
           Coreon
         </IsoTag>
       </Rise>
