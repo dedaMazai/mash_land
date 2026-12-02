@@ -6,7 +6,9 @@
   isolation: isolate;
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  // clip, а не hidden: hidden делает секцию контейнером прокрутки, и sticky-заголовки внутри
+  // («Почему мы», «Частые вопросы») не прилипали, а стояли со сдвигом на свой top
+  overflow-x: clip;
   box-sizing: border-box;
 }
 

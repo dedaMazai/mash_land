@@ -206,9 +206,11 @@
 
 .wordmark {
   font-family: $font-heading;
-  font-size: clamp(4rem, 16.5vw, 22rem);
+  // Ширина строки ≈ 7.5 × кегль: при 12.4vw надпись занимает ~93% ширины и не обрезается по краям
+  font-size: clamp(2.5rem, 12.4vw, 22rem);
   font-weight: $font-weight-bold;
-  letter-spacing: -0.04em;
+  // Без сильного отрицательного трекинга: у контурного текста контуры соседних букв перекрещивались
+  letter-spacing: -0.015em;
   white-space: nowrap;
   color: transparent;
   -webkit-text-stroke: 1.5px var(--border-hover);
