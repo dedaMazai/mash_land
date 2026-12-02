@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Container } from '@/src/shared/ui/Container';
-import { TreeScatter, type ScatterTree } from '@/src/shared/ui/TreeScatter';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
@@ -12,12 +11,6 @@ import { DOCS_PATH, docsPath, isDocSystem, type DocSystemSlug } from '@/src/shar
 import cls from './Documents.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
-
-/** Редкие деревья фоном — продолжение леса со схемы */
-const DOCUMENT_TREES: readonly ScatterTree[] = [
-  { side: 'right', x: 46, y: '30%', kind: 'spruce', size: 0.9 },
-  { side: 'left', x: 44, y: '86%', kind: 'round', size: 0.8 },
-];
 interface DocumentEntry {
   code: string;
   title: string;
@@ -46,7 +39,6 @@ export function Documents({ number }: DocumentsProps) {
 
   return (
     <Section id="documents" className={cls.documents} padding="lg">
-      <TreeScatter trees={DOCUMENT_TREES} />
       <Container maxWidth="xxxl">
         <div className={cls.head}>
           <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} />

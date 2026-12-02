@@ -19,12 +19,14 @@ const STATS = [
 ] as const;
 
 
-/** Редкие деревья фоном — продолжение леса со схемы */
+/**
+ * Единственные деревья вне схемы: три штуки справа под её краем — плавный переход
+ * от леса вокруг аэропорта к странице. В остальных секциях деревьев нет.
+ */
 const ABOUT_TREES: readonly ScatterTree[] = [
   { side: 'right', x: 380, y: '196px', kind: 'spruce', size: 0.9 },
   { side: 'right', x: 214, y: '178px', kind: 'spruce', size: 1.1 },
   { side: 'right', x: 186, y: '204px', kind: 'round', size: 0.85 },
-  { side: 'left', x: 46, y: '64%', kind: 'spruce', size: 0.85 },
 ];
 interface AboutProps {
   number: string;

@@ -443,12 +443,14 @@ $ink-width-bold: 1.8px;
   --t-light: var(--iso-tree);
   --t-dark: var(--iso-tree-side);
   --t-trunk: var(--iso-trunk);
-  --t-ink: var(--iso-ink-soft);
+  // Контур тише, чем у зданий: лес — фон и не должен перетягивать внимание
+  --t-ink: color-mix(in srgb, var(--iso-ink-soft) 65%, transparent);
 }
 
+// Погашенный лес остаётся бледно-зелёным: в цвет погашенных зданий он выглядел заснеженным
 .dim .tree {
-  --t-light: var(--iso-out-top);
-  --t-dark: var(--iso-out-right);
+  --t-light: color-mix(in srgb, var(--iso-tree) 55%, var(--iso-out-top));
+  --t-dark: color-mix(in srgb, var(--iso-tree-side) 55%, var(--iso-out-right));
   // Ствол приглушаем, но не до цвета пола — иначе погашенные кроны «висят» в воздухе
   --t-trunk: color-mix(in srgb, var(--iso-trunk) 55%, var(--iso-out-right));
   // Вдвое тише обводки погашенных зданий: у дерева три яруса контуров, и лес «звенел» бы ярче фокуса
@@ -483,7 +485,7 @@ $ink-width-bold: 1.8px;
 
 .treeShadow {
   fill: var(--iso-ink);
-  fill-opacity: 0.06;
+  fill-opacity: 0.045;
 }
 
 .dim .treeShadow {
