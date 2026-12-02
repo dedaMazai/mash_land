@@ -16,17 +16,19 @@ export const RequestIcon: FC = () => (
   </svg>
 );
 
-/** «Показать на схеме»: плита плана в изометрии, кольцо на земле и метка-капля над ним */
+/**
+ * «Показать на схеме»: плита плана в изометрии и крупная метка геолокации над ней.
+ * Метка контурная, с «окном» в центре, как привычный значок геолокации; кромки плиты
+ * обрываются у её боков, чтобы линии не сливались. Под остриём тень — при наведении
+ * метка поднимается, а тень остаётся на плане.
+ */
 export const SchemeIcon: FC = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 11.4 21.5 15.8 12 20.2 2.5 15.8z" />
-    <ellipse cx="12" cy="15.8" rx="3.6" ry="1.7" strokeWidth="1.3" />
-    <path
-      className={cls.iconPin}
-      fill="currentColor"
-      fillRule="evenodd"
-      stroke="none"
-      d="M12 15.6c-.5-.5-4.8-4.6-4.8-8a4.8 4.8 0 0 1 9.6 0c0 3.4-4.3 7.5-4.8 8zM12 9.4a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z"
-    />
+    <path d="M7.4 15.4 2 17.9 12 22.6 22 17.9 16.6 15.4" />
+    <ellipse cx="12" cy="18.2" rx="2.6" ry="1.15" fill="currentColor" stroke="none" opacity="0.4" />
+    <g className={cls.iconPin}>
+      <path d="M17.6 8.6c0 3.9-4 7.8-5 8.6a1 1 0 0 1-1.2 0c-1-.8-5-4.7-5-8.6a5.6 5.6 0 0 1 11.2 0z" />
+      <circle cx="12" cy="8.6" r="2" />
+    </g>
   </svg>
 );

@@ -29,6 +29,12 @@ export const PARKING_COLS = 8;
 export const PARKING_GATE: Vec3 = [PARKING.x + PARKING.w - 30, PARKING.y + PARKING.d + 8, 0];
 /** Место напротив ворот не размечено: через него машины проезжают с въезда в проход */
 export const PARKING_ENTRY_SPOT = { row: 1, col: PARKING_COLS - 1 } as const;
+/**
+ * Круг машины, заезжающей на парковку, с. Попутный поток дороги (на запад) идёт
+ * с периодом вдвое больше и той же скоростью, так что машина въезда едет в потоке
+ * посередине между двумя попутными и не проезжает сквозь них.
+ */
+export const PARKING_ENTRY_PERIOD = 13;
 
 export const OFFICE: Box = { x: 1040, y: 60, w: 110, d: 100, h: 0 };
 export const OFFICE_FLOORS = 5;

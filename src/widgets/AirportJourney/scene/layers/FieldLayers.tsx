@@ -19,6 +19,7 @@ import {
   PARKING,
   PARKING_CAMERA,
   PARKING_COLS,
+  PARKING_ENTRY_PERIOD,
   PARKING_ENTRY_SPOT,
   PARKING_GATE,
   PARKING_ROWS,
@@ -357,14 +358,16 @@ const FREE_SPOTS = PARKING_OCCUPIED.filter((o, i) => !o && !isEntry(i)).length;
 
 const AISLE_Y = (PARKING_ROWS[0] + PARKING_SPOT.d + PARKING_ROWS[1]) / 2;
 const [targetX, targetY] = spotCenter(PARKING_TARGET.row, PARKING_TARGET.col);
+/** Машина едет на запад по своей полосе — дальней, у парковки (как поток ROAD_WEST), и сворачивает направо */
+const ENTRY_LANE_Y = ROAD.y + 11;
 const ENTRY_PATH: Vec3[] = [
-  [PARKING_GATE[0] + 280, ROAD.y + ROAD.d - 8, 0],
-  [PARKING_GATE[0], ROAD.y + ROAD.d - 8, 0],
+  [PARKING_GATE[0] + 280, ENTRY_LANE_Y, 0],
+  [PARKING_GATE[0], ENTRY_LANE_Y, 0],
   [PARKING_GATE[0], AISLE_Y, 0],
   [targetX, AISLE_Y, 0],
   [targetX, targetY, 0],
 ];
-const ENTRY_DURATION = 13;
+const ENTRY_DURATION = PARKING_ENTRY_PERIOD;
 /** Машина появляется уже в движении, а на месте стоит заметное время */
 const ENTRY_DWELL = [0, 0.24] as const;
 const ENTRY_FADE = { in: 0.06, out: 0.07 } as const;

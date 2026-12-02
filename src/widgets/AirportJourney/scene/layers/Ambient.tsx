@@ -2,7 +2,7 @@
 
 import { Mover, type MoverPose } from '@/src/shared/ui/Iso';
 import type { Vec3 } from '@/src/shared/lib/iso';
-import { ROAD, RUNWAY, RUNWAY_CENTER_Y } from '../../model/layout';
+import { PARKING_ENTRY_PERIOD, ROAD, RUNWAY, RUNWAY_CENTER_Y } from '../../model/layout';
 import { Aircraft, AircraftShadow } from '../parts/Aircraft';
 import { Vehicle } from '../parts/Vehicle';
 
@@ -38,15 +38,21 @@ const ROAD_WEST: Vec3[] = [
   [ROAD.x + ROAD.w + 60, LANE_A, 0],
   [ROAD.x - 60, LANE_A, 0],
 ];
+/**
+ * Поток на запад — в одной полосе с машиной въезда на парковку: та же скорость
+ * (период — два её круга) и фазы, при которых она идёт посередине между попутными
+ */
+const ROAD_WEST_PERIOD = PARKING_ENTRY_PERIOD * 2;
+const ROAD_WEST_OFFSETS = [0.09, 0.59] as const;
 
 /** Фоновая жизнь, которая не зависит от шага: машины на дороге */
 export function RoadTraffic() {
   return (
     <g aria-hidden="true">
-      <Mover path={ROAD_WEST} duration={19} offset={0.2} fade={ROAD_FADE}>
+      <Mover path={ROAD_WEST} duration={ROAD_WEST_PERIOD} offset={ROAD_WEST_OFFSETS[0]} fade={ROAD_FADE}>
         {(pose: MoverPose) => <Vehicle kind="car" pose={pose} tone="brand" />}
       </Mover>
-      <Mover path={ROAD_WEST} duration={19} offset={0.7} fade={ROAD_FADE}>
+      <Mover path={ROAD_WEST} duration={ROAD_WEST_PERIOD} offset={ROAD_WEST_OFFSETS[1]} fade={ROAD_FADE}>
         {(pose: MoverPose) => <Vehicle kind="bus" pose={pose} />}
       </Mover>
       <Mover path={ROAD_EAST} duration={16} offset={0.45} fade={ROAD_FADE}>

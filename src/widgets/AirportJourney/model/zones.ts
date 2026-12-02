@@ -1,6 +1,19 @@
 import type { Vec3, WorldBounds } from '@/src/shared/lib/iso';
 import { docsPath } from '@/src/shared/config';
-import { DEPOT, FORECAST_YARD, HUB, OFFICE, OFFICE_FLOORS, OFFICE_FLOOR_H, PARKING, TERMINAL, TOWER } from './layout';
+import {
+  DEPOT,
+  FORECAST_YARD,
+  HANGAR,
+  HUB,
+  OFFICE,
+  OFFICE_FLOORS,
+  OFFICE_FLOOR_H,
+  PARKING,
+  RUNWAY,
+  TAXIWAY,
+  TERMINAL,
+  TOWER,
+} from './layout';
 
 /**
  * Отделения аэропорта = продукты. Единый источник для карты (метки и области клика),
@@ -59,6 +72,24 @@ export interface Product extends Zone {
 const OFFICE_TOP = OFFICE_FLOORS * OFFICE_FLOOR_H;
 const TERMINAL_SPLIT = TERMINAL.x + 330;
 
+/** Coreon: ангар ТОиР вместе с депо техники перед ним — один блок */
+const COREON_BLOCK = {
+  x: HANGAR.x - 8,
+  y: HANGAR.y - 8,
+  w: Math.max(HANGAR.w, DEPOT.w) + 16,
+  d: DEPOT.y + DEPOT.d - HANGAR.y + 16,
+  h: HANGAR.h + 8,
+};
+
+/** ГИС: лётное поле целиком — рулёжка, полоса травы и ВПП во всю длину */
+const AIRFIELD_BLOCK = {
+  x: RUNWAY.x,
+  y: TAXIWAY.y - 6,
+  w: RUNWAY.w,
+  d: RUNWAY.y + RUNWAY.d - TAXIWAY.y + 12,
+  h: 0,
+};
+
 export const MAP_ZONE: Zone = {
   id: 'map',
   camera: { x: 190, y: 70, w: 1000, d: 640, h: 60 },
@@ -111,7 +142,7 @@ export const PRODUCTS: readonly Product[] = [
     id: 'coreon',
     camera: { x: 470, y: 420, w: 760, d: 220, h: 170 },
     focus: ['apron', 'vehicles', 'hangar'],
-    hotspot: { ...DEPOT, h: 16 },
+    hotspot: COREON_BLOCK,
     pin: [DEPOT.x + DEPOT.w / 2, DEPOT.y + DEPOT.d / 2, 34],
     docs: docsPath('coreon'),
   },
@@ -119,7 +150,7 @@ export const PRODUCTS: readonly Product[] = [
     id: 'gis',
     camera: { x: 700, y: 560, w: 620, d: 300, h: 90 },
     focus: ['airfield', 'aircraft'],
-    hotspot: { x: 100, y: 690, w: 1100, d: 70, h: 0 },
+    hotspot: AIRFIELD_BLOCK,
     pin: [520, 725, 20],
     docs: docsPath('gis'),
   },
