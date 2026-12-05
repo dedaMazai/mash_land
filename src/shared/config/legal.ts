@@ -29,6 +29,11 @@ export function operatorIds(locale: 'ru' | 'en'): string {
   return ids.join(', ');
 }
 
+/** Регистрационные номера и адрес оператора одной строкой — без пустых частей */
+export function operatorLine(locale: 'ru' | 'en'): string {
+  return [operatorIds(locale), locale === 'ru' ? OPERATOR.regionRu : OPERATOR.regionEn].filter(Boolean).join(', ');
+}
+
 export interface LegalVersion {
   version: string;
   /** Дата вступления в силу, ISO yyyy-mm-dd — фиксированная, не вычисляется */

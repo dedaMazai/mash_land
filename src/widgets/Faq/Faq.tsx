@@ -25,7 +25,7 @@ export function Faq({ number }: FaqProps) {
   const items = t.raw('items') as FaqEntry[];
 
   return (
-    <Section id="faq" className={cls.faq} padding="lg">
+    <Section id="faq" className={`${cls.faq} section-inverse`} padding="lg">
       <Container maxWidth="xxxl">
         <div className={cls.grid}>
           <SectionHeading number={number} kicker={t('subtitle')} title={t('title')} className={cls.heading} />

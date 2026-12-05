@@ -44,18 +44,17 @@ $card-min-h: 260px;
   min-height: $card-min-h;
   padding: $spacing-6;
   color: var(--text-primary);
-  background: var(--bg-elevated);
-  border: 1px solid var(--iso-ink);
-  border-radius: $radius-xl;
-  box-shadow: 0 2px 0 var(--iso-ink);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: $pdp-radius;
   transition:
     transform $transition-base $ease-default,
-    box-shadow $transition-base $ease-default;
+    border-color $transition-base $ease-default;
 
   @include hover {
     color: var(--text-primary);
     transform: translateY(-3px);
-    box-shadow: 0 5px 0 var(--iso-ink);
+    border-color: var(--text-primary);
   }
 }
 

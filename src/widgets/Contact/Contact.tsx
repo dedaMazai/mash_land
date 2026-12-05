@@ -11,7 +11,7 @@ import { Section } from '@/src/shared/ui/Section';
 import { Toast } from '@/src/shared/ui/Toast';
 import { Marquee } from '@/src/shared/ui/Marquee';
 import { TextReveal } from '@/src/shared/ui/TextReveal';
-import { CONTACTS, HAS_TELEGRAM, IS_STATIC_EXPORT, PD_CONSENT_VERSION } from '@/src/shared/config';
+import { CONTACTS, HAS_ADDRESS, HAS_PHONE, HAS_TELEGRAM, IS_STATIC_EXPORT, PD_CONSENT_VERSION } from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Contact.module.scss';
@@ -27,7 +27,7 @@ type FieldName = keyof FormData | 'privacy';
 type FormErrors = Partial<Record<FieldName, string>>;
 
 /** Темы обращения — чипы над формой. Совпадают со slug услуг + отдельное AI-направление */
-export const CONTACT_TOPICS = ['aos', 'coreon', 'gis', 'rosa', 'parking', 'erp'] as const;
+export const CONTACT_TOPICS = ['construction', 'acceptance', 'deals', 'tenders', 'mobile', 'ai', 'full'] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
 function isContactTopic(value: string): value is ContactTopic {
@@ -211,12 +211,12 @@ function SuccessState({ requestId, sentAt, topics, onReset, t }: SuccessStatePro
               <TelegramIcon />
               {t('form.successUrgent')}
             </a>
-          ) : (
+          ) : HAS_PHONE ? (
             <a href={CONTACTS.phoneHref} className={cls.successTelegram}>
               <PhoneIcon />
               {t('form.successUrgentPhone')}
             </a>
-          )}
+          ) : null}
           <button type="button" className={cls.successReset} onClick={onReset}>
             {t('form.sendAnother')}
           </button>
@@ -662,12 +662,14 @@ export function ContactPanel({ defaultTopics = [], defaultMessage, readTopicFrom
                 <span className={cls.detailLink}>{CONTACTS.email}</span>
               </a>
             </li>
-            <li>
-              <a href={CONTACTS.phoneHref} className={cls.detailItem}>
-                <PhoneIcon />
-                <span className={cls.detailLink}>{CONTACTS.phone}</span>
-              </a>
-            </li>
+            {HAS_PHONE && (
+              <li>
+                <a href={CONTACTS.phoneHref} className={cls.detailItem}>
+                  <PhoneIcon />
+                  <span className={cls.detailLink}>{CONTACTS.phone}</span>
+                </a>
+              </li>
+            )}
             {HAS_TELEGRAM && (
               <li>
                 <a href={CONTACTS.telegramManager} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
@@ -676,12 +678,14 @@ export function ContactPanel({ defaultTopics = [], defaultMessage, readTopicFrom
                 </a>
               </li>
             )}
-            <li>
-              <a href={CONTACTS.mapUrl} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
-                <LocationIcon />
-                <span className={cls.detailLink}>{t('location')}</span>
-              </a>
-            </li>
+            {HAS_ADDRESS && (
+              <li>
+                <a href={CONTACTS.mapUrl} target="_blank" rel="noopener noreferrer" className={cls.detailItem}>
+                  <LocationIcon />
+                  <span className={cls.detailLink}>{t('location')}</span>
+                </a>
+              </li>
+            )}
           </ul>
 
           <p className={cls.responseNote}>

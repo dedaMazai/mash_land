@@ -4,12 +4,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { openCookieSettings } from '@/src/shared/ui/CookieConsent';
-import { CONTACTS, DOCS_PATH, OPERATOR, operatorIds } from '@/src/shared/config';
+import { CERTIFICATE_PATH, CONTACTS, DOCS_PATH, HAS_PHONE, OPERATOR, operatorIds } from '@/src/shared/config';
 import cls from './Footer.module.scss';
 
 /**
- * Footer - редакционный подвал: моно-навигация, контакты
- * и огромный контурный wordmark КОД ОТКРЫТИЯ внизу
+ * Footer - подвал: навигация, контакты, свидетельство о регистрации ПО
+ * и огромный контурный wordmark PIONEER DIGITAL внизу
  */
 export function Footer() {
   const t = useTranslations('footer');
@@ -19,8 +19,11 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   const companyLinks = [
-    { label: t('links.about'), href: '/#about' },
-    { label: tNav('products'), href: '/#journey' },
+    { label: tNav('site'), href: '/#journey' },
+    { label: tNav('modules'), href: '/#modules' },
+    { label: tNav('mobile'), href: '/#app' },
+    { label: tNav('platform'), href: '/#platform' },
+    { label: tNav('launch'), href: '/#launch' },
     { label: t('links.documents'), href: DOCS_PATH },
     { label: t('links.faq'), href: '/#faq' },
     { label: tNav('contact'), href: '/#contact' },
@@ -58,8 +61,13 @@ export function Footer() {
             <a href={`mailto:${CONTACTS.email}`} className={cls.contactLink}>
               {CONTACTS.email}
             </a>
-            <a href={CONTACTS.phoneHref} className={cls.contactLink}>
-              {CONTACTS.phone}
+            {HAS_PHONE && (
+              <a href={CONTACTS.phoneHref} className={cls.contactLink}>
+                {CONTACTS.phone}
+              </a>
+            )}
+            <a href={CERTIFICATE_PATH} className={cls.contactLink} target="_blank" rel="noopener noreferrer">
+              {t('certificate')}
             </a>
             {socialLinks.length > 0 && (
               <div className={cls.socialLinks}>
@@ -90,10 +98,9 @@ export function Footer() {
 
         <div className={cls.legalRow}>
           <span className={cls.operator}>
-            {t('operator', {
-              name: locale === 'ru' ? OPERATOR.shortNameRu : OPERATOR.shortNameEn,
-              ids: operatorIds(locale === 'ru' ? 'ru' : 'en'),
-            })}
+            {[locale === 'ru' ? OPERATOR.shortNameRu : OPERATOR.shortNameEn, operatorIds(locale === 'ru' ? 'ru' : 'en')]
+              .filter(Boolean)
+              .join(', ')}
           </span>
           <ul className={cls.legalList}>
             {legalLinks.map((link) => (
@@ -118,7 +125,7 @@ export function Footer() {
       </Container>
 
       <div className={cls.wordmarkWrap} aria-hidden="true">
-        <span className={cls.wordmark}>КОД ОТКРЫТИЯ</span>
+        <span className={cls.wordmark}>PIONEER DIGITAL</span>
       </div>
     </footer>
   );

@@ -72,10 +72,12 @@ export const LegalDocument: FC<LegalDocumentProps> = (props) => {
               <dt>{t('operator')}</dt>
               <dd>{isRu ? OPERATOR.shortNameRu : OPERATOR.shortNameEn}</dd>
             </div>
-            <div>
-              <dt>{t('inn')}</dt>
-              <dd>{OPERATOR.inn}</dd>
-            </div>
+            {OPERATOR.inn && (
+              <div>
+                <dt>{t('inn')}</dt>
+                <dd>{OPERATOR.inn}</dd>
+              </div>
+            )}
             {OPERATOR.ogrn && (
               <div>
                 <dt>{t('ogrn')}</dt>

@@ -1,11 +1,11 @@
-import { OPERATOR, operatorIds } from '@/src/shared/config';
+import { OPERATOR, operatorLine } from '@/src/shared/config';
 import type { LegalDocument } from '@/src/shared/lib/legal';
 
 const email = { text: OPERATOR.email, href: `mailto:${OPERATOR.email}` };
 
 export const privacyPolicyEn: LegalDocument = {
   title: 'Privacy Policy',
-  lead: 'Our policy on personal data processing: what data we receive through cd-it.ru, why, on what legal basis, who we share it with and how you can control it.',
+  lead: `Our policy on personal data processing: what data we receive through ${OPERATOR.site}, why, on what legal basis, who we share it with and how you can control it.`,
   translationNote: 'This is a translation of the Russian-language Policy provided for convenience. In case of any discrepancy, the Russian version prevails.',
   summary: {
     title: 'In short',
@@ -35,7 +35,7 @@ export const privacyPolicyEn: LegalDocument = {
           text: [
             'The personal data operator (the “Operator”, “we”) is ',
             { strong: OPERATOR.fullNameEn },
-            `, ${operatorIds('en')}, ${OPERATOR.regionEn}. Contact email for personal data matters: `,
+            `, ${operatorLine('en')}. Contact email for personal data matters: `,
             email,
             '.',
           ],
@@ -392,7 +392,7 @@ export const privacyPolicyEn: LegalDocument = {
           type: 'paragraph',
           text: [
             { strong: OPERATOR.fullNameEn },
-            `. ${operatorIds('en')}. ${OPERATOR.regionEn}.`,
+            `. ${operatorLine('en')}.`,
           ],
         },
         {

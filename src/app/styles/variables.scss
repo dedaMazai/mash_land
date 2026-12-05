@@ -362,3 +362,55 @@ $container-max-lg: $container-lg;
 $container-max-xl: $container-xl;
 $container-max-2xl: $container-2xl;
 $container-max-3xl: $container-3xl;
+
+// ===================
+// Блоки PDP (gopdp.ru): карточка с радиусом 20px и тонкой линией, кнопка-«пилюля»
+// ===================
+
+$pdp-radius: 20px;
+
+@mixin pdp-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: $pdp-radius;
+}
+
+@mixin pdp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-height: 44px;
+  padding: 0 $spacing-5;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  border-radius: $radius-full;
+  border: 1px solid transparent;
+  transition:
+    transform 0.25s var(--ease-editorial),
+    border-color $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@mixin pdp-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+}
+
+// Крупный лид секции, как .lead на gopdp
+@mixin pdp-lead {
+  max-width: 680px;
+  font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}

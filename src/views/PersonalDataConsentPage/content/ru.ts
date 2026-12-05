@@ -1,4 +1,4 @@
-import { OPERATOR, operatorIds } from '@/src/shared/config';
+import { OPERATOR, operatorLine } from '@/src/shared/config';
 import type { LegalDocument } from '@/src/shared/lib/legal';
 
 const email = { text: OPERATOR.email, href: `mailto:${OPERATOR.email}` };
@@ -18,7 +18,7 @@ export const pdConsentRu: LegalDocument = {
             OPERATOR.site,
             ' и проставляя отметку «Даю согласие на обработку персональных данных», свободно, своей волей и в своём интересе даю конкретное, предметное, информированное, сознательное и однозначное согласие ',
             { strong: OPERATOR.fullNameRu },
-            ` (${operatorIds('ru')}, ${OPERATOR.regionRu}; далее — Оператор) на обработку моих персональных данных на условиях, указанных ниже.`,
+            ` (${operatorLine('ru')}; далее — Оператор) на обработку моих персональных данных на условиях, указанных ниже.`,
           ],
         },
       ],

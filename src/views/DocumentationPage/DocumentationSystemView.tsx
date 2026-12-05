@@ -2,8 +2,8 @@ import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { Button } from '@/src/shared/ui/Button';
-import { ContactModalProvider, ContactRequestButton } from '@/src/widgets/Contact';
-import { CONTACTS, DOC_SYSTEMS, docsPath, type DocSystemSlug } from '@/src/shared/config';
+import { ContactModalProvider, ContactRequestButton, type ContactTopic } from '@/src/widgets/Contact';
+import { CONTACTS, DOC_SYSTEMS, HAS_PHONE, docsPath, type DocSystemSlug } from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { getDocumentation } from './content';
 import { Breadcrumbs } from './ui/Breadcrumbs';
@@ -13,6 +13,13 @@ import { DocSwitchLink } from './ui/DocSwitchLink';
 import { DocSystemTabs } from './ui/DocSystemTabs';
 import { RequestIcon, SchemeIcon } from './ui/ActionIcons';
 import cls from './Documentation.module.scss';
+
+/** Тема заявки, которой помечается запрос документов раздела */
+const REQUEST_TOPIC: Record<DocSystemSlug, ContactTopic> = {
+  platform: 'full',
+  mobile: 'mobile',
+  delivery: 'full',
+};
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocumentationSystemViewProps {
@@ -93,7 +100,7 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
               </div>
               <div className={cls.actions}>
                 <ContactRequestButton
-                  topic={slug}
+                  topic={REQUEST_TOPIC[slug]}
                   message={t('requestSetMessage', { code: system.code, name: system.name })}
                   variant="filled"
                   size="l"
@@ -177,7 +184,7 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
                       key={doc.id}
                       doc={doc}
                       number={pad(index)}
-                      topic={slug}
+                      topic={REQUEST_TOPIC[slug]}
                       defaultOpen={index === 0}
                     />
                   ))}
@@ -224,10 +231,12 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
                       <dt>{t('email')}</dt>
                       <dd><a href={`mailto:${CONTACTS.email}`}>{CONTACTS.email}</a></dd>
                     </div>
-                    <div>
-                      <dt>{t('phone')}</dt>
-                      <dd><a href={CONTACTS.phoneHref}>{CONTACTS.phone}</a></dd>
-                    </div>
+                    {HAS_PHONE && (
+                      <div>
+                        <dt>{t('phone')}</dt>
+                        <dd><a href={CONTACTS.phoneHref}>{CONTACTS.phone}</a></dd>
+                      </div>
+                    )}
                   </dl>
                 </div>
               </section>

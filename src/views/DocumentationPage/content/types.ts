@@ -32,7 +32,7 @@ export interface DocSystem {
   code: string;
   name: string;
   lead: string;
-  /** Отделение на карте аэропорта: /#{mapHash} откроет его карточку */
+  /** Участок стройплощадки: /#{mapHash} откроет его историю на схеме */
   mapHash: string;
   documents: readonly DocEntry[];
   modules: readonly DocModule[];

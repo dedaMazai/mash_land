@@ -16,7 +16,7 @@ import { EASE_EDITORIAL } from '@/src/shared/lib/motion';
 import cls from './Header.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
-type NavKey = 'products' | 'about' | 'documents' | 'faq' | 'contact';
+type NavKey = 'site' | 'modules' | 'mobile' | 'platform' | 'launch' | 'faq';
 
 interface NavItem {
   key: NavKey;
@@ -28,11 +28,12 @@ interface NavItem {
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { key: 'products', href: '/#journey' },
-  { key: 'about', href: '/#about' },
-  { key: 'documents', href: '/#documents' },
+  { key: 'site', href: '/#journey' },
+  { key: 'modules', href: '/#modules' },
+  { key: 'mobile', href: '/#app' },
+  { key: 'platform', href: '/#platform' },
+  { key: 'launch', href: '/#launch' },
   { key: 'faq', href: '/#faq' },
-  { key: 'contact', href: '/#contact' },
 ];
 
 const spyId = (item: NavItem) => item.spy ?? splitHref(item.href).hash;

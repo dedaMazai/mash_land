@@ -59,7 +59,7 @@ function crownPaths([cx, cy]: Vec2, a: number, b: number): { body: string; shade
 
 /**
  * Дерево в стиле сцены: плоские грани с тонкой обводкой, левая сторона светлее правой —
- * как у зданий. Статичное: лес вокруг аэропорта — фон, он не должен отвлекать.
+ * как у зданий. Статичное: озеленение — фон, оно не должно отвлекать.
  */
 function IsoTreeBase({ at, kind = 'spruce', size = 1, className }: IsoTreeProps) {
   const [x, y] = at;

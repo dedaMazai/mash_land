@@ -1,0 +1,123 @@
+@use '@/src/app/styles/variables' as *;
+
+.offer {
+  display: grid;
+  gap: $spacing-6;
+
+  @include lg {
+    grid-template-columns: 1fr 1fr;
+    gap: $spacing-12;
+    align-items: start;
+  }
+}
+
+.price {
+  @include pdp-card;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-2;
+  padding: $spacing-8;
+}
+
+.priceFrom {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.priceValue {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: $font-weight-semibold;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.priceUnit {
+  font-size: $font-size-base;
+  color: var(--text-secondary);
+}
+
+.cta {
+  @include pdp-pill;
+  margin-top: $spacing-4;
+  color: var(--accent-contrast);
+  background: var(--accent);
+
+  &:hover {
+    color: var(--accent-contrast);
+  }
+}
+
+.included {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.includedItem {
+  padding: $spacing-4 0 $spacing-4 $spacing-8;
+  position: relative;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+
+  &::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--status-ok);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: $spacing-3;
+  margin-top: $spacing-16;
+  list-style: none;
+  counter-reset: step;
+
+  @include md {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  padding-top: $spacing-4;
+  border-top: 2px solid var(--text-primary);
+}
+
+.stepNum {
+  font-family: $font-mono;
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+}
+
+.stepTitle {
+  font-size: $font-size-xl;
+  letter-spacing: -0.02em;
+}
+
+.stepText {
+  font-size: $font-size-sm;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.certificate {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-top: $spacing-12;
+  font-size: $font-size-sm;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+
+  &:hover {
+    color: var(--text-primary);
+  }
+}

@@ -18,12 +18,13 @@ const CONSENT_VERSION_PATTERN = /^\d{1,3}\.\d{1,3}$/;
 
 // Темы обращения из формы — только из белого списка
 const TOPIC_LABELS: Record<string, string> = {
-  aos: 'AOS: AODB, ресурсы, информирование, моделирование',
-  coreon: 'Coreon: планирование задач и смен',
-  gis: 'ГИС аэропорта',
-  rosa: 'РОСА: события и сбойные ситуации',
-  parking: 'Копаркинг',
-  erp: '1С / SAP / поддержка ИС',
+  construction: 'Стройконтроль',
+  acceptance: 'Приёмки и передача',
+  deals: 'Сделки',
+  tenders: 'Тендеры',
+  mobile: 'Мобильное приложение',
+  ai: 'AI-агент',
+  full: 'Полный цикл',
 };
 
 function parseTopics(raw: unknown): string[] {
@@ -281,7 +282,7 @@ export async function POST(request: NextRequest) {
     const safeMessage = sanitizeHtml(message);
 
     // Короткий номер заявки: показывается посетителю и стоит в теме письма — по нему легко найти обращение
-    const requestId = `GA-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
+    const requestId = `PDP-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 
     const toEmail = process.env.CONTACT_EMAIL || 'info@example.com';
     const subjectName = toHeaderText(name);
@@ -289,14 +290,14 @@ export async function POST(request: NextRequest) {
 
     // Mail.ru и Яндекс принимают письма только от адреса авторизованного ящика
     const info = await getTransporter(smtpUser, smtpPass).sendMail({
-      from: { name: 'Заявка с сайта Код открытия', address: smtpUser },
+      from: { name: 'Заявка с сайта PDP', address: smtpUser },
       to: toEmail,
       replyTo: { name: subjectName, address: email.trim() },
       subject: `[${requestId}] Новая заявка от ${subjectName}${subjectCompany ? ` (${subjectCompany})` : ''}${topics.length ? ` — ${topics.join(', ')}` : ''}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h2 style="color: #1a1a1a; border-bottom: 3px solid #D4FF3F; padding-bottom: 10px;">
-            Новая заявка с сайта Код открытия · ${requestId}
+          <h2 style="color: #1a1a1a; border-bottom: 3px solid #000000; padding-bottom: 10px;">
+            Новая заявка с сайта PDP · ${requestId}
           </h2>
 
           <div style="background: #f8fafc; border-radius: 8px; padding: 20px; margin: 20px 0;">
@@ -307,7 +308,7 @@ export async function POST(request: NextRequest) {
 
             <p style="margin: 0 0 12px 0;">
               <strong style="color: #64748b;">Email:</strong><br/>
-              <a href="mailto:${safeEmail}" style="color: #5C7000; font-size: 16px;">${safeEmail}</a>
+              <a href="mailto:${safeEmail}" style="color: #000000; font-size: 16px;">${safeEmail}</a>
             </p>
 
             ${topics.length ? `
@@ -335,12 +336,12 @@ export async function POST(request: NextRequest) {
           </p>
 
           <p style="color: #94a3b8; font-size: 12px; margin-top: 20px;">
-            Это письмо отправлено автоматически с сайта example.com · язык сайта: ${locale.toUpperCase()}
+            Это письмо отправлено автоматически с сайта gopdp.ru · язык сайта: ${locale.toUpperCase()}
           </p>
         </div>
       `,
       text: `
-Новая заявка с сайта Код открытия · ${requestId}
+Новая заявка с сайта PDP · ${requestId}
 
 Имя: ${name}
 Email: ${email}
@@ -353,7 +354,7 @@ ${message}
 Согласие на обработку ПДн: ${consentRecord}
 
 ---
-Это письмо отправлено автоматически с сайта example.com
+Это письмо отправлено автоматически с сайта gopdp.ru
       `.trim(),
     });
 

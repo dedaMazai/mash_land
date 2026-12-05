@@ -1,181 +1,127 @@
 {
   "metadata": {
-    "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-    "description": "Kod Otkrytiya builds and supports airport software: AODB and system integration, resource management, Coreon, passenger information, digital twin, AI forecasting, GIS, ROSA and Coparking.",
-    "keywords": "airport software, AODB, RMS, Coreon, airport GIS, airport digital twin, passenger information, Sheremetyevo, Coparking, 1C, SAP",
-    "author": "Kod Otkrytiya",
-    "siteName": "Kod Otkrytiya",
+    "title": "Pioneer Digital Platform — end-to-end control of the construction project",
+    "description": "PDP is a digital construction management platform: tenders, construction control, acceptance, deals, handover and operation in one system. A mobile app for on-site work, installed on the customer's servers.",
+    "keywords": "construction management, construction control, apartment acceptance, unit grid, contractor tenders, offer analysis, developer software, construction control mobile app, PDP, Pioneer Digital Platform",
+    "author": "PIONEER DIGITAL",
+    "siteName": "Pioneer Digital Platform",
     "openGraph": {
-      "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-      "description": "A digital airport ecosystem: AODB, resources, passenger info, digital twin, GIS, ROSA and Coparking.",
-      "siteName": "Kod Otkrytiya",
-      "imageAlt": "Kod Otkrytiya — airport software"
+      "title": "Pioneer Digital Platform — end-to-end project control",
+      "description": "Tender, construction, acceptance, sale, handover and operation — in one system and one data contour.",
+      "siteName": "Pioneer Digital Platform",
+      "imageAlt": "Pioneer Digital Platform — construction management platform"
     },
     "twitter": {
-      "title": "Kod Otkrytiya — IT company supporting Sheremetyevo Airport",
-      "description": "A digital airport ecosystem: AODB, resources, passenger info, digital twin, GIS, ROSA and Coparking."
+      "title": "Pioneer Digital Platform — end-to-end project control",
+      "description": "Tender, construction, acceptance, sale, handover and operation — in one system and one data contour."
     },
     "structuredData": {
-      "name": "Kod Otkrytiya",
-      "authorName": "Kod Otkrytiya",
+      "name": "PIONEER DIGITAL",
+      "authorName": "PIONEER DIGITAL",
       "foundingDate": "",
       "numberOfEmployees": ""
     }
   },
   "nav": {
     "home": "Home",
-    "products": "Products",
-    "about": "About",
+    "site": "Site",
+    "modules": "Modules",
+    "mobile": "Mobile app",
+    "platform": "Security",
+    "launch": "Launch",
     "documents": "Documentation",
     "faq": "FAQ",
-    "contact": "Contact",
-    "submitRequest": "Get in touch",
+    "contact": "Contacts",
+    "submitRequest": "Request a demo",
     "language": "Language",
     "theme": "Theme",
     "mainNav": "Main navigation",
-    "homeAria": "Kod Otkrytiya — home",
+    "homeAria": "Pioneer Digital Platform — home",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
-  "about": {
-    "title": "About us",
-    "subtitle": "Who we are",
-    "description": "Kod Otkrytiya is the IT company supporting Sheremetyevo Airport. We build a digital ecosystem that runs airport operations automatically by processing large volumes of data. Our projects help clients optimise processes, cut costs and improve efficiency.",
-    "mission": "We make Sheremetyevo Airport run precisely, predictably and without waste.",
-    "details": [
-      "A team of experienced engineers who know airport processes in depth",
-      "A tailored approach: we adapt solutions to each enterprise's needs",
-      "OKVED 62.01 — software development; IT activities per the Ministry of Digital Development list"
-    ],
-    "stats": {
-      "modules": {
-        "label": "products and modules"
-      },
-      "refresh": {
-        "label": "seconds — board refresh"
-      },
-      "accuracy": {
-        "label": "AI forecast deviation"
-      },
-      "support": {
-        "label": "system support"
-      }
-    }
-  },
-  "advantages": {
-    "title": "Why us",
-    "subtitle": "Our strengths",
-    "items": {
-      "expertise": {
-        "title": "We know airports from the inside",
-        "description": "We work at Sheremetyevo every day — processes, regulations and peak loads are not theory to us."
-      },
-      "fullCycle": {
-        "title": "Full cycle",
-        "description": "Business analysis, architecture, development, rollout, training and support — by one team."
-      },
-      "ai": {
-        "title": "Data and AI",
-        "description": "Forecast models with about 1% deviation from actuals and a digital twin a year ahead."
-      },
-      "flexibleTeams": {
-        "title": "Integrates with everything",
-        "description": "AODB links airport and vendor systems into one picture, with no manual reconciliation."
-      },
-      "custom": {
-        "title": "No-code configuration",
-        "description": "Information rules and Coreon business processes change in visual editors, without releases."
-      },
-      "transparency": {
-        "title": "Installed by our team",
-        "description": "Our engineers deploy the software. No installation is needed on the client side."
-      },
-      "support": {
-        "title": "24/7 support",
-        "description": "Monitoring, DBMS maintenance, updates and incident handling in non-stop operation."
-      }
-    }
-  },
   "contact": {
-    "title": "Let's talk about your airport",
-    "tagline": "Tell us about your task — we'll prepare a solution presentation and a rollout estimate.",
-    "location": "47A Pokrovka St., Moscow",
+    "title": "Let us show the platform on your project",
+    "tagline": "Tell us about your projects and tasks — we will pick a package and run a demo on your scenarios.",
+    "location": "Moscow",
     "form": {
       "methodEmail": "Email",
       "methodTelegram": "Telegram",
-      "name": "Your name",
-      "namePlaceholder": "How should we call you?",
+      "name": "Name",
+      "namePlaceholder": "How should we address you?",
       "email": "Email",
-      "emailPlaceholder": "email@example.com",
+      "emailPlaceholder": "email@company.com",
       "phone": "Phone",
-      "phonePlaceholder": "+1 (___) ___-____",
+      "phonePlaceholder": "+7 (___) ___-__-__",
       "company": "Company",
       "companyPlaceholder": "Company name",
-      "contact": "Contact info",
+      "contact": "Contact",
       "contactPlaceholder": "Email or phone",
       "message": "Message",
-      "messagePlaceholder": "Tell us about your project...",
-      "submit": "Send message",
-      "stageVerify": "Verifying",
+      "messagePlaceholder": "How many projects, which modules interest you…",
+      "submit": "Send",
+      "stageVerify": "Checking",
       "stageSend": "Sending",
       "privacy": "I give my",
-      "privacyLink": "consent to the processing of my personal data",
+      "privacyLink": "consent to personal data processing",
       "successLabel": "Request {id}",
-      "successTitle1": "Got it.",
-      "successTitle2": "Ball's in our court.",
-      "successStep1": "We read it ourselves — no autoresponders",
-      "successStep2": "We reply by email within one business day",
-      "successStep3": "If needed, we call and estimate the project",
+      "successTitle1": "Received.",
+      "successTitle2": "We'll be in touch.",
+      "successStep1": "A person reads your request — no autoresponders",
+      "successStep2": "We reply by e-mail within a business day",
+      "successStep3": "We schedule a demo on your scenarios",
       "successUrgent": "Urgent? Message us on Telegram",
       "successMarquee": "Request received",
       "successTimezone": "MSK",
       "sendAnother": "Send another",
-      "error": "Couldn't send your request. Your data is saved — try again or message us on Telegram.",
-      "captchaError": "Verification failed. Refresh the page and try again.",
+      "error": "The request could not be sent. Your data is kept — try again or e-mail us.",
+      "captchaError": "Verification failed. Reload the page and try again.",
       "required": "Required field",
-      "invalidEmail": "Invalid email address",
-      "telegramTitle": "Write to us on Telegram",
-      "telegramDescription": "Fast and convenient way to communicate. We usually respond within an hour during business hours.",
+      "invalidEmail": "Invalid email",
+      "telegramTitle": "Message us on Telegram",
+      "telegramDescription": "A quick way to reach us. We usually reply within an hour during business hours.",
       "telegramButton": "Open Telegram",
       "methodLabel": "Contact method",
       "topicsLabel": "What are you interested in?",
       "topics": {
-        "aos": "AOS: AODB, resources, passenger info",
-        "coreon": "Coreon: tasks and shifts",
-        "gis": "GIS",
-        "rosa": "ROSA: events",
-        "parking": "Coparking",
-        "erp": "1C / SAP / IS support"
+        "construction": "Construction control",
+        "acceptance": "Acceptance and handover",
+        "deals": "Deals",
+        "tenders": "Tenders",
+        "mobile": "Mobile app",
+        "ai": "AI agent",
+        "full": "Full cycle"
       },
-      "privacyRequired": "We can’t accept the request without consent to data processing",
-      "requiredNote": "— required fields. We reply within one business day.",
-      "errorRateLimit": "Too many attempts in a row. Wait a minute and try again — your form data is saved.",
-      "errorValidation": "Please check the form: some fields look invalid.",
-      "errorNetwork": "Couldn't send — looks like the connection dropped. Your data is saved; try again or message us on Telegram.",
-      "policyNote": "How we handle data is described in our <link>Privacy Policy</link>.",
-      "captchaUnavailable": "Couldn’t load spam protection — a browser extension may be blocking it. Disable the blocker for this site or message us on Telegram — your form data is saved.",
-      "successUrgentPhone": "Urgent? Give us a call"
+      "privacyRequired": "We cannot accept the request without consent to data processing",
+      "requiredNote": "— required fields. We reply within a business day.",
+      "errorRateLimit": "Too many attempts in a row. Wait a minute and send again — your data is kept.",
+      "errorValidation": "Check the form fields: something is filled in incorrectly.",
+      "errorNetwork": "Could not send — the connection seems to be lost. Your data is kept, try again.",
+      "policyNote": "How we handle data — see the <link>privacy policy</link>.",
+      "captchaUnavailable": "The spam protection could not load — a browser extension may be blocking it. Disable the blocker for this site or e-mail us — your data is kept.",
+      "successUrgentPhone": "Urgent? Call us"
     },
-    "responseTime": "We reply within one business day"
+    "responseTime": "We reply within a business day"
   },
   "footer": {
-    "description": "IT company supporting Sheremetyevo Airport",
+    "description": "Digital construction management platform",
     "links": {
-      "about": "About",
-      "privacy": "Privacy Policy",
-      "company": "Company",
+      "about": "About the platform",
+      "privacy": "Privacy policy",
+      "company": "Platform",
       "consent": "Personal data consent",
       "cookieSettings": "Cookie settings",
       "faq": "FAQ",
       "documents": "Documentation"
     },
-    "address": "47A Pokrovka St., Moscow 101000",
-    "copyright": "© {year} Kod Otkrytiya. All rights reserved.",
-    "disclaimer": "The materials on this site do not constitute a public offer",
+    "address": "Moscow",
+    "copyright": "© {year} by PIONEER DIGITAL",
+    "certificate": "Certificate No. 2025619421",
+    "disclaimer": "The materials on this site are not a public offer",
     "madeWith": "",
     "operator": "{name} · {ids}",
-    "fraudTitle": "Notice",
-    "fraud": "Kod Otkrytiya LLC does not sign paid internship contracts with individuals. Such offers, including from codofdis.ru, are made by fraudsters; a police report was filed in Moscow on 26 Sep 2025."
+    "fraudTitle": "Note",
+    "fraud": "We provide demos and platform access only on request from this site. Never share your logins and passwords with third parties."
   },
   "cookieConsent": {
     "message": "Necessary cookies are always on. Analytics (Yandex Metrica) runs only with your consent.",
@@ -223,28 +169,32 @@
     "subtitle": "Short and to the point",
     "items": [
       {
-        "q": "How is the software installed?",
-        "a": "Our systems are complex, so Kod Otkrytiya engineers deploy them. No installation is needed on the user side."
+        "q": "Where does the system run — in the cloud or on our side?",
+        "a": "PDP is installed on the customer's servers; there is no cloud version. Data and AI features stay in your contour. Internet access is needed for installation and licence checks."
       },
       {
-        "q": "How much does a rollout cost?",
-        "a": "Pricing is calculated individually, depending on the modules, the size of the enterprise and the integrations. Send a request and we'll prepare an estimate and a presentation."
+        "q": "Can we buy only some modules?",
+        "a": "Yes. The core is always included and modules are enabled by the licence. For example, “Technical supervision” is construction control plus the mobile app, “Procurement” is tenders only. Modules can be added later without losing data."
       },
       {
-        "q": "Can you integrate with existing systems?",
-        "a": "Yes. AODB and Coreon integrate with external planning, accounting and control systems: HR, waybills, medical checks, access control and others."
+        "q": "Does the app work without internet?",
+        "a": "Yes, for remarks, acceptance checklists and the profile. Actions queue up and reach the server once online. Sections that need the server (approvals, slot booking, chat) honestly show “No connection”."
       },
       {
-        "q": "Are the solutions only for airports?",
-        "a": "GIS and Coparking fit large industrial plants, railways and city infrastructure, and the 1C competence centre works with transport, real estate and retail."
+        "q": "How do buyers and contractors work?",
+        "a": "On the web: buyers have an account with deal progress, documents, inspection booking and requests; contractors have a tender participant account. The mobile app is for employees."
       },
       {
-        "q": "Do you support systems after launch?",
-        "a": "Yes: monitoring, DBMS maintenance, updates, account administration, incident handling and user training."
+        "q": "Do you integrate with our CRM and accounting system?",
+        "a": "PDP integrates with the developer's CRM, accounting system, 1C billing and acquiring banks. Integrations are built for specific systems; connecting another one is an adaptation project."
       },
       {
-        "q": "Do you sign internship contracts with individuals?",
-        "a": "No. Kod Otkrytiya LLC does not sign paid internship contracts with individuals. Such offers, including from codofdis.ru, are made by fraudsters."
+        "q": "What can the AI assistant do?",
+        "a": "It answers “What's on me?”, builds remark statistics as tables and charts, explains what can be done with a remark and prepares a status change — the user applies it. It runs on a local model with the user's permissions."
+      },
+      {
+        "q": "What does it cost and how fast can we start?",
+        "a": "The subscription starts from 223,291 ₽ per month, with implementation, training and support included. Start in as little as 10 days: request, demo, pilot on one project, launch."
       }
     ]
   },
@@ -263,12 +213,12 @@
     "relatedPolicy": "Privacy Policy",
     "meta": {
       "privacy": {
-        "title": "Privacy Policy",
-        "description": "Kod Otkrytiya personal data policy: operator details, purposes, retention periods, analytics services, cookies, cross-border transfers and user rights."
+        "title": "Privacy policy",
+        "description": "Personal data processing policy of the Pioneer Digital Platform website: operator, purposes, retention, cookies and user rights under Federal Law 152."
       },
       "consent": {
-        "title": "Consent to Personal Data Processing",
-        "description": "Consent to personal data processing when submitting a request on the Kod Otkrytiya website: purposes, data, term and how to withdraw."
+        "title": "Consent to personal data processing",
+        "description": "Consent to personal data processing when sending a request on the Pioneer Digital Platform website: purposes, data, terms and withdrawal."
       }
     },
     "ogrn": "OGRN"
@@ -1014,45 +964,39 @@
   },
   "documents": {
     "title": "Documentation",
-    "subtitle": "Specifications and manuals",
-    "lead": "Functional specifications and user manuals for each system: what is included, the sections of each document and how to get it.",
-    "open": "View documents",
+    "subtitle": "Descriptions and guides",
+    "lead": "Functional specification, user guides, installation guide and the software registration certificate.",
+    "open": "To documents",
     "items": [
       {
-        "code": "AOS",
-        "title": "Airport operations information system",
-        "docs": "Functional specification · Assumptions · Schedule · Dispatching · Simulation · Passenger information",
-        "slug": "aos"
+        "code": "PDP",
+        "title": "Platform: web and server",
+        "docs": "Functional specification · User guide · Certificate",
+        "slug": "platform"
       },
       {
-        "code": "GIS",
-        "title": "Airport geographic information system",
-        "docs": "Functional specification · Dispatching · Mobile app · Bird control · Assumptions",
-        "slug": "gis"
+        "code": "APP",
+        "title": "Mobile app for employees",
+        "docs": "Mobile app user guide",
+        "slug": "mobile"
       },
       {
-        "code": "Coreon",
-        "title": "Operational resource management",
-        "docs": "Functional specification · Assumptions · Dispatching · Mobile app",
-        "slug": "coreon"
-      },
-      {
-        "code": "ROSA",
-        "title": "Airport event registration and handling",
-        "docs": "System description and rollout procedure",
-        "slug": "rosa"
+        "code": "OPS",
+        "title": "Installation and licensing",
+        "docs": "Installation guide · Licensing",
+        "slug": "delivery"
       }
     ],
-    "procurement": "Procurement",
-    "procurementText": "Procurement regulations and procurement plan of Kod Otkrytiya LLC",
+    "procurement": "For procurement",
+    "procurementText": "Certificate No. 2025619421 and the lifecycle process description",
     "all": "All documentation"
   },
   "documentation": {
     "meta": {
       "indexTitle": "Documentation",
-      "indexDescription": "Documentation for Kod Otkrytiya systems: functional specifications and user manuals for AOS, GIS, Coreon and ROSA, plus procurement documents.",
+      "indexDescription": "Pioneer Digital Platform documentation: functional specification, user guides, installation guide and software registration certificate.",
       "systemTitle": "{code} documentation — {name}",
-      "systemDescription": "{code}: {name}. Document set, functional overview and how to obtain the documents."
+      "systemDescription": "{code}: {name}. Documentation set, capabilities and how to obtain documents."
     },
     "breadcrumbs": {
       "label": "Breadcrumbs",
@@ -1060,8 +1004,8 @@
       "docs": "Documentation"
     },
     "kicker": "Documentation",
-    "indexTitle": "Specifications and manuals for our systems",
-    "indexLead": "Functional specifications and user manuals for Kod Otkrytiya systems. The documents are in Russian; we send the current editions on request.",
+    "indexTitle": "Pioneer Digital Platform documentation",
+    "indexLead": "Functional specification, web and mobile user guides, installation guide. Documents are in Russian; we send current editions on request.",
     "stats": {
       "systems": "{count, plural, one {system} other {systems}}",
       "documents": "{count, plural, one {document} other {documents}}",
@@ -1070,8 +1014,8 @@
       "format": "file format",
       "formatValue": "PDF"
     },
-    "systemsKicker": "Systems",
-    "systemsTitle": "Choose a system",
+    "systemsKicker": "Sections",
+    "systemsTitle": "Choose a section",
     "documentsCount": "{count, plural, one {# document} other {# documents}}",
     "openSystem": "View documents",
     "kinds": {
@@ -1086,51 +1030,335 @@
     "request": "Request",
     "requestAria": "Request the document “{title}”",
     "requestSet": "Request the full set",
-    "showOnMap": "Show on the diagram",
+    "showOnMap": "Show on the site",
     "outline": "Document sections",
     "onPage": "On this page",
-    "allSystems": "All systems",
-    "switcher": "System documentation",
+    "allSystems": "All sections",
+    "switcher": "Documentation sections",
     "sections": {
       "documents": "Document set",
       "features": "Functional overview",
       "support": "Operation and support"
     },
-    "featuresLead": "A short summary of what the system does. The full picture is in the functional specification.",
+    "featuresLead": "Capabilities in brief. Details are in the functional specification.",
     "requestNote": "Document files are provided on request: leave a request and we will email you the current edition.",
     "support": {
       "install": {
         "title": "Installation",
-        "text": "Kod Otkrytiya engineers deploy the system. No installation is required on the customer side."
+        "text": "The platform is installed on the customer's servers with the deployment kit; update and rollback take one command."
       },
       "training": {
         "title": "Training",
-        "text": "We train users and administrators and hand over role-based manuals and scenarios."
+        "text": "User and administrator training is included in the subscription."
       },
       "maintenance": {
-        "title": "Maintenance",
-        "text": "Updates, enhancements and technical support under a maintenance agreement."
+        "title": "Support",
+        "text": "Technical support and updates are part of the subscription."
       }
     },
     "contactsTitle": "Questions about documentation",
     "email": "Email",
     "phone": "Phone",
     "pager": {
-      "label": "Other systems",
+      "label": "Other sections",
       "prev": "Previous",
       "next": "Next"
     },
     "procurement": {
-      "kicker": "Procurement",
-      "title": "Procurement documents",
-      "lead": "Procurement procedures of Kod Otkrytiya LLC. The documents are being prepared for publication on the website; until then we send them on request."
+      "kicker": "For procurement",
+      "title": "Software procurement documents",
+      "lead": "The registration certificate can be downloaded; other documents are sent on request."
     },
     "help": {
-      "title": "Can’t find the document you need?",
-      "text": "Write to us: we will send the current edition or answer your questions about our systems.",
-      "cta": "Leave a request"
+      "title": "Didn't find a document?",
+      "text": "Write to us: we will send the current edition or answer questions about the platform.",
+      "cta": "Send a request"
     },
-    "requestSetMessage": "Please send me the full {code} documentation set: {name}.",
+    "requestSetMessage": "Please send the {code} documentation: {name}.",
     "requestDocMessage": "Please send me the document “{title}”."
+  },
+  "lifecycle": {
+    "kicker": "Full cycle",
+    "title": "One system from tender to operation",
+    "lead": "The output of one stage is the input of the next: the building structure created for construction control is reused in acceptance, deals and operation.",
+    "onSite": "On site",
+    "stages": [
+      {
+        "title": "Project setup",
+        "text": "Complexes, buildings, sections, floors and units; plans and the unit grid. Units come from CRM or Excel.",
+        "module": "Core",
+        "zone": "readiness"
+      },
+      {
+        "title": "Contractor selection",
+        "text": "Accreditation, tender by bill of quantities, offer collection and analysis, winner with a protocol.",
+        "module": "Tenders",
+        "zone": "tenders"
+      },
+      {
+        "title": "Planning",
+        "text": "Work and material schedule, volumes by floor.",
+        "module": "Construction control",
+        "zone": "planning"
+      },
+      {
+        "title": "Construction",
+        "text": "Incoming and acceptance inspections, remarks, nonconformance reports.",
+        "module": "Construction control",
+        "zone": "works"
+      },
+      {
+        "title": "Unit readiness",
+        "text": "Internal acceptance by the developer, statuses on the unit grid.",
+        "module": "Acceptance",
+        "zone": "readiness"
+      },
+      {
+        "title": "Sale",
+        "text": "Five deal stages: booking, documents, signing, registration, keys.",
+        "module": "Deals",
+        "zone": "sales"
+      },
+      {
+        "title": "Handover to the buyer",
+        "text": "Self-booked inspection, joint checklist inspection, certificate.",
+        "module": "Acceptance",
+        "zone": "handover"
+      },
+      {
+        "title": "Handover to management",
+        "text": "Units and common areas accepted by the management company.",
+        "module": "Acceptance",
+        "zone": "operation"
+      },
+      {
+        "title": "Service and warranty",
+        "text": "Requests, utility meters, surveys, chat with the buyer.",
+        "module": "Acceptance, Warranty",
+        "zone": "operation"
+      },
+      {
+        "title": "Analytics",
+        "text": "Readiness, delay and penalty risks, dashboards, the AI assistant.",
+        "module": "AI agent",
+        "zone": "control"
+      }
+    ],
+    "flowsTitle": "How data moves between stages",
+    "flows": [
+      "The tender winner's bill of quantities becomes the work schedule, and that becomes the floor structure.",
+      "Accepted incoming and acceptance inspections give the “accepted volume” in the cumulative report.",
+      "Remarks in internal acceptance recalculate the unit status on the grid by themselves.",
+      "A deal gives the buyer access to the unit: account, deal progress, inspection booking.",
+      "Construction progress — readiness and completion date — is visible to the buyer in the account."
+    ]
+  },
+  "modules": {
+    "kicker": "Product",
+    "title": "Platform core and licensed modules",
+    "lead": "The core comes with every installation. Modules are enabled by the licence, and their dependencies follow the process: no construction control means nothing to accept; no acceptance means nobody to hand a sold unit to.",
+    "base": {
+      "code": "base",
+      "name": "Core",
+      "text": "Projects, buildings, sections, floors, units, unit grid, plans, roles and organisations, reference data, notifications, chat, documents and settings."
+    },
+    "items": [
+      {
+        "code": "construction",
+        "name": "Construction control",
+        "requires": "",
+        "text": "Remarks, checklists, incoming and acceptance inspections, nonconformance reports, cumulative report.",
+        "metric": {
+          "value": "up to +7%",
+          "label": "construction speed"
+        }
+      },
+      {
+        "code": "acceptance",
+        "name": "Acceptance",
+        "requires": "needs construction control",
+        "text": "Internal, client and management acceptance, scheduling, penalty risks, meters, requests, surveys.",
+        "metric": {
+          "value": "up to +20%",
+          "label": "apartment handover speed"
+        }
+      },
+      {
+        "code": "deals",
+        "name": "Deals",
+        "requires": "needs acceptance",
+        "text": "Staged deals, bookings, online booking payment, buyer documents, signing appointments."
+      },
+      {
+        "code": "tenders",
+        "name": "Tenders",
+        "requires": "",
+        "text": "Accreditation, bills of quantities, offers, reference estimate, eight offer analysis dashboards, committee protocol."
+      },
+      {
+        "code": "ai_agent",
+        "name": "AI agent",
+        "requires": "",
+        "text": "An AI assistant on a local model and passport/SNILS recognition from scans."
+      },
+      {
+        "code": "warranty",
+        "name": "Warranty",
+        "requires": "",
+        "text": "Warranty support for buyers and contractors after completion."
+      },
+      {
+        "code": "mobile",
+        "name": "Mobile app",
+        "requires": "",
+        "text": "An iOS and Android client for employees that works offline."
+      }
+    ],
+    "note": "If a module is not licensed, its sections are hidden and its data is kept: everything is there once it is enabled.",
+    "kitsTitle": "Typical packages",
+    "kits": [
+      {
+        "name": "Procurement",
+        "modules": "Tenders",
+        "who": "Transparent contractor selection"
+      },
+      {
+        "name": "Technical supervision",
+        "modules": "Construction control + app",
+        "who": "Technical customer, general contractor"
+      },
+      {
+        "name": "Build and hand over",
+        "modules": "Construction control + Acceptance + app",
+        "who": "Developer with its own sales CRM"
+      },
+      {
+        "name": "Full cycle",
+        "modules": "All modules",
+        "who": "Developer"
+      }
+    ]
+  },
+  "mobileApp": {
+    "kicker": "Mobile app",
+    "title": "Sites often have no signal. The app doesn't care",
+    "lead": "PDP for employees is a full client of the same server, not a simplified showcase: the same permissions, statuses and record ownership rules.",
+    "points": [
+      {
+        "title": "Works offline",
+        "text": "Remarks and acceptance work offline; reference data, structure and plans are stored on the device."
+      },
+      {
+        "title": "Right order",
+        "text": "The queue is sent once online: photo, remark, statuses, acceptance. A retry never creates a duplicate."
+      },
+      {
+        "title": "Made for the site",
+        "text": "Annotated photos, plan points, voice input, large tap targets, dark theme."
+      },
+      {
+        "title": "Secure",
+        "text": "PIN and biometrics, an encrypted local database, personal data masking."
+      }
+    ],
+    "platforms": "iOS 15+ · Android 10+",
+    "phone": {
+      "banner": "No connection — data from 15.10, 09:40",
+      "queueTitle": "Upload queue",
+      "items": [
+        "Photo",
+        "Remark",
+        "Statuses",
+        "Acceptance"
+      ],
+      "waiting": "waiting",
+      "sent": "sent",
+      "synced": "Synced, no duplicates"
+    }
+  },
+  "platform": {
+    "kicker": "Installation and security",
+    "title": "The system and its AI run in your contour",
+    "lead": "PDP is installed on the customer's servers and the data stays there. The licence only limits the set of modules, and the licence server collects no customer data.",
+    "pillars": [
+      {
+        "title": "On-premises installation",
+        "points": [
+          "Deployment kit: update and rollback with one command",
+          "Signed images, SBOM and component licences in the bundle",
+          "Files in the customer's S3 or the built-in storage"
+        ]
+      },
+      {
+        "title": "Licence",
+        "points": [
+          "A key signed by the vendor: term, modules, integrations",
+          "The licence server request has exactly five fields — identifiers and version",
+          "Changing modules without losing data"
+        ]
+      },
+      {
+        "title": "Data protection",
+        "points": [
+          "Passport, tax ID, SNILS and addresses are encrypted (AES-256), the user table uses TDE",
+          "Request log, file access audit, alerts on suspicious activity",
+          "Document recognition and AI run on local models"
+        ]
+      }
+    ],
+    "integrationsTitle": "15 integrations",
+    "integrationsNote": "Each is enabled by its own licence code. All are off by default: out of the box the system calls nowhere.",
+    "integrations": [
+      "Email (SMTP)",
+      "SMS",
+      "State business register",
+      "Tax service check",
+      "CBR BIC directory",
+      "CBR key rate",
+      "DaData",
+      "PSB and Alfa-Bank acquiring",
+      "Developer CRM",
+      "CRM (MS SQL)",
+      "1C utility billing",
+      "Sentry",
+      "Push FCM / APNs",
+      "S3 storage",
+      "Local AI models"
+    ]
+  },
+  "launch": {
+    "kicker": "Terms and launch",
+    "title": "Ready-to-use software with subscription and support",
+    "price": {
+      "from": "Subscription",
+      "value": "from 223,291 ₽",
+      "unit": "per month"
+    },
+    "cta": "Contact us",
+    "included": [
+      "Ready-to-use software developed in Russia",
+      "Implementation, training and support included",
+      "Start in as little as 10 days",
+      "Installed on the customer's servers"
+    ],
+    "steps": [
+      {
+        "title": "Request",
+        "text": "Tell us about your projects and tasks — we will pick a package."
+      },
+      {
+        "title": "Demo",
+        "text": "We show the platform on your company's scenarios."
+      },
+      {
+        "title": "Pilot",
+        "text": "We run it on one project with your data."
+      },
+      {
+        "title": "Launch",
+        "text": "We roll out to all projects and train the team."
+      }
+    ],
+    "certificate": "Software state registration certificate No. 2025619421"
   }
 }
