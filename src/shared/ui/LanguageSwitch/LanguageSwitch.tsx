@@ -11,7 +11,7 @@ interface LanguageSwitchProps {
   variant?: 'button' | 'dropdown';
 }
 
-const PENDING_HASH_KEY = 'kod-otkrytiya:locale-switch-hash';
+const PENDING_HASH_KEY = 'pdp:locale-switch-hash';
 
 function savePendingHash(hash: string) {
   try {

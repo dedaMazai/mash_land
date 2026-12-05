@@ -1,5 +1,5 @@
 /**
- * Генерация фавиконок и иконок PWA из знака «Код открытия».
+ * Генерация фавиконок и иконок PWA из вордмарка PDP.
  * Источник формы — src/shared/assets/brand/mark.json. Запуск: yarn generate-icons
  */
 import { readFile, writeFile, rm } from 'node:fs/promises';
@@ -10,29 +10,27 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const pub = (name) => path.join(root, 'public', name);
 const mark = JSON.parse(await readFile(path.join(root, 'src/shared/assets/brand/mark.json'), 'utf8'));
 
-// Палитра Шереметьево (svo.su)
-const GRAPHITE = '#131313';
-const AMBER = '#FFAC02';
-const LIGHT = '#F7F7F7';
+// Монохром PDP: белые буквы на чёрной плашке — читаются и на светлой, и на тёмной панели браузера
+const BLACK = '#000000';
+const WHITE = '#FFFFFF';
 
 const [vx, vy, vw, vh] = mark.viewBox;
 
 /**
- * Квадратная иконка: графитовый фон, янтарный знак, светлый внутренний полукруг.
- * markRatio — высота знака относительно стороны, radius — скругление фона (0 — во весь квадрат).
+ * Квадратная иконка: чёрная плашка, белый вордмарк по центру.
+ * markRatio — ширина вордмарка относительно стороны, radius — скругление фона (0 — во весь квадрат).
  */
 function iconSvg({ size = 512, markRatio = 0.6, radius = 0.22 } = {}) {
-  const h = size * markRatio;
-  const s = h / vh;
-  const w = vw * s;
+  const w = size * markRatio;
+  const s = w / vw;
+  const h = vh * s;
   const tx = (size - w) / 2 - vx * s;
   const ty = (size - h) / 2 - vy * s;
   const r = size * radius;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">
-  <rect width="${size}" height="${size}" rx="${r}" fill="${GRAPHITE}"/>
-  <g transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(5)})">
-    <path d="${mark.outer}" fill="${AMBER}"/>
-    <path d="${mark.inner}" fill="${LIGHT}"/>
+  <rect width="${size}" height="${size}" rx="${r}" fill="${BLACK}"/>
+  <g fill="${WHITE}" transform="translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${s.toFixed(5)})">
+    ${mark.letters.map((d) => `<path d="${d}"/>`).join('\n    ')}
   </g>
 </svg>
 `;
@@ -62,12 +60,12 @@ function ico(frames) {
   return Buffer.concat([header, ...frames.map((f) => f.data)]);
 }
 
-// Для мелких размеров знак крупнее — иначе теряется вырез
-const small = iconSvg({ markRatio: 0.7, radius: 0.2 });
-const regular = iconSvg({ markRatio: 0.6, radius: 0.22 });
-// Маскируемая и apple-иконка — фон во весь квадрат, знак в безопасной зоне
-const fullBleed = iconSvg({ markRatio: 0.5, radius: 0 });
-const maskable = iconSvg({ markRatio: 0.42, radius: 0 });
+// Для мелких размеров буквы крупнее — иначе не читаются
+const small = iconSvg({ markRatio: 0.86, radius: 0.2 });
+const regular = iconSvg({ markRatio: 0.78, radius: 0.22 });
+// Маскируемая и apple-иконка — фон во весь квадрат, вордмарк в безопасной зоне
+const fullBleed = iconSvg({ markRatio: 0.68, radius: 0 });
+const maskable = iconSvg({ markRatio: 0.56, radius: 0 });
 
 await writeFile(pub('favicon.svg'), regular);
 const icoFrames = await Promise.all([16, 32, 48].map(async (size) => ({ size, data: await png(small, size) })));

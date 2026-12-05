@@ -4,7 +4,7 @@ import { DOC_SYSTEMS, docsPath } from '@/src/shared/config';
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://cd-it.ru';
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://gopdp.ru';
   const locales = ['ru', 'en'];
   const currentDate = new Date();
 

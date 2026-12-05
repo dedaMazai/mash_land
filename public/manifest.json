@@ -1,20 +1,19 @@
 {
-  "name": "Код открытия — ИТ-компания поддержки аэропорта Шереметьево",
-  "short_name": "Код открытия",
-  "description": "Программное обеспечение для аэропортов: AODB, ресурсы, информирование, цифровой двойник, ГИС, РОСА, Копаркинг.",
+  "name": "Pioneer Digital Platform — управление строительством",
+  "short_name": "PDP",
+  "description": "Платформа цифрового управления строительством: тендеры, стройконтроль, приёмки, сделки, передача и эксплуатация в одной системе.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#131313",
-  "theme_color": "#131313",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "categories": [
     "business",
-    "productivity",
-    "travel"
+    "productivity"
   ],
   "lang": "ru",
   "dir": "ltr",
   "scope": "/",
-  "id": "kod-otkrytiya",
+  "id": "pdp",
   "icons": [
     {
       "src": "/favicon.svg",

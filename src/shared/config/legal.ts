@@ -5,25 +5,28 @@ import { CONTACTS } from './contacts';
  * Единственный источник для политики, согласия, футера и письма с заявкой
  */
 export const OPERATOR = {
-  fullNameRu: 'ООО «Код открытия»',
-  shortNameRu: 'ООО «Код открытия»',
-  fullNameEn: 'Kod Otkrytiya LLC',
-  shortNameEn: 'Kod Otkrytiya LLC',
-  inn: '9704032083',
+  // TODO(уточнить): полное наименование юрлица, ИНН, ОГРН и адрес правообладателя PDP
+  fullNameRu: 'PIONEER DIGITAL',
+  shortNameRu: 'PIONEER DIGITAL',
+  fullNameEn: 'PIONEER DIGITAL',
+  shortNameEn: 'PIONEER DIGITAL',
+  /** ИНН; пустая строка — не выводится */
+  inn: '',
   /** ОГРН юрлица; пустая строка — не выводится в документах */
   ogrn: '',
   okved: '62.01',
-  regionRu: '101000, г. Москва, ул. Покровка, д. 47А',
-  regionEn: '47A Pokrovka St., Moscow 101000, Russia',
+  regionRu: 'г. Москва',
+  regionEn: 'Moscow, Russia',
   email: CONTACTS.email,
-  site: 'cd-it.ru',
+  site: 'gopdp.ru',
 } as const;
 
 /** Регистрационные номера оператора одной строкой: «ИНН …, ОГРН …» */
 export function operatorIds(locale: 'ru' | 'en'): string {
-  const inn = locale === 'ru' ? `ИНН ${OPERATOR.inn}` : `Taxpayer ID (INN) ${OPERATOR.inn}`;
-  if (!OPERATOR.ogrn) return inn;
-  return locale === 'ru' ? `${inn}, ОГРН ${OPERATOR.ogrn}` : `${inn}, OGRN ${OPERATOR.ogrn}`;
+  const ids: string[] = [];
+  if (OPERATOR.inn) ids.push(locale === 'ru' ? `ИНН ${OPERATOR.inn}` : `Taxpayer ID (INN) ${OPERATOR.inn}`);
+  if (OPERATOR.ogrn) ids.push(locale === 'ru' ? `ОГРН ${OPERATOR.ogrn}` : `OGRN ${OPERATOR.ogrn}`);
+  return ids.join(', ');
 }
 
 export interface LegalVersion {

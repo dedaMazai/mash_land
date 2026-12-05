@@ -1,53 +1,30 @@
 @use '@/src/app/styles/variables' as *;
 
-// Плашка со знаком по высоте равна двум строкам названия
-$name-size: 17px;
-$name-leading: 1.04;
-$mark-size: 36px;
+$mark-height: 20px;
 
 .BrandMark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: inherit;
 }
 
+// Пропорции вордмарка 639×144
 .mark {
-  width: $mark-size;
-  height: $mark-size;
+  height: $mark-height;
+  width: calc(#{$mark-height} * 639 / 144);
   flex: none;
-}
-
-// Плашка графитовая в обеих темах — знак всегда читается одинаково, как в фавиконке
-.tile {
-  fill: #131313;
-}
-
-.outer {
-  fill: #FFAC02;
-}
-
-.inner {
-  fill: #F7F7F7;
-}
-
-// В тёмной теме графитовая плашка сливается с фоном — тонкий светлый ободок отделяет её
-:global(.dark) .tile {
-  stroke: #2c2f33;
-  stroke-width: 12px;
+  fill: currentColor;
 }
 
 .name {
-  display: flex;
-  flex-direction: column;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
   font-family: $font-heading;
-  font-size: $name-size;
+  font-size: 12px;
   font-weight: $font-weight-medium;
-  line-height: $name-leading;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.line {
-  display: block;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  color: var(--text-secondary);
+  max-width: 9.5em;
 }

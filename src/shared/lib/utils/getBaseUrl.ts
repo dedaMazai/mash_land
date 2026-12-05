@@ -8,8 +8,8 @@ export function getBaseUrl(): string {
   }
 
   if (process.env.NODE_ENV === 'development') {
-    return 'http://localhost:3001';
+    return 'http://localhost:3003';
   }
 
-  return 'https://cd-it.ru';
+  return 'https://gopdp.ru';
 }

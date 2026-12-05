@@ -1,7 +1,7 @@
 import { CONTACTS, OPERATOR } from '@/src/shared/config';
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter_Tight, Inter, JetBrains_Mono } from 'next/font/google';
+import { Golos_Text, JetBrains_Mono } from 'next/font/google';
 import { ThemeProvider } from '@/src/app/providers/theme-provider';
 import { Header } from '@/src/widgets/Header';
 import { Footer } from '@/src/widgets/Footer';
@@ -15,19 +15,11 @@ import { ScrollToTop } from '@/src/shared/lib/ScrollToTop';
 import { CookieConsent } from '@/src/shared/ui/CookieConsent';
 import cls from './style.module.scss';
 
-// Heading font - Inter Tight (Cyrillic-capable editorial cut)
-const interTight = Inter_Tight({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['500', '600', '700'],
-  variable: '--font-heading',
-  display: 'swap',
-});
-
-// Body font - Inter
-const inter = Inter({
+// Golos Text — фирменный шрифт PDP (сайт и презентации): и заголовки, и текст
+const golos = Golos_Text({
   subsets: ['latin', 'cyrillic'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
+  variable: '--font-body',
   display: 'swap',
 });
 
@@ -60,13 +52,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(baseUrl),
     title: {
       default: messages.metadata.title,
-      template: `%s | ${messages.metadata.siteName || 'Код открытия'}`,
+      template: `%s | ${messages.metadata.siteName || 'PDP'}`,
     },
     description: messages.metadata.description,
     keywords: messages.metadata.keywords,
     authors: [{ name: messages.metadata.author }],
     creator: messages.metadata.author,
-    publisher: messages.metadata.siteName || 'Код открытия',
+    publisher: messages.metadata.siteName || 'PDP',
     robots: {
       index: true,
       follow: true,
@@ -101,12 +93,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: messages.metadata.openGraph?.title || messages.metadata.title,
       description: messages.metadata.openGraph?.description || messages.metadata.description,
       url: baseUrl,
-      siteName: messages.metadata.openGraph?.siteName || messages.metadata.siteName || 'Код открытия',
+      siteName: messages.metadata.openGraph?.siteName || messages.metadata.siteName || 'PDP',
       images: {
         url: ogImageUrl,
         width: 1200,
         height: 630,
-        alt: messages.metadata.openGraph?.imageAlt || 'Код открытия',
+        alt: messages.metadata.openGraph?.imageAlt || 'PDP',
         type: 'image/png',
       },
       locale: locale === 'ru' ? 'ru_RU' : 'en_US',
@@ -120,7 +112,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         url: `${baseUrl}/${locale}/twitter-image`,
         width: 1200,
         height: 630,
-        alt: messages.metadata.twitter?.title || 'Код открытия',
+        alt: messages.metadata.twitter?.title || 'PDP',
       },
     },
     verification: {
@@ -128,13 +120,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       yandex: process.env.YANDEX_VERIFICATION_CODE,
     },
     category: 'technology',
-    classification: 'Airport Software Development',
+    classification: 'Construction Management Software',
     other: {
       'apple-mobile-web-app-capable': 'yes',
       'apple-mobile-web-app-status-bar-style': 'black-translucent',
-      'apple-mobile-web-app-title': messages.metadata.siteName || 'Код открытия',
+      'apple-mobile-web-app-title': messages.metadata.siteName || 'PDP',
       'mobile-web-app-capable': 'yes',
-      'msapplication-TileColor': '#0B0B0C',
+      'msapplication-TileColor': '#000000',
       'msapplication-config': '/browserconfig.xml',
       'format-detection': 'telephone=no',
     },
@@ -162,12 +154,10 @@ export default async function RootLayout({
   const baseUrl = getBaseUrl();
 
   const isRu = locale === 'ru';
-  const orgName = messages.metadata.structuredData?.name || 'Код открытия';
+  const orgName = messages.metadata.structuredData?.name || 'PDP';
   const sameAs = [CONTACTS.telegramChannel, CONTACTS.vk].filter((link) => link.length > 0);
   const postalAddress = {
     "@type": "PostalAddress",
-    "streetAddress": isRu ? "ул. Покровка, д. 47А" : "47A Pokrovka St.",
-    "postalCode": "101000",
     "addressLocality": isRu ? "Москва" : "Moscow",
     "addressCountry": "RU",
   };
@@ -179,16 +169,16 @@ export default async function RootLayout({
     "@id": `${baseUrl}/#organization`,
     "name": orgName,
     "legalName": isRu ? OPERATOR.fullNameRu : OPERATOR.fullNameEn,
-    "alternateName": "Kod Otkrytiya",
+    "alternateName": "PDP",
     "description": messages.metadata.description,
     "url": baseUrl,
     "logo": `${baseUrl}/icon-512.png`,
     "email": CONTACTS.email,
-    "taxID": OPERATOR.inn,
+    ...(OPERATOR.inn ? { "taxID": OPERATOR.inn } : {}),
     ...(sameAs.length > 0 ? { "sameAs": sameAs } : {}),
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": CONTACTS.phone,
+      ...(CONTACTS.phone ? { "telephone": CONTACTS.phone } : {}),
       "email": CONTACTS.email,
       "contactType": "sales",
       "availableLanguage": ["Russian", "English"]
@@ -205,24 +195,17 @@ export default async function RootLayout({
     "inLanguage": isRu ? 'ru-RU' : 'en-US'
   };
 
-  // Продукты компании — по одному SoftwareApplication на систему
-  const productNames = isRu
-    ? ['AOS — информационная система управления аэропортом', 'Coreon — оперативное управление ресурсами', 'ГИС аэропорта', 'РОСА — регистрация и обработка событий аэропорта', 'Копаркинг — интеллектуальная парковочная система']
-    : ['AOS — airport operations information system', 'Coreon — operational resource management', 'Airport GIS', 'ROSA — airport event registration and handling', 'Coparking — smart parking system'];
+  // Продукт — одна платформа PDP: веб, iOS и Android
   const productsData = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    "itemListElement": productNames.map((name, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "item": {
-        "@type": "SoftwareApplication",
-        "name": name,
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web",
-        "publisher": { "@id": `${baseUrl}/#organization` },
-      },
-    })),
+    "@type": "SoftwareApplication",
+    "name": "Pioneer Digital Platform (PDP)",
+    "description": messages.metadata.description,
+    "applicationCategory": "BusinessApplication",
+    "applicationSubCategory": isRu ? "Управление строительством" : "Construction management",
+    "operatingSystem": "Web, iOS 15+, Android 10+",
+    "inLanguage": ["ru", "en"],
+    "publisher": { "@id": `${baseUrl}/#organization` },
   };
 
   // BreadcrumbList Schema - helps with navigation in search results
@@ -244,11 +227,10 @@ export default async function RootLayout({
       lang={locale}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${interTight.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${golos.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <meta name="theme-color" content="#F7F7F7" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#000000" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationData) }}
@@ -266,12 +248,12 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbData) }}
         />
       </head>
-      <body className={classNames(inter.className, cls.body)}>
+      <body className={classNames(golos.className, cls.body)}>
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider
             attribute="class"
-            defaultTheme="system"
-            enableSystem
+            defaultTheme="dark"
+            enableSystem={false}
             storageKey="theme"
             disableTransitionOnChange={false}
           >

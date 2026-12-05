@@ -1,4 +1,4 @@
-export { CONTACTS, HAS_TELEGRAM } from './contacts';
+export { CONTACTS, HAS_ADDRESS, HAS_PHONE, HAS_TELEGRAM } from './contacts';
 export { OPERATOR, operatorIds, PRIVACY_POLICY_VERSION, PD_CONSENT_VERSION, COOKIE_CONSENT_VERSION } from './legal';
 export type { LegalVersion } from './legal';
 export { IS_STATIC_EXPORT } from './deploy';

@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `${baseUrl}/${locale}${PATH}`,
-      siteName: 'Код открытия',
+      siteName: 'Pioneer Digital Platform',
       locale: locale === 'ru' ? 'ru_RU' : 'en_US',
       type: 'article',
     },

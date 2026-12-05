@@ -11,14 +11,14 @@ const INTL_PATH = /^\/(?!api|trpc|_next|_vercel|.*\..*).*/;
 const GATE_TEXT = {
   ru: {
     title: 'Доступ по паролю',
-    lead: 'Сайт «Код открытия» пока закрыт. Введите пароль, чтобы продолжить.',
+    lead: 'Сайт Pioneer Digital Platform пока закрыт. Введите пароль, чтобы продолжить.',
     label: 'Пароль',
     submit: 'Войти',
     error: 'Неверный пароль',
   },
   en: {
     title: 'Password required',
-    lead: 'The Kod Otkrytiya website is not public yet. Enter the password to continue.',
+    lead: 'The Pioneer Digital Platform website is not public yet. Enter the password to continue.',
     label: 'Password',
     submit: 'Enter',
     error: 'Wrong password',
@@ -50,11 +50,10 @@ function gatePage(request: NextRequest): NextResponse {
 <title>${t.title}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  :root { color-scheme: light dark; --bg: #F7F7F7; --card: #FFFFFF; --text: #131313; --muted: #5C5C5C; --line: #DADADA; --accent: #FFAC02; --error: #C62828; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #131313; --card: #1C1C1C; --text: #F2F2F2; --muted: #A0A0A0; --line: #333333; --error: #FF6B6B; } }
+  :root { color-scheme: dark; --bg: #000000; --card: #0B0B0C; --text: #F5F5F7; --muted: #A1A1A6; --line: rgba(255,255,255,.12); --accent: #F5F5F7; --accent-text: #000000; --error: #FF5A4E; }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  form { width: 100%; max-width: 380px; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--text); font: 16px/1.5 "Golos Text", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  form { width: 100%; max-width: 380px; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
   h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
   p { margin: 0 0 24px; color: var(--muted); font-size: 15px; }
   label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
@@ -62,8 +61,8 @@ function gatePage(request: NextRequest): NextResponse {
   input:focus { border-color: var(--accent); }
   input[aria-invalid="true"] { border-color: var(--error); }
   .error { margin: 8px 0 0; color: var(--error); font-size: 14px; }
-  button { width: 100%; margin-top: 20px; padding: 12px; font: inherit; font-weight: 600; color: #131313; background: var(--accent); border: 0; border-radius: 10px; cursor: pointer; }
-  button:hover { filter: brightness(1.05); }
+  button { width: 100%; margin-top: 20px; padding: 12px; font: inherit; font-weight: 600; color: var(--accent-text); background: var(--accent); border: 0; border-radius: 999px; cursor: pointer; }
+  button:hover { background: #FFFFFF; }
 </style>
 </head>
 <body>

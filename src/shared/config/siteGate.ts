@@ -16,7 +16,7 @@ export const SITE_GATE_MAX_AGE = 60 * 60 * 24 * 30;
 
 /** Значение cookie — хэш пароля, сам пароль в браузер не попадает */
 export async function siteGateToken(): Promise<string> {
-  const data = new TextEncoder().encode(`kod-otkrytiya:${SITE_PASSWORD}`);
+  const data = new TextEncoder().encode(`pdp:${SITE_PASSWORD}`);
   const digest = await crypto.subtle.digest('SHA-256', data);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

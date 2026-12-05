@@ -4,16 +4,15 @@ import { prism, toPath, project, type PrismSpec } from '@/src/shared/lib/iso';
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const PAPER = '#F7F7F7';
-const INK = '#131313';
-const MUTED = '#6B7780';
-const SIGNAL = '#FFAC02';
-const NAVY = '#131313';
+const PAPER = '#000000';
+const INK = '#F5F5F7';
+const MUTED = '#A1A1A6';
+const LINE = '#8E8E94';
+const OK = '#45C46E';
+const WORK = '#FFB547';
+const ALERT = '#FF5A4E';
 
-// Плашка со знаком, как в фавиконке: знак по центру квадрата
 const [MX, MY, MW, MH] = mark.viewBox;
-const MARK_TILE = MH * 1.68;
-const OG_MARK = { x: MX + MW / 2 - MARK_TILE / 2, y: MY + MH / 2 - MARK_TILE / 2, size: MARK_TILE } as const;
 
 interface Block extends PrismSpec {
   top: string;
@@ -21,45 +20,37 @@ interface Block extends PrismSpec {
   right: string;
 }
 
-// Мини-аэропорт для превью: терминал, КДП, дата-хаб, самолёт-силуэт
+const FACE = { top: '#1C1C1E', left: '#141415', right: '#0E0E0F' } as const;
+const FLOOR_H = 22;
+
+// Мини-стройка: готовая секция, каркас корпуса по этажам, бытовка
 const BLOCKS: Block[] = [
-  { x: 0, y: 0, w: 300, d: 60, h: 34, r: 3, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
-  { x: -90, y: 10, w: 60, d: 50, h: 30, r: 3, top: '#FFE3A3', left: '#FFBE38', right: '#E07500' },
-  { x: 330, y: 10, w: 18, d: 18, h: 90, r: 8, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
-  { x: 322, y: 2, w: 34, d: 34, z: 90, h: 14, r: 12, top: '#C3D0D8', left: '#C3D0D8', right: '#C3D0D8' },
-  { x: 120, y: 90, w: 10, d: 90, z: 4, h: 10, r: 5, top: '#FFFFFF', left: '#E8EBED', right: '#D3D9DD' },
+  { x: 0, y: 0, w: 120, d: 90, h: FLOOR_H * 6, ...FACE },
+  ...[0, 1, 2, 3].map((i) => ({ x: 170, y: 0, z: i * FLOOR_H, w: 120, d: 90, h: 4, ...FACE })),
+  { x: 330, y: 120, w: 70, d: 34, h: 26, ...FACE },
 ];
 
-const WING = toPath(
-  (
-    [
-      [131, 130],
-      [176, 112],
-      [176, 104],
-      [131, 118],
-      [119, 118],
-      [74, 104],
-      [74, 112],
-      [119, 130],
-    ] as const
-  ).map(([x, y]) => project(x, y, 9)),
-);
+// Статусы этажей каркаса: принято, принято, в работе, дефект
+const FLOOR_STATUS = [OK, OK, WORK, ALERT];
 
-const APRON = toPath(
+const GROUND = toPath(
   (
     [
-      [-120, 70],
-      [420, 70],
-      [420, 220],
-      [-120, 220],
+      [-60, -40],
+      [460, -40],
+      [460, 200],
+      [-60, 200],
     ] as const
   ).map(([x, y]) => project(x, y, 0)),
 );
 
+const CRANE_MAST = toPath([project(300, 120, 0), project(300, 120, 200)], false);
+const CRANE_JIB = toPath([project(220, 120, 200), project(420, 120, 200)], false);
+
 function Illustration() {
   return (
-    <svg width="620" height="420" viewBox="-260 -150 620 420">
-      <path d={APRON} fill="#DADEE1" stroke={INK} strokeWidth={1.4} />
+    <svg width="620" height="460" viewBox="-200 -260 620 460">
+      <path d={GROUND} fill="#0B0B0C" stroke={LINE} strokeWidth={1.2} />
       {BLOCKS.map((b, i) => {
         const g = prism(b);
         return (
@@ -67,23 +58,28 @@ function Illustration() {
             <path d={g.right} fill={b.right} />
             <path d={g.left} fill={b.left} />
             <path d={g.top} fill={b.top} />
-            <path d={`${g.rim}${g.base}${g.edges}`} fill="none" stroke={INK} strokeWidth={1.4} strokeLinejoin="round" />
+            <path d={`${g.rim}${g.base}${g.edges}`} fill="none" stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
           </g>
         );
       })}
-      <path d={WING} fill="#FFFFFF" stroke={INK} strokeWidth={1.4} />
-      <circle cx={project(339, 19, 118)[0]} cy={project(339, 19, 118)[1]} r={5} fill={SIGNAL} />
+      {FLOOR_STATUS.map((color, i) => {
+        const [x, y] = project(230, 45, i * FLOOR_H + 4);
+        return <circle key={color + i} cx={x} cy={y} r={5} fill={color} />;
+      })}
+      <path d={CRANE_MAST} stroke={INK} strokeWidth={2} fill="none" />
+      <path d={CRANE_JIB} stroke={INK} strokeWidth={2} fill="none" />
     </svg>
   );
 }
 
-/** Карточка превью для соцсетей (Open Graph / Twitter) в стилистике сцены */
+/** Карточка превью для соцсетей (Open Graph / Twitter): монохром gopdp и стройплощадка */
 export function renderOgCard(locale: string): ImageResponse {
   const isRu = locale === 'ru';
-  const name = isRu ? 'Код открытия' : 'Kod Otkrytiya';
-  const kicker = isRu ? 'ИТ-компания поддержки аэропорта Шереметьево' : 'IT company supporting Sheremetyevo Airport';
-  const title = isRu ? 'Код, на котором работает аэропорт' : 'The code that runs the airport';
-  const tags = isRu ? 'AODB · RMS · Coreon · ГИС · РОСА · Копаркинг' : 'AODB · RMS · Coreon · GIS · ROSA · Coparking';
+  const kicker = 'Pioneer Digital Platform';
+  const title = isRu ? 'Сквозной контроль и управление проектом' : 'End-to-end control of the construction project';
+  const tags = isRu
+    ? 'Тендеры · Стройконтроль · Приёмки · Сделки · Мобильное приложение'
+    : 'Tenders · Construction control · Acceptance · Deals · Mobile app';
 
   return new ImageResponse(
     (
@@ -97,22 +93,19 @@ export function renderOgCard(locale: string): ImageResponse {
           position: 'relative',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '560px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <svg width="44" height="44" viewBox={`${OG_MARK.x} ${OG_MARK.y} ${OG_MARK.size} ${OG_MARK.size}`}>
-              <rect x={OG_MARK.x} y={OG_MARK.y} width={OG_MARK.size} height={OG_MARK.size} rx={OG_MARK.size * 0.24} fill={INK} />
-              <path d={mark.outer} fill={SIGNAL} />
-              <path d={mark.inner} fill={PAPER} />
-            </svg>
-            <span style={{ fontSize: '30px', fontWeight: 700, color: INK, letterSpacing: '-0.02em' }}>{name}</span>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '600px' }}>
+          <svg width="142" height="32" viewBox={`${MX} ${MY} ${MW} ${MH}`} fill={INK}>
+            {mark.letters.map((d) => (
+              <path key={d.slice(0, 16)} d={d} />
+            ))}
+          </svg>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            <span style={{ fontSize: '18px', color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{kicker}</span>
-            <span style={{ fontSize: '64px', fontWeight: 700, color: INK, lineHeight: 1, letterSpacing: '-0.04em' }}>{title}</span>
+            <span style={{ fontSize: '18px', color: MUTED, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{kicker}</span>
+            <span style={{ fontSize: '62px', fontWeight: 600, color: INK, lineHeight: 1.02, letterSpacing: '-0.045em' }}>{title}</span>
           </div>
-          <span style={{ fontSize: '20px', color: NAVY }}>{tags}</span>
+          <span style={{ fontSize: '20px', color: MUTED }}>{tags}</span>
         </div>
-        <div style={{ display: 'flex', position: 'absolute', right: '24px', top: '110px' }}>
+        <div style={{ display: 'flex', position: 'absolute', right: '0px', top: '120px' }}>
           <Illustration />
         </div>
       </div>
