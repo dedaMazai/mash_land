@@ -2,7 +2,6 @@ import { memo } from 'react';
 import { IsoGroup, IsoLabel, IsoLine, Panel, Prism, type IsoTone } from '@/src/shared/ui/Iso';
 import { CABIN, type Box } from '../../model/layout';
 
-const RIB_STEP = 8;
 const WINDOW = { w: 16, h: 9, z: 9 } as const;
 
 interface ContainerProps {
@@ -15,16 +14,11 @@ interface ContainerProps {
   windows?: readonly number[];
 }
 
-/** Один модуль-бытовка: гофрированный короб с окнами */
+/** Один модуль-бытовка: короб с окнами (без гофры — мелкие рёбра рябили на общем плане) */
 function Container({ x, y, z, w, tone = 'paper', windows = [] }: ContainerProps) {
   const face = y + CABIN.d;
-  const ribs: number[] = [];
-  for (let rx = x + RIB_STEP; rx < x + w - 2; rx += RIB_STEP) ribs.push(rx);
   return (
     <Prism x={x} y={y} z={z} w={w} d={CABIN.d} h={CABIN.h} tone={tone} ink="normal">
-      {ribs.map((rx) => (
-        <IsoLine key={rx} points={[[rx, face, z + 3], [rx, face, z + CABIN.h - 3]]} ink="hair" />
-      ))}
       {windows.map((dx) => (
         <Panel
           key={dx}
@@ -72,7 +66,8 @@ function CabinBlockBase({ box, dim, label }: CabinBlockProps) {
         />
       )}
       {label && (
-        <IsoLabel at={[box.x + 4, box.y, box.h]} face="top" size={8}>
+        // На кровле текст растёт к дальней кромке: базовая линия — у середины, чтобы буквы легли на крышу
+        <IsoLabel at={[box.x + 4, box.y + box.d / 2 + 3, box.h]} face="top" size={8} fit={box.w - 8}>
           {label}
         </IsoLabel>
       )}

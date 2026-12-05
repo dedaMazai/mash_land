@@ -27,7 +27,8 @@ $ink-width-bold: 1.8px;
 .hatchLine {
   stroke: var(--iso-ink);
   stroke-width: 0.7px;
-  opacity: 0.35;
+  // Штриховка — только намёк на тень: на каждой правой грани она складывалась в рябь
+  opacity: 0.2;
 }
 
 // ===================
@@ -153,6 +154,14 @@ $ink-width-bold: 1.8px;
   --f-hatch: 0;
 }
 
+// Тротуар между забором и улицей
+.tonePavement {
+  --f-top: var(--iso-pavement);
+  --f-left: var(--iso-pavement-side);
+  --f-right: var(--iso-pavement-side);
+  --f-hatch: 0;
+}
+
 // Грунт стройплощадки: тёплый серый, чуть отличный от асфальта улицы
 .toneSoil {
   --f-top: var(--iso-soil);
@@ -191,7 +200,7 @@ $ink-width-bold: 1.8px;
   --f-left: var(--iso-out-left);
   --f-right: var(--iso-out-right);
   --f-ink: var(--iso-out-ink);
-  --f-hatch: 0.4;
+  --f-hatch: 0;
 }
 
 .dim .body.toneGhost,
@@ -272,16 +281,21 @@ $ink-width-bold: 1.8px;
 // ===================
 
 .label {
+  // Сцена гасит подписи на общем плане (--iso-labels: 0): там они мельче 5px и читаются как рябь
+  opacity: var(--iso-labels, 1);
   fill: var(--label-ink, var(--f-ink, var(--iso-ink)));
   font-size: var(--label-size, 9px);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transition: fill $iso-fade;
+  transition:
+    fill $iso-fade,
+    opacity $iso-fade;
 }
 
+// Подпись погашенного объекта не нужна: на крупном плане она наезжала на соседей и бирки
 .dim .label {
-  fill: var(--iso-out-ink);
+  opacity: 0;
 }
 
 // Подпись на стеклянной ленте: ночью стекло янтарное, и серая обводка на нём не читается

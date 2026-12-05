@@ -22,6 +22,21 @@ $layer-fade-in: 0.5s;
   animation-play-state: paused !important;
 }
 
+// Общий план: подписи на гранях гаснут (переменная читается в Iso.module.scss)
+.mapView {
+  --iso-labels: 0;
+}
+
+// Фоновая жизнь: группа плавно уходит, когда мешает истории участка
+.ambient {
+  transition: opacity $layer-fade-in ease;
+}
+
+.ambientOff {
+  opacity: 0;
+  pointer-events: none;
+}
+
 // Слой зоны: проявляется только когда зона активна
 .layer {
   opacity: 0;

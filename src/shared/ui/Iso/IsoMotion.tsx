@@ -186,6 +186,11 @@ export function Beacon({ at, size = 2.4, tone = 'signal', period = 2.8, delay = 
 
 export type MoverAxis = 'x' | 'y';
 
+export interface MoverStop {
+  at: number;
+  hold: number;
+}
+
 export interface MoverPose {
   axis: MoverAxis;
   /** +1 — движение в положительную сторону оси */
@@ -210,6 +215,11 @@ export interface MoverProps {
   fade?: number | { in: number; out: number };
   /** Рисовать на земле под точкой маршрута (z = 0) — тень, синхронная с объектом на том же пути */
   ground?: boolean;
+  /**
+   * Остановка посреди маршрута: `at` — доля пути, `hold` — доля периода.
+   * Скорость до и после остановки одинаковая (машина разгружается и едет дальше)
+   */
+  stop?: MoverStop;
   /** Модель рисуется в мировом начале координат с учётом позы */
   children: (pose: MoverPose) => ReactNode;
 }
@@ -226,11 +236,22 @@ function poseFromHeading(heading: number): MoverPose {
  * точное перемещение). Поза (ось движения) меняется только на поворотах,
  * поэтому React перерисовывает модель редко.
  */
-export function Mover({ path, duration, active = true, offset = 0, yoyo = false, dwell = 0, fade, ground = false, children }: MoverProps) {
+export function Mover({
+  path,
+  duration,
+  active = true,
+  offset = 0,
+  yoyo = false,
+  dwell = 0,
+  fade,
+  ground = false,
+  stop,
+  children,
+}: MoverProps) {
   const reduced = useReducedMotion();
   const world = useMemo(() => createWorldPath(path), [path]);
   const ref = useRef<SVGGElement>(null);
-  const first = sampleWorldPath(world, offset);
+  const first = sampleWorldPath(world, stopCurve(dwellCurve(offset % 1, dwell), stop));
   const [pose, setPose] = useState<MoverPose>(() => poseFromHeading(first.heading));
   const poseKey = useRef(`${pose.axis}${pose.sign}`);
   const fadeIn = typeof fade === 'number' ? fade : (fade?.in ?? 0);
@@ -244,7 +265,7 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
 
   const progressAt = (time: number): { t: number; reverse: boolean } => {
     const raw = (time / duration + offset) % 1;
-    if (!yoyo) return { t: dwellCurve(raw, dwell), reverse: false };
+    if (!yoyo) return { t: stopCurve(dwellCurve(raw, dwell), stop), reverse: false };
     const forward = raw < 0.5;
     const half = forward ? raw * 2 : (raw - 0.5) * 2;
     const t = dwellCurve(half, dwell);
@@ -278,6 +299,16 @@ export function Mover({ path, duration, active = true, offset = 0, yoyo = false,
       {children(pose)}
     </g>
   );
+}
+
+/** Остановка посреди пути: время стоянки вырезается из движения, скорость до и после равна */
+export function stopCurve(t: number, stop?: MoverStop): number {
+  if (!stop || stop.hold <= 0) return t;
+  const moving = 1 - stop.hold;
+  const arrive = stop.at * moving;
+  if (t < arrive) return t / moving;
+  if (t < arrive + stop.hold) return stop.at;
+  return (t - stop.hold) / moving;
 }
 
 /** Растягивает середину периода, оставляя «стоянку» на концах */

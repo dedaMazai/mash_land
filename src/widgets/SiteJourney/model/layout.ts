@@ -78,6 +78,10 @@ export const FRAME_TOP = FRAME_FLOORS * FLOOR_H;
 
 /** Башенный кран за корпусами, между каркасом и готовой секцией; стрела — над каркасом */
 export const CRANE = { x: 566, y: 18, mast: 300, jib: 250, counter: 90 } as const;
+/** Штабель плит у корпуса: отсюда кран берёт груз (между каркасом и готовой секцией, ничем не заслонён) */
+export const STOCKPILE: Box = { x: 564, y: 252, w: 36, d: 22, h: 12 };
+/** Куда кран опускает плиту — на верхнее перекрытие каркаса */
+export const CRANE_DROP: Vec3 = [430, 150, 0];
 
 /** Готовая секция: фасад — шахматка помещений */
 export const SECTION = { x: 620, y: 40, w: 240, d: 180 } as const;
@@ -95,6 +99,36 @@ export const NEXT_PHASE_FLOORS = 6;
 /** За забором: офис продаж и шоурум с выдачей ключей */
 export const SALES: Box = { x: 420, y: 640, w: 150, d: 72, h: 34 };
 export const SHOWROOM: Box = { x: 640, y: 640, w: 170, d: 72, h: 34 };
+
+/**
+ * Фоновое движение. Полосы улицы: `west` (ближе к забору) идёт к −x, `east` — к +x.
+ * Бетоновоз: с полосы `east` в ворота, вдоль склада к фасаду корпуса (там стоит под разгрузкой),
+ * обратно к воротам и на полосу `west` — ничего не задевая и никого не сбивая
+ * (фазы потоков подобраны так, что на въезде и выезде полоса свободна).
+ */
+export const LANES = { west: 770, east: 810 } as const;
+export const GATE_LANE_X = 104;
+export const MIXER_STOP: Vec3 = [450, 282, 0];
+const MIXER_YARD_Y = 476;
+export const MIXER_ROUTE: readonly Vec3[] = [
+  [-200, LANES.east, 0],
+  [GATE_LANE_X, LANES.east, 0],
+  [GATE_LANE_X, MIXER_YARD_Y, 0],
+  [MIXER_STOP[0], MIXER_YARD_Y, 0],
+  MIXER_STOP,
+  [MIXER_STOP[0], MIXER_YARD_Y, 0],
+  [GATE_LANE_X, MIXER_YARD_Y, 0],
+  [GATE_LANE_X, LANES.west, 0],
+  [-200, LANES.west, 0],
+];
+/** Тротуар перед павильонами: дорожки пешеходов */
+export const WALKWAYS = { back: 726, front: 736 } as const;
+/** Прораб ходит между штабом ПТО и корпусом — правее штаба, левее бетоновоза */
+export const FOREMAN_ROUTE: readonly Vec3[] = [
+  [372, 322, 0],
+  [372, 262, 0],
+  [412, 262, 0],
+];
 
 /** Улица вдоль фасада площадки */
 export const STREET = { x: -140, y: 750, w: 1300, d: 80 } as const;

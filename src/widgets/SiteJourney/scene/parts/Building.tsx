@@ -117,7 +117,7 @@ function FrameBase({ dim, floorTones, label }: FrameProps) {
         <IsoLine key={`r-${cx}-${cy}`} points={[[cx + 2, cy + 2, FRAME_TOP], [cx + 2, cy + 2, FRAME_TOP + 12]]} ink="hair" />
       ))}
       {label && (
-        <IsoLabel at={[FRAME.x + 10, FRAME.y + FRAME.d + 3, 10]} face="left" size={9}>
+        <IsoLabel at={[FRAME.x + 10, FRAME.y + FRAME.d + 3, 10]} face="left" size={9} fit={FRAME.w - 20}>
           {label}
         </IsoLabel>
       )}
@@ -192,7 +192,8 @@ function SectionBase({ dim, cells, label }: SectionProps) {
       {/* Парапет кровли */}
       <Prism x={SECTION.x + 30} y={SECTION.y + 30} z={SECTION_TOP} w={60} d={50} h={14} tone="paper" ink="hair" />
       {label && (
-        <IsoLabel at={[SECTION.x + 8, SECTION.y + 6, SECTION_TOP]} face="top" size={9}>
+        // У передней кромки кровли: текст растёт к дальней кромке и ложится на крышу, не за неё
+        <IsoLabel at={[SECTION.x + 10, SECTION.y + SECTION.d - 12, SECTION_TOP]} face="top" size={9} fit={SECTION.w - 20}>
           {label}
         </IsoLabel>
       )}

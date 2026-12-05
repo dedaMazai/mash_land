@@ -11,6 +11,7 @@ export {
   Plate,
   Prism,
   Wall,
+  fitLabelSize,
   isoEllipse,
 } from './IsoShapes';
 export type {
@@ -29,8 +30,8 @@ export type {
 } from './IsoShapes';
 export { IsoTag } from './IsoTag';
 export type { IsoTagProps } from './IsoTag';
-export { Beacon, Beads, Mover, Pulse, dwellCurve } from './IsoMotion';
-export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, PulseProps } from './IsoMotion';
+export { Beacon, Beads, Mover, Pulse, dwellCurve, stopCurve } from './IsoMotion';
+export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, MoverStop, PulseProps } from './IsoMotion';
 export { ACTOR_DURATION_MS, IsoActor } from './IsoActor';
 export type { IsoActorProps, IsoActorTarget } from './IsoActor';
 export { IsoBar } from './IsoBar';

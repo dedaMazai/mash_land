@@ -35,6 +35,7 @@ export type IsoTone =
   | 'warnSoft'
   | 'alertSoft'
   | 'soil'
+  | 'pavement'
   | 'ink'
   | 'screen'
   | 'ghost';
@@ -57,6 +58,7 @@ export const TONE_CLASS: Record<IsoTone, string> = {
   warnSoft: cls.toneWarnSoft,
   alertSoft: cls.toneAlertSoft,
   soil: cls.toneSoil,
+  pavement: cls.tonePavement,
   ink: cls.toneInk,
   screen: cls.toneScreen,
   ghost: cls.toneGhost,
@@ -306,18 +308,33 @@ export interface IsoLabelProps {
   anchor?: 'start' | 'middle' | 'end';
   /** На чём нанесена подпись: 'glass' — на стеклянной ленте (контрастный цвет в обеих темах) */
   surface?: 'body' | 'glass';
+  /** Сколько мировых единиц отведено под текст: длинная подпись уменьшается, а не вылезает за грань */
+  fit?: number;
   className?: string;
 }
 
+const LABEL_SIZE = 9;
+/** Ширина символа подписи в долях кегля: моноширинный капс с разрядкой 0.06em */
+const LABEL_CHAR_EM = 0.68;
+const LABEL_MIN_SIZE = 5;
+
+/** Кегль, при котором текст помещается в `fit` единиц (не крупнее заданного) */
+export function fitLabelSize(text: string, fit: number, size = LABEL_SIZE): number {
+  const natural = text.length * LABEL_CHAR_EM * size;
+  if (natural <= fit) return size;
+  return Math.max(LABEL_MIN_SIZE, round2(fit / (text.length * LABEL_CHAR_EM)));
+}
+
 /** Текст, «нанесённый» на грань объекта */
-function IsoLabelBase({ at, face, children, size, anchor = 'start', surface = 'body', className }: IsoLabelProps) {
+function IsoLabelBase({ at, face, children, size, anchor = 'start', surface = 'body', fit, className }: IsoLabelProps) {
   const point = project(at[0], at[1], at[2]);
+  const fontSize = fit !== undefined && typeof children === 'string' ? fitLabelSize(children, fit, size) : size;
   return (
     <text
       className={classNames(cls.label, { [cls.labelGlass]: surface === 'glass' }, className)}
       transform={onFace[face](point)}
       textAnchor={anchor}
-      style={size ? ({ '--label-size': `${size}px` } as CSSProperties) : undefined}
+      style={fontSize ? ({ '--label-size': `${fontSize}px` } as CSSProperties) : undefined}
     >
       {children}
     </text>

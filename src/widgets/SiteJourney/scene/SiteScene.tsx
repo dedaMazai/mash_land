@@ -17,13 +17,14 @@ import {
 } from '../model/layout';
 import type { SceneLabels } from '../model/labels';
 import { frameTones, sectionCells } from '../model/state';
-import { MAP_VIEW, isDimmed, isZone, stepCamera, type SceneTag, type View, type ZoneId } from '../model/zones';
+import { MAP_VIEW, isDimmed, isZone, stepCamera, type SceneTag, type View, type ViewId, type ZoneId } from '../model/zones';
 import { useIsoCamera } from '../lib/useIsoCamera';
 import { Frame, Section } from './parts/Building';
 import { CabinBlock, Checkpoint } from './parts/Cabins';
 import { FenceBack, FenceFront } from './parts/Fence';
 import { Ground } from './parts/Ground';
-import { ControlRoom, Crane, NextPhase, Pavilion, UkOffice, Warehouse } from './parts/Structures';
+import { ControlRoom, CraneJib, CraneMast, NextPhase, Pavilion, UkOffice, Warehouse } from './parts/Structures';
+import { Ambient } from './layers/Ambient';
 import { BimLayer } from './layers/BimLayer';
 import { ControlLayer } from './layers/ControlLayer';
 import { HandoverLayer } from './layers/HandoverLayer';
@@ -38,6 +39,13 @@ import { TendersLayer } from './layers/TendersLayer';
 import { WorksLayer } from './layers/WorksLayer';
 import type { ZoneLayerProps } from './layers/common';
 import cls from './SiteScene.module.scss';
+
+/** Участки, где история идёт на верхнем перекрытии каркаса: кран стоит, груз над ней не висит */
+const FRAME_TOP_ZONES: readonly ViewId[] = ['planning', 'works', 'mobile'];
+/** Где фон прячется, чтобы не мешать истории: двор у ворот, штаб ПТО, тротуар у павильонов */
+const YARD_ZONES: readonly ViewId[] = ['tenders', 'materials'];
+const FOREMAN_ZONES: readonly ViewId[] = ['planning', 'works', 'mobile'];
+const PLAZA_ZONES: readonly ViewId[] = ['tenders', 'sales', 'handover'];
 
 /** Сколько гаснет слой прежнего участка, прежде чем камера тронется */
 const FADE_OUT_MS = 320;
@@ -153,9 +161,11 @@ export function SiteScene({ view, step, focus, insetTop, labels, hovered, onHove
   const tones = useMemo(() => frameTones(current.id, shownStep), [current.id, shownStep]);
   const cells = useMemo(() => sectionCells(current.id, shownStep), [current.id, shownStep]);
   const { objects } = labels;
+  const inZone = (zones: readonly ViewId[]) => id !== null && zones.includes(id);
 
   return (
-    <div ref={containerRef} className={classNames(cls.stage, className)}>
+    // На общем плане подписи на гранях скрыты: в масштабе карты они мельче 5px и только рябят
+    <div ref={containerRef} className={classNames(cls.stage, { [cls.mapView]: current.id === 'map' }, className)}>
       <IsoScene viewBox={viewBox} label={labels.sceneAria} svgRef={svgRef} floor={FLOOR_RECT} className={cls.svg}>
         <Ground dimSite={dim('fence')} dimPlaza={dim('plaza')} street={objects.street} />
         <FenceBack dim={dim('fence')} />
@@ -165,9 +175,11 @@ export function SiteScene({ view, step, focus, insetTop, labels, hovered, onHove
         <Warehouse dim={dim('warehouse')} label={objects.warehouse} />
         <Frame dim={dim('frame')} floorTones={tones} label={objects.frame} />
         <CabinBlock box={PTO_OFFICE} dim={dim('pto') && id !== 'mobile' && id !== 'materials'} label={objects.pto} />
-        {/* Кран стоит за готовой секцией: секция рисуется после и закрывает низ мачты */}
-        <Crane dim={dim('crane') && id !== 'planning'} swing={id === 'map'} />
+        {/* Мачта крана стоит за готовой секцией: секция рисуется после и закрывает её низ.
+            Стрела, трос и груз — выше всех корпусов, поэтому рисуются после секции */}
+        <CraneMast dim={dim('crane') && id !== 'planning'} />
         <Section dim={dim('section')} cells={cells} label={objects.section} />
+        <CraneJib dim={dim('crane') && id !== 'planning'} working={!inZone(FRAME_TOP_ZONES)} />
 
         {/* Перед корпусами: управляющая компания; у правого забора — диспетчерская, серверная, нормоконтроль */}
         <UkOffice dim={dim('uk')} label={objects.uk} />
@@ -183,6 +195,15 @@ export function SiteScene({ view, step, focus, insetTop, labels, hovered, onHove
         {/* За забором, у улицы */}
         <Pavilion box={SALES} dim={dim('sales')} label={objects.sales} />
         <Pavilion box={SHOWROOM} dim={dim('showroom')} label={objects.showroom} />
+
+        {/* Фоновая жизнь: улица, бетоновоз во дворе, прораб, пешеходы */}
+        <Ambient
+          dimStreet={dim('plaza')}
+          dimSite={dim('fence')}
+          hideYard={inZone(YARD_ZONES)}
+          hideForeman={inZone(FOREMAN_ZONES)}
+          hidePlaza={inZone(PLAZA_ZONES)}
+        />
 
         {/* Истории участков */}
         {LAYER_ORDER.map((zoneId) => {

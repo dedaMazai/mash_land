@@ -26,7 +26,7 @@ function GroundBase({ dimSite, dimPlaza, street }: GroundProps) {
         <IsoLabel at={[STREET.x + 60, STREET.y + STREET.d - 14, 0]} face="top" size={10}>
           {street}
         </IsoLabel>
-        <Plate {...PLAZA} tone="paper" ink="hair" />
+        <Plate {...PLAZA} tone="pavement" ink="hair" />
       </IsoGroup>
       <IsoGroup dim={dimSite}>
         <Plate {...SITE} tone="soil" ink="normal" />

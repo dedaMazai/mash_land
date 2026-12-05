@@ -3,7 +3,10 @@ import type { Vec2 } from '@/src/shared/lib/iso';
 import { IsoGroup, IsoLabel, IsoLine, Wall } from '@/src/shared/ui/Iso';
 import { FENCE_H, GATE, SITE } from '../../model/layout';
 
-const POST_STEP = 50;
+/** Столбы редкие: частый ряд вертикалей рябил на общем плане */
+const POST_STEP = 100;
+/** Надпись — правее шоурума: там забор ничем не заслонён */
+const LABEL_X = 840;
 
 interface FenceSide {
   from: Vec2;
@@ -71,7 +74,7 @@ function FenceFrontBase({ dim, label }: FenceFrontProps) {
       {/* Створки ворот распахнуты внутрь */}
       <Wall from={[GATE.x0, SITE.d]} to={[GATE.x0 + 12, SITE.d - 34]} h={FENCE_H} tone="paper" face="right" ink="hair" />
       <Wall from={[GATE.x1, SITE.d]} to={[GATE.x1 - 12, SITE.d - 34]} h={FENCE_H} tone="paper" face="right" ink="hair" />
-      <IsoLabel at={[GATE.x1 + 210, SITE.d, 7]} face="left" size={9}>
+      <IsoLabel at={[LABEL_X, SITE.d, 7]} face="left" size={9} fit={SITE.x + SITE.w - LABEL_X - 12}>
         {label}
       </IsoLabel>
     </IsoGroup>

@@ -96,6 +96,9 @@
   --iso-grid: #E1E1E3;
   --iso-asphalt: #E3E3E5;
   --iso-asphalt-side: #CDCDD0;
+  /* Тротуар у улицы: светлее улицы, но не ярче площадки */
+  --iso-pavement: #FAFAFA;
+  --iso-pavement-side: #E3E3E5;
   --iso-mark: #FFFFFF;
   --iso-grass: #E9EBE7;
   --iso-soil: #ECEAE6;
@@ -217,21 +220,24 @@
   --input-border: rgba(255, 255, 255, 0.16);
 
   /* «Чертёж в ночи»: тёмные грани, светлая волосяная тушь */
-  --iso-top: #1C1C1E;
-  --iso-left: #141415;
-  --iso-right: #0E0E0F;
+  /* Грани заметно различаются по яркости — объём читается и без обводки */
+  --iso-top: #2B2B2F;
+  --iso-left: #1E1E21;
+  --iso-right: #141416;
   --iso-ink: #8E8E94;
   --iso-ink-soft: rgba(142, 142, 148, 0.3);
   --iso-floor: #050505;
   --iso-grid: #161618;
-  --iso-asphalt: #121213;
-  --iso-asphalt-side: #0C0C0D;
+  --iso-asphalt: #0E0E10;
+  --iso-asphalt-side: #09090A;
+  --iso-pavement: #111113;
+  --iso-pavement-side: #0B0B0C;
   --iso-mark: #3A3A3E;
   --iso-grass: #0D0F0D;
-  --iso-soil: #100F0E;
-  --iso-soil-side: #0A0909;
+  --iso-soil: #161517;
+  --iso-soil-side: #0E0D0F;
   --iso-lawn: #0E110E;
-  --iso-glass: #26272A;
+  --iso-glass: #17181B;
   --iso-glass-lit: #F5F5F7;
   --iso-glass-ink: #000000;
   --iso-screen: #000000;
@@ -246,9 +252,9 @@
   --iso-warn-soft: #3A2A10;
   --iso-alert: #FF5A4E;
   --iso-alert-soft: #3D1512;
-  --iso-out-top: #111112;
-  --iso-out-left: #0D0D0E;
-  --iso-out-right: #0A0A0B;
+  --iso-out-top: #18181A;
+  --iso-out-left: #121214;
+  --iso-out-right: #0D0D0F;
   --iso-out-ink: rgba(142, 142, 148, 0.18);
   --iso-glow: 1;
   --iso-grain-opacity: 0.12;
