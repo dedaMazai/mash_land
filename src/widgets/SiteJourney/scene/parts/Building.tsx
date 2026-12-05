@@ -16,6 +16,7 @@ import {
 import cls from '../SiteScene.module.scss';
 
 const COLUMN = 5;
+const PARAPET = { x: SECTION.x + 30, y: SECTION.y + 30, w: 60, d: 50, h: 14 } as const;
 const BAND = { bottom: 8, top: 6 } as const;
 
 /** Колонны каркаса в порядке «художника»: дальние раньше */
@@ -190,10 +191,10 @@ function SectionBase({ dim, cells, label }: SectionProps) {
         ))}
       </Prism>
       {/* Парапет кровли */}
-      <Prism x={SECTION.x + 30} y={SECTION.y + 30} z={SECTION_TOP} w={60} d={50} h={14} tone="paper" ink="hair" />
+      <Prism {...PARAPET} z={SECTION_TOP} tone="paper" ink="hair" />
       {label && (
-        // У передней кромки кровли: текст растёт к дальней кромке и ложится на крышу, не за неё
-        <IsoLabel at={[SECTION.x + 10, SECTION.y + SECTION.d - 12, SECTION_TOP]} face="top" size={9} fit={SECTION.w - 20}>
+        // На фасаде парапета: на вертикальной грани буквы прямые, на кровле они сплющивались
+        <IsoLabel at={[PARAPET.x + 5, PARAPET.y + PARAPET.d, SECTION_TOP + 4]} face="left" size={8} fit={PARAPET.w - 10}>
           {label}
         </IsoLabel>
       )}

@@ -356,7 +356,7 @@ function NextPhaseBase({ dim, label }: { dim?: boolean; label?: string }) {
         />
       ))}
       {label && (
-        <IsoLabel at={[x + 8, y + d - 10, top]} face="top" size={8} fit={w - 16}>
+        <IsoLabel at={[x + 8, y + d, 6]} face="left" size={8} fit={w - 16}>
           {label}
         </IsoLabel>
       )}

@@ -36,7 +36,8 @@ export function ReadinessLayer({ active, step, text }: ZoneLayerProps) {
       </IsoActor>
 
       <Show on={step === 0} delay={400}>
-        <IsoTag at={[SECTION.x + SECTION.w / 2, SECTION.y + SECTION.d / 2, SECTION_TOP + 6]}>{tx(text, 'chess')}</IsoTag>
+        {/* Правее и ближе к зрителю, чем парапет с надписью корпуса — не наезжает на неё */}
+        <IsoTag at={[SECTION.x + SECTION.w * 0.68, SECTION.y + SECTION.d * 0.66, SECTION_TOP + 6]}>{tx(text, 'chess')}</IsoTag>
       </Show>
       <Show on={step === 1} delay={500}>
         <IsoTag at={[selectedRow.x1, FACE_Y, selectedRow.z1 + 4]} tone="brand">

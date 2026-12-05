@@ -3,6 +3,8 @@ import { IsoGroup, IsoLabel, IsoLine, Panel, Prism, type IsoTone } from '@/src/s
 import { CABIN, type Box } from '../../model/layout';
 
 const WINDOW = { w: 16, h: 9, z: 9 } as const;
+/** Базовая линия подписи — чуть выше окон яруса */
+const LABEL_Z = WINDOW.z + WINDOW.h + 1.5;
 
 interface ContainerProps {
   x: number;
@@ -66,8 +68,10 @@ function CabinBlockBase({ box, dim, label }: CabinBlockProps) {
         />
       )}
       {label && (
-        // На кровле текст растёт к дальней кромке: базовая линия — у середины, чтобы буквы легли на крышу
-        <IsoLabel at={[box.x + 4, box.y + box.d / 2 + 3, box.h]} face="top" size={8} fit={box.w - 8}>
+        // На фасаде, в полосе над окнами верхнего яруса: на вертикальной грани буквы остаются прямыми,
+        // а на кровле проекция сплющивала их и скашивала штрихи — текст выглядел смазанным.
+        // В пределах одного модуля: шов между бытовками не проходит через буквы
+        <IsoLabel at={[box.x + 6, box.y + CABIN.d, box.h - CABIN.h + LABEL_Z]} face="left" size={6} fit={CABIN.w - 12}>
           {label}
         </IsoLabel>
       )}
