@@ -158,7 +158,7 @@ export const ZONES: readonly Zone[] = [
     steps: [
       {},
       at('sync', 0),
-      at('sync', 1, true),
+      at('sync', 1),
       { lifecycle: { flow: 'sync', at: 3 }, camera: SYNC_SHOT },
       { camera: SYNC_SHOT },
     ],
@@ -171,7 +171,7 @@ export const ZONES: readonly Zone[] = [
     focus: ['section'],
     hotspot: { ...SECTION, h: SECTION_TOP },
     pin: [SECTION.x + SECTION.w / 2, SECTION.y + SECTION.d / 2, SECTION_TOP + 30],
-    steps: [at('procedure', 0), at('procedure', 2), at('procedure', 3, true), at('procedure', 4)],
+    steps: [{}, at('procedure', 1), at('procedure', 3, true), at('procedure', 4)],
   },
   {
     id: 'sales',
@@ -191,7 +191,7 @@ export const ZONES: readonly Zone[] = [
     focus: ['showroom', 'plaza'],
     hotspot: { ...SHOWROOM },
     pin: [SHOWROOM.x + SHOWROOM.w / 2, SHOWROOM.y + SHOWROOM.d / 2, SHOWROOM.h + 30],
-    steps: [at('client', 0), at('client', 2), at('client', 3), at('client', 4)],
+    steps: [at('client', 1), at('client', 2), at('client', 3), at('client', 4)],
   },
   {
     id: 'operation',
@@ -262,4 +262,3 @@ export function isDimmed(view: View, tag: SceneTag): boolean {
   return view.focus !== 'all' && !view.focus.includes(tag);
 }
 
-export const PHASES: readonly PhaseId[] = ['procurement', 'construction', 'handover', 'operation', 'management'];

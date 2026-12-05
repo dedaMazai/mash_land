@@ -23,6 +23,15 @@ const isStage = (value: unknown): value is Stage => {
   return ['title', 'text', 'module', 'zone'].every((key) => typeof s[key] === 'string');
 };
 
+/**
+ * Схема открывает участок по событию hashchange. Если в адресе уже этот участок
+ * (схема пишет его сама), переход по той же ссылке события не даст — сбрасываем хеш заранее
+ */
+function resetSameHash(zone: string): void {
+  if (window.location.hash.split('/')[0] !== `#${zone}`) return;
+  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+}
+
 interface LifecycleProps {
   number: string;
 }
@@ -59,7 +68,12 @@ export function Lifecycle({ number }: LifecycleProps) {
               <p className={cls.stageText}>{stage.text}</p>
               <div className={cls.stageFoot}>
                 <span className={cls.module}>{stage.module}</span>
-                <a className={cls.toMap} href={`#${stage.zone}`} aria-label={`${t('onSite')}: ${stage.title}`}>
+                <a
+                  className={cls.toMap}
+                  href={`#${stage.zone}`}
+                  aria-label={`${t('onSite')}: ${stage.title}`}
+                  onClick={() => resetSameHash(stage.zone)}
+                >
                   {t('onSite')}
                   <ArrowGlyph />
                 </a>

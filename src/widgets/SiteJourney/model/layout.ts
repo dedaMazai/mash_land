@@ -47,7 +47,6 @@ export const CONTRACTOR_SPOTS: readonly Vec3[] = [
 
 /** Площадка входного контроля: навес склада и паллеты рядом */
 export const WAREHOUSE: Box = { x: 20, y: 330, w: 120, d: 120, h: 48 };
-export const PALLET = { w: 30, d: 26, h: 14 } as const;
 export const PALLET_SPOTS: readonly Vec3[] = [
   [160, 380, 0],
   [200, 380, 0],

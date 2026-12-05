@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import type { FocusRect, WorldBounds } from '@/src/shared/lib/iso';
@@ -42,18 +42,19 @@ import cls from './SiteScene.module.scss';
 /** Сколько гаснет слой прежнего участка, прежде чем камера тронется */
 const FADE_OUT_MS = 320;
 
-const LAYERS: Record<ZoneId, (props: ZoneLayerProps) => ReactElement> = {
-  tenders: TendersLayer,
-  planning: PlanningLayer,
-  materials: MaterialsLayer,
-  works: WorksLayer,
-  mobile: MobileLayer,
-  readiness: ReadinessLayer,
-  sales: SalesLayer,
-  handover: HandoverLayer,
-  operation: OperationLayer,
-  control: ControlLayer,
-  bim: BimLayer,
+/** Слои мемоизированы: наведение на метки перерисовывает сцену, но не истории участков */
+const LAYERS: Record<ZoneId, ComponentType<ZoneLayerProps>> = {
+  tenders: memo(TendersLayer),
+  planning: memo(PlanningLayer),
+  materials: memo(MaterialsLayer),
+  works: memo(WorksLayer),
+  mobile: memo(MobileLayer),
+  readiness: memo(ReadinessLayer),
+  sales: memo(SalesLayer),
+  handover: memo(HandoverLayer),
+  operation: memo(OperationLayer),
+  control: memo(ControlLayer),
+  bim: memo(BimLayer),
 };
 
 const LAYER_ORDER = Object.keys(LAYERS) as ZoneId[];
@@ -90,19 +91,33 @@ export function SiteScene({ view, step, focus, insetTop, labels, hovered, onHove
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
-  // Куда летит камера и что сейчас показывают слои (null — переход между участками)
-  const [camera, setCamera] = useState<Shot>({ view, step });
-  const [shown, setShown] = useState<Shot | null>({ view, step });
+  // Куда летит камера и что сейчас показывают слои (null — переход между участками).
+  // Один объект на старте: камера «уже приземлилась» там, что и показано
+  const [first] = useState<Shot>(() => ({ view, step }));
+  const [camera, setCamera] = useState<Shot>(first);
+  const [shown, setShown] = useState<Shot | null>(first);
+  /** Кадр, где камера действительно стоит (последняя посадка) — отличает «летит» от «на месте» */
+  const landed = useRef<Shot>(first);
 
   useEffect(() => {
-    if (view.id === camera.view.id && step === camera.step) return undefined;
     const next: Shot = { view, step };
+    if (view.id === camera.view.id && step === camera.step) {
+      // Переход отменили до вылета (быстрые нажатия, затем возврат): камера не трогалась,
+      // а слои уже погашены — возвращаем их, иначе сцена так и осталась бы пустой и некликабельной
+      if (shown === camera || landed.current !== camera) return undefined;
+      const id = window.setTimeout(() => setShown(camera), 0);
+      return () => window.clearTimeout(id);
+    }
     if (view.id === camera.view.id) {
-      // Тот же участок: при новом кадре слои ждут посадки камеры, иначе шаг меняется сразу
+      // Тот же участок: при новом кадре слои ждут посадки камеры, иначе шаг меняется сразу.
+      // Если камера ещё летит к прошлому шагу, новый шаг покажет onSettled — не посреди полёта
       const sameShot = cameraOf(next) === cameraOf(camera);
       const id = window.setTimeout(() => {
+        if (sameShot && landed.current === camera) {
+          landed.current = next;
+          setShown(next);
+        }
         setCamera(next);
-        if (sameShot) setShown(next);
       }, 0);
       return () => window.clearTimeout(id);
     }
@@ -112,9 +127,12 @@ export function SiteScene({ view, step, focus, insetTop, labels, hovered, onHove
       window.clearTimeout(fade);
       window.clearTimeout(fly);
     };
-  }, [view, step, camera, reduced]);
+  }, [view, step, camera, shown, reduced]);
 
-  const onSettled = useCallback(() => setShown(camera), [camera]);
+  const onSettled = useCallback(() => {
+    landed.current = camera;
+    setShown(camera);
+  }, [camera]);
 
   const viewBox = useIsoCamera({
     containerRef,

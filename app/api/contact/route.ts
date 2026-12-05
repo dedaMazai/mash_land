@@ -199,9 +199,10 @@ export async function POST(request: NextRequest) {
     const origin = request.headers.get('origin');
     const allowedOrigins = [
       process.env.NEXT_PUBLIC_BASE_URL,
-      'https://example.com',
-      'https://www.example.com',
-      ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3003'] : []),
+      'https://gopdp.ru',
+      'https://www.gopdp.ru',
+      // dev-сервер открывают через SSH-туннель: и по localhost, и по 127.0.0.1
+      ...(process.env.NODE_ENV === 'development' ? ['http://localhost:3003', 'http://127.0.0.1:3003'] : []),
     ].filter(Boolean);
 
     if (origin && !allowedOrigins.some(allowed => origin === allowed)) {
@@ -284,7 +285,8 @@ export async function POST(request: NextRequest) {
     // Короткий номер заявки: показывается посетителю и стоит в теме письма — по нему легко найти обращение
     const requestId = `PDP-${crypto.randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 
-    const toEmail = process.env.CONTACT_EMAIL || 'info@example.com';
+    // Без CONTACT_EMAIL — в собственный ящик отправителя: заявки с ПДн не уходят на посторонний адрес
+    const toEmail = process.env.CONTACT_EMAIL || smtpUser;
     const subjectName = toHeaderText(name);
     const subjectCompany = company ? toHeaderText(company) : '';
 

@@ -107,7 +107,7 @@ function FrameBase({ dim, floorTones, label }: FrameProps) {
               h={SLAB_H}
               tone={tone}
               hatch={false}
-              className={cls.slab}
+              className={dim ? undefined : cls.slab}
             />
           </g>
         );
