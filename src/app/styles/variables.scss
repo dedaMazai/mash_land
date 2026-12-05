@@ -327,12 +327,13 @@ $header-height-mobile: 64px;
 }
 
 // Mono uppercase label (section numbers, kickers, captions)
+// «Эйбрау» gopdp: капсом, разрядка, тот же Golos Text
 @mixin mono-label {
-  font-family: $font-mono;
+  font-family: $font-body;
   font-size: 0.75rem;
-  font-weight: $font-weight-medium;
+  font-weight: $font-weight-semibold;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
 }
 
 // Reduced motion guard

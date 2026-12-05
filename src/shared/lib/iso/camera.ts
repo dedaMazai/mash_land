@@ -14,7 +14,9 @@ export interface WorldBounds {
   y: number;
   w: number;
   d: number;
-  /** Высота самого высокого объекта в кадре */
+  /** Нижняя отметка кадра: снимать верх здания, а не его основание */
+  z?: number;
+  /** Высота самого высокого объекта в кадре (от z) */
   h?: number;
 }
 
@@ -29,11 +31,11 @@ export interface FocusRect {
 export const FULL_FOCUS: FocusRect = { x: 0, y: 0, w: 1, h: 1 };
 
 /** Экранный bbox мирового объёма */
-export function boundsToBox({ x, y, w, d, h = 0 }: WorldBounds, padding = 0): ViewBox {
+export function boundsToBox({ x, y, w, d, z = 0, h = 0 }: WorldBounds, padding = 0): ViewBox {
   const corners: Vec2[] = [];
   for (const cx of [x, x + w]) {
     for (const cy of [y, y + d]) {
-      corners.push(project(cx, cy, 0), project(cx, cy, h));
+      corners.push(project(cx, cy, z), project(cx, cy, z + h));
     }
   }
   const xs = corners.map((c) => c[0]);

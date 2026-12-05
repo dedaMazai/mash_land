@@ -1,0 +1,710 @@
+@use '@/src/app/styles/variables' as *;
+
+$panel-width: 460px;
+$card-radius: 20px;
+// Высота шапки на телефоне — та же, что MOBILE_HEADER_INSET в SiteJourney.tsx
+$mobile-header-inset: 76px;
+$min-height: 680px;
+$panel-bleed: 24px;
+// Высота растворения нижнего края схемы на десктопе
+$scene-fade: 160px;
+
+// ===================
+// Каркас. Десктоп (от lg): один экран — схема на всю ширину, панель слева.
+// Телефон и планшет: схема — блок под шапкой, панель ниже в обычном потоке страницы,
+// без внутренней прокрутки (она «запирала» палец внутри секции)
+// ===================
+
+.journey {
+  // Высота схемы на телефоне: по ширине экрана (карта вписывается по ширине), но не выше ~2/3 экрана
+  --scene-h: clamp(340px, calc(#{$mobile-header-inset} + 80vw), 64svh);
+
+  position: relative;
+  padding-bottom: $spacing-12;
+  overflow: hidden;
+  background: var(--iso-floor);
+
+  // Телефон боком: схема на весь первый экран, текст — ниже
+  @media (orientation: landscape) and (max-height: 600px) {
+    --scene-h: max(300px, 100svh);
+  }
+
+  @include lg {
+    height: 100svh;
+    min-height: $min-height;
+    padding-bottom: 0;
+  }
+}
+
+.scene {
+  position: relative;
+  height: var(--scene-h);
+
+  @include lg {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+}
+
+// Подложка: на телефоне мягко гасит нижний край схемы, на десктопе — под панелью,
+// чтобы текст не спорил со схемой
+.veil {
+  position: absolute;
+  top: calc(var(--scene-h) - #{$spacing-12});
+  left: 0;
+  right: 0;
+  height: $spacing-12;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--iso-floor));
+
+  @include lg {
+    inset: 0;
+    height: auto;
+    // Снизу схема растворяется в фоне следующей секции: улица не обрезается краем экрана
+    background:
+      linear-gradient(to bottom, transparent calc(100% - #{$scene-fade}), var(--bg-primary)),
+      linear-gradient(90deg, var(--iso-floor) 24%, color-mix(in srgb, var(--iso-floor) 75%, transparent) 33%, transparent 42%);
+  }
+}
+
+.panelSlot {
+  position: relative;
+  // Карточка заходит на размытый край схемы
+  margin-top: calc(-1 * #{$spacing-6});
+  // Поля — как у Container, чтобы текст стоял по одной линии с шапкой
+  padding: 0 $spacing-6;
+  pointer-events: none;
+
+  @media (min-width: #{$breakpoint-md + 1px}) {
+    padding: 0 60px;
+  }
+
+  @media (max-width: $breakpoint-xs) {
+    padding: 0 $spacing-4;
+  }
+
+  @include lg {
+    position: absolute;
+    left: clamp(#{$spacing-8}, 4vw, #{$spacing-20});
+    right: auto;
+    top: $header-height;
+    bottom: $spacing-6;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(#{$panel-width}, 33vw);
+    margin-top: 0;
+    padding: 0;
+  }
+}
+
+.panel {
+  pointer-events: auto;
+
+  @include lg {
+    // Прокручиваемый контейнер обрезает всё за своей рамкой — даём запас под тени
+    // и скругления карточки, а сдвиг компенсируем отрицательным отступом
+    margin: calc(-1 * #{$panel-bleed});
+    padding: $panel-bleed $panel-bleed calc(#{$panel-bleed} + #{$spacing-2});
+    max-height: calc(100% + #{$panel-bleed} * 2);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+// ===================
+// Общий план: заголовок, цифры, легенда участков
+// ===================
+
+.mapPanel {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+.kicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.title {
+  font-size: clamp(2.1rem, 3.5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--text-primary);
+}
+
+// Как на gopdp: первая строка заголовка приглушена
+.titleMuted {
+  color: var(--text-secondary);
+}
+
+.lead {
+  max-width: 44ch;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
+// Кнопки-«пилюли» gopdp: залитая и контурная
+.pillSolid,
+.pillGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-height: 44px;
+  padding: 0 $spacing-5;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  border-radius: $radius-full;
+  border: 1px solid transparent;
+  transition:
+    transform 0.25s var(--ease-editorial),
+    border-color $transition-fast,
+    background-color $transition-fast;
+
+  @include hover {
+    transform: translateY(-2px);
+  }
+}
+
+.pillSolid {
+  color: var(--accent-contrast);
+  background: var(--accent);
+
+  @include hover {
+    color: var(--accent-contrast);
+  }
+}
+
+.pillGhost {
+  color: var(--text-primary);
+  background: transparent;
+  border-color: color-mix(in srgb, var(--text-primary) 28%, transparent);
+
+  @include hover {
+    border-color: var(--text-primary);
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-3;
+  padding-top: $spacing-3;
+  border-top: 1px solid var(--border);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.factValue {
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.factLabel {
+  font-size: $font-size-xs;
+  line-height: $line-height-snug;
+  color: var(--text-muted);
+}
+
+.hint {
+  @include mono-label;
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-top: $spacing-1;
+  color: var(--text-primary);
+}
+
+.hintDot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-full;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-light);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-height: 34px;
+  padding: 4px $spacing-3 4px 4px;
+  text-align: left;
+  color: var(--text-primary);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+  transition:
+    background-color $transition-fast,
+    border-color $transition-fast,
+    color $transition-fast;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.legendItemOn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+
+  .legendNum {
+    background: var(--accent-contrast);
+    color: var(--accent);
+  }
+}
+
+.legendItemSoon {
+  border-style: dashed;
+}
+
+.legendNum {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  font-family: $font-mono;
+  font-size: 0.625rem;
+  font-weight: $font-weight-medium;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-radius: $radius-full;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+}
+
+.legendName {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-snug;
+}
+
+// ===================
+// Карточка участка: история по шагам
+// ===================
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: $card-radius;
+  box-shadow: var(--shadow-lg);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-4;
+  border-bottom: 1px solid var(--border);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: 6px $spacing-3;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+  transition:
+    background-color $transition-fast,
+    color $transition-fast;
+
+  @include hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
+
+.moduleChip {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cardCounter {
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5 $spacing-5;
+}
+
+.cardKicker {
+  @include mono-label;
+  color: var(--text-muted);
+}
+
+.cardTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-2;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.soonBadge {
+  padding: 4px 10px;
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px dashed currentColor;
+  border-radius: $radius-full;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.stepCount {
+  font-family: $font-mono;
+  font-size: $font-size-xs;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.dots {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  list-style: none;
+
+  li {
+    flex: 1;
+    max-width: 44px;
+  }
+}
+
+// Точка шага — полоска: пройденные залиты, текущая длиннее и ярче
+.dot {
+  display: block;
+  width: 100%;
+  height: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background-color 0.3s var(--ease-editorial);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.dotDone::before {
+  background: color-mix(in srgb, var(--text-primary) 45%, transparent);
+}
+
+.dotOn::before {
+  background: var(--text-primary);
+}
+
+.keysHint {
+  display: none;
+  gap: 4px;
+
+  @include lg {
+    display: inline-flex;
+  }
+
+  kbd {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    font-family: $font-mono;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  // Карточка не прыгает по высоте между короткими и длинными шагами
+  min-height: 11.5rem;
+}
+
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-3;
+}
+
+.stepLabel {
+  font-size: $font-size-lg;
+  line-height: $line-height-snug;
+  letter-spacing: -0.02em;
+}
+
+.stepKind {
+  flex: none;
+  padding: 3px 9px;
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+}
+
+.stepText {
+  font-size: $font-size-sm;
+  line-height: 1.55;
+  color: var(--text-secondary);
+
+  @include lg {
+    font-size: 0.9375rem;
+  }
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: $spacing-2 $spacing-3;
+  border-left: 2px solid var(--text-primary);
+  background: var(--accent-light);
+  border-radius: 0 $radius-md $radius-md 0;
+}
+
+.noteTitle {
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.noteText {
+  font-size: $font-size-sm;
+  line-height: $line-height-snug;
+  color: var(--text-secondary);
+}
+
+// Полоса статусов: жизненный цикл записи, текущий статус подсвечен
+.lifecycle {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  padding-top: $spacing-3;
+  border-top: 1px dashed var(--border);
+}
+
+.lifecycleTitle {
+  font-size: 0.6875rem;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.lifecycleList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+}
+
+.status {
+  padding: 4px 10px;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  line-height: 1.3;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: $radius-full;
+  transition:
+    color 0.35s var(--ease-editorial),
+    background-color 0.35s var(--ease-editorial),
+    border-color 0.35s var(--ease-editorial);
+}
+
+.statusDone {
+  color: var(--status-ok);
+  border-color: color-mix(in srgb, var(--status-ok) 40%, transparent);
+}
+
+.statusNow {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.statusAlert {
+  color: #FFFFFF;
+  background: var(--status-alert);
+  border-color: var(--status-alert);
+}
+
+.cardMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+  padding-top: $spacing-3;
+  border-top: 1px solid var(--border);
+}
+
+.cardMetric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.cardMetricValue {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-semibold;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
+.cardMetricLabel {
+  font-size: $font-size-xs;
+  color: var(--text-muted);
+  line-height: $line-height-snug;
+}
+
+.cardLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.ctaLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 $spacing-4;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-radius: $radius-full;
+  transition: transform 0.25s var(--ease-editorial);
+
+  @include hover {
+    color: var(--accent-contrast);
+    transform: translateY(-1px);
+  }
+}
+
+.cardNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+
+.navButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: $spacing-3 $spacing-4;
+  text-align: left;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  transition: background-color $transition-fast;
+
+  @include hover {
+    background: var(--accent-light);
+  }
+}
+
+.navButtonNext {
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--border);
+}
+
+.navDir {
+  @include mono-label;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.navName {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

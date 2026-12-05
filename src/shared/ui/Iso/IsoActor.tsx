@@ -38,6 +38,8 @@ export interface IsoActorProps {
   arc?: number;
   /** Как появляется, если до этого не был на сцене */
   enter?: ActorEnter;
+  /** Откуда «въезжает» при появлении (вместо enter): машина с улицы, документ из офиса */
+  from?: IsoActorTarget;
   className?: string;
   /** Нарисован в локальных координатах вокруг (0, 0, 0) */
   children: ReactNode;
@@ -57,13 +59,16 @@ function apply(el: SVGGElement, pose: ActorPose): void {
  * Кадры пишутся в атрибуты через ref (без React-state); rAF живёт только во время перехода.
  * При prefers-reduced-motion поза ставится сразу.
  */
-export function IsoActor({ to, dur = ACTOR_DURATION_MS, delay = 0, ease = 'inOut', arc = 0, enter = 'fade', className, children }: IsoActorProps) {
+export function IsoActor({ to, dur = ACTOR_DURATION_MS, delay = 0, ease = 'inOut', arc = 0, enter = 'fade', from: origin, className, children }: IsoActorProps) {
   const ref = useRef<SVGGElement>(null);
   const reduced = useReducedMotion() ?? false;
   const target = toPose(to);
   const current = useRef<ActorPose>(target);
   const frame = useRef(0);
   const { x, y, z, o, s } = target;
+  const ox = origin?.x;
+  const oy = origin?.y;
+  const oz = origin?.z ?? 0;
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
@@ -82,13 +87,22 @@ export function IsoActor({ to, dur = ACTOR_DURATION_MS, delay = 0, ease = 'inOut
       return undefined;
     }
 
-    // Актёра не было на сцене — появляется на месте (или падает сверху), а не едет из прошлой точки
-    const start = from.o < 0.002 && goal.o > 0 ? enterPose(goal, enter) : from;
-    const curve = ACTOR_EASE[start === from ? ease : enter === 'drop' ? 'drop' : enter === 'pop' ? 'back' : 'out'];
-    const lift = start === from ? arc : 0;
-    const began = performance.now() + delay;
+    // Актёра не было на сцене — появляется на месте (или падает сверху, или въезжает из `from`),
+    // а не едет из точки, где его спрятали на прошлом шаге
+    const appearing = from.o < 0.002 && goal.o > 0;
+    const entering = appearing && ox === undefined;
+    const start: ActorPose = !appearing
+      ? from
+      : ox !== undefined && oy !== undefined
+        ? { x: ox, y: oy, z: oz, o: 0, s: goal.s }
+        : enterPose(goal, enter);
+    const curve = ACTOR_EASE[entering ? (enter === 'drop' ? 'drop' : enter === 'pop' ? 'back' : 'out') : ease];
+    const lift = entering ? 0 : arc;
+    // Отсчёт — от первого кадра rAF: его метка времени и есть «сейчас»
+    let began = -1;
 
     const step = (now: number) => {
+      if (began < 0) began = now + delay;
       const raw = (now - began) / dur;
       if (raw < 0) {
         frame.current = requestAnimationFrame(step);
@@ -106,7 +120,7 @@ export function IsoActor({ to, dur = ACTOR_DURATION_MS, delay = 0, ease = 'inOut
     };
     frame.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame.current);
-  }, [x, y, z, o, s, dur, delay, ease, arc, enter, reduced]);
+  }, [x, y, z, o, s, dur, delay, ease, arc, enter, ox, oy, oz, reduced]);
 
   return (
     <g

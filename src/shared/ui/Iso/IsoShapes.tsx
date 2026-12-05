@@ -39,7 +39,7 @@ export type IsoTone =
   | 'screen'
   | 'ghost';
 
-const TONE_CLASS: Record<IsoTone, string> = {
+export const TONE_CLASS: Record<IsoTone, string> = {
   paper: cls.tonePaper,
   brand: cls.toneBrand,
   navy: cls.toneNavy,

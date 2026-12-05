@@ -1,4 +1,4 @@
-import { AirportJourney } from '@/src/widgets/AirportJourney';
+import { SiteJourney } from '@/src/widgets/SiteJourney';
 import { About } from '@/src/widgets/About';
 import { Advantages } from '@/src/widgets/Advantages';
 import { Documents } from '@/src/widgets/Documents';
@@ -12,7 +12,7 @@ import { Contact } from '@/src/widgets/Contact';
 export default function MainPage() {
   return (
     <>
-      <AirportJourney />
+      <SiteJourney />
       <About number="01" />
       <Advantages number="02" />
       <Documents number="03" />

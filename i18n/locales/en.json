@@ -274,346 +274,742 @@
     "ogrn": "OGRN"
   },
   "journey": {
-    "aria": "Interactive airport map: click a department to learn about the product",
-    "discuss": "Discuss a rollout",
-    "docs": "Documentation",
+    "aria": "PDP construction site: each area is a platform module",
+    "discuss": "Discuss in a demo",
+    "soon": "Soon",
     "intro": {
-      "kicker": "IT company supporting Sheremetyevo Airport",
-      "line1": "The code",
-      "line2": "that runs",
-      "line3": "the airport.",
-      "description": "We build and support the systems Sheremetyevo Airport runs on. Every department on the map is one of our products.",
-      "hint": "Click a department on the map or in the list",
-      "legendLabel": "Airport departments"
+      "kicker": "Pioneer Digital Platform",
+      "line1": "End-to-end control",
+      "line2": "of the construction project",
+      "description": "One platform for the whole cycle: tender, construction, acceptance, sale, handover, operation. Construction control and acceptance share one data contour.",
+      "demo": "Request a demo",
+      "tour": "Take the tour",
+      "facts": [
+        {
+          "value": "723,595 m²",
+          "label": "under platform control"
+        },
+        {
+          "value": "9 projects",
+          "label": "running in one contour"
+        },
+        {
+          "value": "24,791",
+          "label": "remarks processed"
+        }
+      ],
+      "hint": "Pick an area of the site",
+      "legendLabel": "Construction site areas"
+    },
+    "phases": {
+      "procurement": "Procurement",
+      "construction": "Construction",
+      "handover": "Sale and handover",
+      "operation": "Operation",
+      "management": "Management"
+    },
+    "modules": {
+      "base": "Platform core",
+      "construction": "Construction control module",
+      "acceptance": "Acceptance module",
+      "deals": "Deals module",
+      "tenders": "Tenders module",
+      "ai_agent": "AI agent module",
+      "warranty": "Acceptance and Warranty modules",
+      "mobile": "Mobile app",
+      "bim": "Revit 3D models"
+    },
+    "nav": {
+      "label": "Site area navigation",
+      "back": "Site",
+      "prev": "Back",
+      "next": "Next",
+      "prevZone": "Previous area",
+      "nextZone": "Next area",
+      "stepOf": "Step {n} of {total}",
+      "steps": "Story steps"
+    },
+    "flows": {
+      "tender": {
+        "title": "Tender path",
+        "statuses": [
+          "Created",
+          "Participants approved",
+          "Published",
+          "Collecting offers",
+          "Offer analysis",
+          "Re-bidding",
+          "Winner selected"
+        ]
+      },
+      "plan": {
+        "title": "Cumulative report",
+        "statuses": [
+          "Work schedule",
+          "Floor structure",
+          "Inspections",
+          "Plan / actual"
+        ]
+      },
+      "procedure": {
+        "title": "Procedure status",
+        "statuses": [
+          "Draft",
+          "New",
+          "Inspection",
+          "Violations found",
+          "Accepted"
+        ]
+      },
+      "remark": {
+        "title": "Remark status",
+        "statuses": [
+          "Draft",
+          "New",
+          "In progress",
+          "Under review",
+          "Accepted"
+        ]
+      },
+      "nonconformance": {
+        "title": "Nonconformance report",
+        "statuses": [
+          "Created",
+          "Fixing",
+          "Manager",
+          "Standards control"
+        ]
+      },
+      "sync": {
+        "title": "Upload queue",
+        "statuses": [
+          "Photo",
+          "Remark",
+          "Statuses",
+          "Acceptance"
+        ]
+      },
+      "deal": {
+        "title": "Deal progress",
+        "statuses": [
+          "Preparation",
+          "Documents",
+          "Signing",
+          "Registration",
+          "Key handover"
+        ]
+      },
+      "client": {
+        "title": "Client acceptance",
+        "statuses": [
+          "Invitation",
+          "Booking",
+          "Inspection",
+          "Re-inspection",
+          "Certificate"
+        ]
+      },
+      "ticket": {
+        "title": "Request",
+        "statuses": [
+          "New",
+          "Assigned",
+          "In progress",
+          "Closed"
+        ]
+      },
+      "approval": {
+        "title": "Approval chain",
+        "statuses": [
+          "Initiator",
+          "Stage 1",
+          "Stage 2",
+          "Final approval"
+        ]
+      }
     },
     "zones": {
-      "aodb": {
-        "short": "AODB & integration",
-        "kicker": "AOS · airport operational database",
-        "title": "AODB and integration of every system",
-        "lead": "A flexible system that collects, stores and processes data for the entire airport complex. Every service gets current, reliable information to react to changes in time.",
-        "features": [
-          "Airport process management systems",
-          "Airport operational database (AODB)",
-          "Unique assumptions engine",
-          "Integration of all airport systems",
-          "Schedule coordination"
-        ],
-        "metrics": [
+      "tenders": {
+        "short": "Tenders and gate",
+        "kicker": "Tender office and checkpoint",
+        "title": "Transparent contractor selection",
+        "steps": [
           {
-            "value": "1 source",
-            "label": "of flight truth for every service"
+            "label": "Contractors sign up themselves",
+            "kind": "Sign-up",
+            "body": [
+              "A company enters its tax ID and the data comes from the state register. E-mail is confirmed, privacy consent is required.",
+              "The tender team no longer collects documents by e-mail."
+            ]
           },
           {
-            "value": "24/7",
-            "label": "non-stop operations"
+            "label": "Security checks the counterparty",
+            "kind": "Accreditation",
+            "body": [
+              "The card shows tax service data and the risk level: mass address, mass director, three years of reports.",
+              "Security decides: accredit, refuse or blacklist."
+            ],
+            "note": {
+              "title": "Note",
+              "text": "Only accredited companies can be invited to a tender."
+            }
+          },
+          {
+            "label": "Bill of quantities and publishing",
+            "kind": "Publishing",
+            "body": [
+              "The bill of quantities is a versioned tree of sections. Participants are approved along the chain.",
+              "Contractors see the invitation and the deadline: “7 days left”."
+            ]
+          },
+          {
+            "label": "Offers in the customer's format",
+            "kind": "Offers",
+            "body": [
+              "Contractors submit offers by hand or from Excel: prices without VAT, reservations, “included in item N”.",
+              "Estimators prepare the reference estimate. Nobody consolidates offers by hand."
+            ]
+          },
+          {
+            "label": "Offer analysis: eight dashboards",
+            "kind": "Analysis",
+            "body": [
+              "Summary, theoretical minimum, heat map, rating, anomalies, targets, structure, dynamics.",
+              "The system shows where prices are inflated and how much re-bidding can save."
+            ],
+            "note": {
+              "title": "Dashed line",
+              "text": "The estimators' reference estimate is the baseline."
+            }
+          },
+          {
+            "label": "Re-bidding and the winner",
+            "kind": "Outcome",
+            "body": [
+              "The re-bidding task uses target prices. The winner is approved along the approval chain.",
+              "The committee protocol is generated from a template with a PDF snapshot. Participants never see others' prices."
+            ]
           }
         ]
       },
-      "rms": {
-        "short": "RMS · vehicles",
-        "kicker": "AOS · resource management",
-        "title": "RMS: a digital apron dispatcher",
-        "lead": "Automates management of vehicles and staff. Multi-level monitoring and optimisation: the system assigns tasks itself and calculates travel time to the aircraft.",
-        "features": [
-          "Automatic multi-level optimisation",
-          "Travel time calculation",
-          "Mobile app for staff",
-          "Digital dispatcher"
-        ],
-        "metrics": [
+      "planning": {
+        "short": "Planning office",
+        "kicker": "Planning office and the frame by floors",
+        "title": "Work schedule and structure",
+        "steps": [
           {
-            "value": "Auto",
-            "label": "task assignment to vehicles"
+            "label": "Construction work schedule",
+            "kind": "Schedule",
+            "body": [
+              "Sections and works per building: dates, volumes, prices, estimate and contract numbers, contractor.",
+              "The winning bill of quantities feeds the schedule."
+            ]
           },
           {
-            "value": "Live",
-            "label": "control of every crew"
+            "label": "Volumes are spread across floors",
+            "kind": "Structure",
+            "body": [
+              "The structure editor distributes each work's volume over the building's floors.",
+              "Acceptance inspections are then placed on a floor from this structure."
+            ]
+          },
+          {
+            "label": "No more than the plan",
+            "kind": "Check",
+            "body": [
+              "The system will not let you distribute more than planned or remove a floor with active inspections."
+            ],
+            "note": {
+              "title": "Excel",
+              "text": "An upload goes through completely or not at all — never half a file."
+            }
+          },
+          {
+            "label": "Plan and actual for every floor",
+            "kind": "Plan / actual",
+            "body": [
+              "“Accepted volume” comes from accepted inspections, not from verbal reports.",
+              "Green floors are accepted, amber ones are in progress."
+            ]
           }
         ]
       },
-      "coreon": {
-        "short": "Coreon · tasks",
-        "kicker": "Coreon · operational planning",
-        "title": "Coreon: shifts, tasks and crews",
-        "lead": "Automates operational resource management: planning, assigning and monitoring tasks, managing shifts and resource groups. Business processes are configured without code.",
-        "features": [
-          "Task assignment by skills, constraints and priorities",
-          "No-code business process configuration",
-          "Gantt chart and crew mobile app",
-          "Load forecasting and shift planning via the digital twin",
-          "AI optimiser for task distribution",
-          "Integrations with HR, waybills, medical checks and access control"
-        ],
-        "metrics": [
+      "materials": {
+        "short": "Incoming control",
+        "kicker": "Gate and material yard",
+        "title": "A batch is checked before use",
+        "steps": [
           {
-            "value": "No-code",
-            "label": "process configuration"
+            "label": "Delivery to the site",
+            "kind": "Delivery",
+            "body": [
+              "A batch arrives on site. An incoming inspection is created for it, with documents and volume."
+            ]
           },
           {
-            "value": "Audit",
-            "label": "of execution and reporting"
+            "label": "Booking the inspection",
+            "kind": "Schedule",
+            "body": [
+              "The inspector takes a free slot, participants get an invitation."
+            ]
+          },
+          {
+            "label": "Checklist inspection",
+            "kind": "Violation",
+            "body": [
+              "The inspector ticks checklist items. A violation instantly becomes a remark with a photo and a deadline.",
+              "The procedure moves to “Violations found”."
+            ]
+          },
+          {
+            "label": "Re-inspection — accepted",
+            "kind": "Accepted",
+            "body": [
+              "Once fixed, the batch is accepted and its volume goes to the cumulative report as “accepted”."
+            ],
+            "note": {
+              "title": "Connected areas",
+              "text": "Accepted incoming inspections show up in the planning office's plan/actual."
+            }
           }
         ]
       },
-      "informing": {
-        "short": "Passenger info",
-        "kicker": "AOS · passenger information",
-        "title": "Boards and announcements, no code",
-        "lead": "A no-code system for visual and audio passenger information about flight status. A visual rule and template editor lets you set up any notification.",
-        "features": [
-          "Visual rule and template editor",
-          "3-second refresh rate",
-          "AI-generated audio announcements",
-          "Boards, screens and PA in one system"
-        ],
+      "works": {
+        "short": "Building",
+        "kicker": "Building under construction",
+        "title": "Work acceptance and remarks",
         "metrics": [
           {
-            "value": "3 s",
-            "label": "from event to board"
+            "value": "up to +7%",
+            "label": "construction speed"
           },
           {
-            "value": "AI",
-            "label": "announcement voice"
+            "value": "6",
+            "label": "procedures with checklists"
+          }
+        ],
+        "steps": [
+          {
+            "label": "The contractor hands over a section",
+            "kind": "Handover",
+            "body": [
+              "An acceptance inspection is created on a floor from the structure. Inspection uses the inspector's slots and a checklist."
+            ]
+          },
+          {
+            "label": "A defect is a point on the plan",
+            "kind": "Remark",
+            "body": [
+              "A remark is tied to the building, section, floor, axes and a point on the plan. Photo, violated standards, assignee, deadline.",
+              "Typical defects come from a catalogue instead of being typed again."
+            ]
+          },
+          {
+            "label": "The contractor fixes it",
+            "kind": "In progress",
+            "body": [
+              "The assignee is notified. Discussion happens in the remark's thread, not in messengers."
+            ]
+          },
+          {
+            "label": "Photo after the fix",
+            "kind": "Under review",
+            "body": [
+              "The contractor attaches a photo of the result. The engineer sees “before” and “after” in one card."
+            ]
+          },
+          {
+            "label": "Accepted, certificate from a template",
+            "kind": "Accepted",
+            "body": [
+              "The section is accepted and the volume confirmed. The certificate is generated from a template, with defect and fix photos.",
+              "Part of the payment can be withheld: the retention percentage is set on the inspection."
+            ]
+          },
+          {
+            "label": "Nonconformance report",
+            "kind": "Revision",
+            "body": [
+              "Foreign projects use the extended route: approval by the manager and standards control.",
+              "Participants get an e-mail on every status change."
+            ]
           }
         ]
       },
-      "twin": {
-        "short": "Digital twin",
-        "kicker": "AOS · simulation and monitoring",
-        "title": "The airport's digital twin",
-        "lead": "Automatically simulates every key airport process a year or more ahead. Integrated with the other modules, so calculations always rely on current data.",
-        "features": [
-          "Digital twin",
-          "Short- and long-term simulation",
-          "Detail down to a single flight",
-          "Intuitive interface"
-        ],
-        "metrics": [
+      "mobile": {
+        "short": "Mobile app",
+        "kicker": "Engineer on the floor",
+        "title": "Mobile app for employees",
+        "steps": [
           {
-            "value": "12+ mo",
-            "label": "simulation horizon"
+            "label": "A full client in your pocket",
+            "kind": "iOS and Android",
+            "body": [
+              "The same permissions, statuses and rules as on the web. Remarks, checklists, acceptance, approvals, chat."
+            ]
           },
           {
-            "value": "1 flight",
-            "label": "finest level of detail"
+            "label": "Annotated photo and voice",
+            "kind": "Remark",
+            "body": [
+              "A defect photo with arrows and frames, a point on the plan, a voice description.",
+              "Photos are compressed to 1 MB, HEIC is converted automatically."
+            ]
+          },
+          {
+            "label": "No signal — work goes on",
+            "kind": "Offline",
+            "body": [
+              "Remarks and acceptance checklists work offline. Reference data, structure and plans are stored on the device.",
+              "Actions queue up. A banner honestly shows how fresh the data is."
+            ]
+          },
+          {
+            "label": "Back online — the queue is sent",
+            "kind": "Sync",
+            "body": [
+              "Uploads go in the right order: photos first, then the remark, statuses and finally the acceptance status.",
+              "Each operation has its own ID: a retry never creates a duplicate."
+            ],
+            "note": {
+              "title": "Contour",
+              "text": "Data goes to the customer's servers — the server room inside the fence."
+            }
+          },
+          {
+            "label": "Push to the right person",
+            "kind": "Notification",
+            "body": [
+              "A remark assigned, overdue or accepted, an approval waiting — tapping opens the right card.",
+              "PIN, biometrics and an encrypted database on the device."
+            ]
           }
         ]
       },
-      "forecast": {
-        "short": "AI forecast",
-        "kicker": "AOS · AI forecasting",
-        "title": "Forecasts that match the facts",
-        "lead": "The AI system forecasts the airport's key physical and quantitative indicators, helping to optimise staff costs and improve passenger service.",
-        "features": [
-          "Impact forecast for changes",
-          "Deviation from actuals — 1%",
-          "Models retrained every month",
-          "Passenger flow, flights, service load"
-        ],
+      "readiness": {
+        "short": "Unit grid",
+        "kicker": "Completed section",
+        "title": "Internal acceptance and the unit grid",
         "metrics": [
           {
-            "value": "1%",
-            "label": "deviation from actuals"
+            "value": "up to +20%",
+            "label": "apartment handover speed"
           },
           {
-            "value": "1 mo",
-            "label": "model update cycle"
+            "value": "1",
+            "label": "action to create acceptances in bulk"
+          }
+        ],
+        "steps": [
+          {
+            "label": "The facade is the unit grid",
+            "kind": "Structure",
+            "body": [
+              "Sections, floors and units coloured by status. Filters by section, type and status, export to Excel."
+            ]
+          },
+          {
+            "label": "Acceptances in one action",
+            "kind": "Bulk",
+            "body": [
+              "Select units on the grid — internal acceptances are created at once.",
+              "Assignees and reviewers get one summary notification."
+            ]
+          },
+          {
+            "label": "A critical defect shows instantly",
+            "kind": "Status",
+            "body": [
+              "A remark in a “Handover preparation” acceptance recalculates the unit status by itself.",
+              "A critical defect means “serious remarks”, others mean “not ready, with remarks”."
+            ],
+            "note": {
+              "title": "Guarantee",
+              "text": "A unit with a critical defect will not reach the buyer."
+            }
+          },
+          {
+            "label": "Fixed — ready for handover",
+            "kind": "Ready",
+            "body": [
+              "Unit statuses are updated. The SNAG list is generated for the current inspection round."
+            ]
           }
         ]
       },
-      "gis": {
-        "short": "GIS",
-        "kicker": "Geographic information system",
-        "title": "GIS: the whole airport on one map",
-        "lead": "Visualises and controls operations on a map and records and handles incidents of any severity. Fits airports, plants, railways and other large enterprises.",
-        "features": [
-          "Creating and visualising geo-objects",
-          "Vehicle and aircraft movement",
-          "Aircraft handling management",
-          "Facility condition monitoring",
-          "Repairs, upgrades and bird control"
-        ],
-        "metrics": [
+      "sales": {
+        "short": "Sales office",
+        "kicker": "Sales office by the street",
+        "title": "A deal from booking to keys",
+        "steps": [
           {
-            "value": "Live",
-            "label": "aircraft and vehicle movement"
+            "label": "Booking and online payment",
+            "kind": "Preparation",
+            "body": [
+              "A bank payment link (PSB, Alfa-Bank). Payment is recorded from the signed bank response — no manual reconciliation."
+            ]
           },
           {
-            "value": "Incidents",
-            "label": "logged on the map"
+            "label": "Documents are checked in the system",
+            "kind": "Documents",
+            "body": [
+              "Passport and SNILS are recognised from scans and the fields fill in by themselves.",
+              "Each document is checked separately. If one is rejected, the buyer sees why and uploads it again."
+            ]
+          },
+          {
+            "label": "Booking the signing",
+            "kind": "Signing",
+            "body": [
+              "The buyer picks a slot in the deal manager's schedule and can reschedule."
+            ]
+          },
+          {
+            "label": "Registration and escrow",
+            "kind": "Registration",
+            "body": [
+              "Registry request number, expected date, registry entry. Escrow details are in the buyer's account."
+            ]
+          },
+          {
+            "label": "One unit — one deal",
+            "kind": "Handover",
+            "body": [
+              "A unit cannot be sold twice: the database guarantees it.",
+              "Right after the deal the buyer sees the unit and books an inspection."
+            ]
           }
         ]
       },
-      "rosa": {
-        "short": "ROSA · events",
-        "kicker": "ROSA · event registration and handling",
-        "title": "ROSA: when things go off plan",
-        "lead": "A single interface to manage airport and airline staff during deviations, disruptions and adverse weather.",
-        "features": [
-          "One interface for services and airlines",
-          "Real-time control of staff actions",
-          "Database of events, procedures and checklists"
-        ],
-        "metrics": [
+      "handover": {
+        "short": "Key handover",
+        "kicker": "Showroom and key handover",
+        "title": "Handing the apartment to the buyer",
+        "steps": [
           {
-            "value": "Real time",
-            "label": "event containment"
+            "label": "Invitation and self-booking",
+            "kind": "Booking",
+            "body": [
+              "The buyer picks a slot in the account: 08:00–20:00, 30-minute steps, in project time.",
+              "A proxy can come instead of the buyer."
+            ]
           },
           {
-            "value": "Checklists",
-            "label": "for every situation"
+            "label": "Joint inspection",
+            "kind": "Inspection",
+            "body": [
+              "The engineer and the buyer follow the checklist. Remarks are recorded with a photo and a point on the plan."
+            ]
+          },
+          {
+            "label": "Re-inspection",
+            "kind": "Repeat",
+            "body": [
+              "After the fix — a re-inspection. The acceptance chat and internal remark threads live in one card."
+            ]
+          },
+          {
+            "label": "Certificate, keys, survey",
+            "kind": "Certificate",
+            "body": [
+              "The certificate is generated from a template, followed by a satisfaction survey.",
+              "The buyer stays in the same account: requests, meters, news, chat."
+            ]
           }
         ]
       },
-      "parking": {
-        "short": "Coparking",
-        "kicker": "Coparking · smart parking",
-        "title": "Coparking sees every space",
-        "lead": "Computer vision monitors space occupancy and records violations and incidents. Drivers find a space faster, and parking owners earn more.",
-        "features": [
-          "Licence plate recognition",
-          "Real-time space monitoring",
-          "Violation records and fines",
-          "Parking navigation and car search by plate",
-          "30-day camera archive",
-          "Analytics and Excel export"
-        ],
-        "metrics": [
+      "operation": {
+        "short": "Management and service",
+        "kicker": "Management office, utility room and service desk",
+        "title": "Operation and warranty",
+        "steps": [
           {
-            "value": "CV",
-            "label": "computer vision"
+            "label": "Acceptance by the management company",
+            "kind": "Handover",
+            "body": [
+              "Units and common areas are handed over with their own assignees, reviewers and checklist."
+            ]
           },
           {
-            "value": "30 days",
-            "label": "video archive"
+            "label": "Utility meters",
+            "kind": "Readings",
+            "body": [
+              "Water, electricity and heat meters in the unit card. Readings by tariff zones, personal accounts.",
+              "Meters are synchronised with 1C billing."
+            ]
+          },
+          {
+            "label": "A resident's request",
+            "kind": "Service",
+            "body": [
+              "A request by type, a responsible manager and a deadline. Chat with the buyer inside the request."
+            ]
+          },
+          {
+            "label": "Warranty issue — to the contractor",
+            "kind": "Warranty",
+            "body": [
+              "The contractor's warranty period is stored with their offer. Correspondence goes to the counterparty chat with the “Warranty” purpose."
+            ]
           }
         ]
       },
-      "erp": {
-        "short": "1C & ERP",
-        "kicker": "1C competence centre · IS support",
-        "title": "Back office: 1C, SAP and more",
-        "lead": "We implement and support enterprise management systems: 1C, SAP ERP, BPC, BI, HCL Lotus and MS Project Server. Full cycle, from business analysis and architecture to integration monitoring and user training.",
-        "features": [
-          "1C: Holding management, Budgeting, Treasury",
-          "1C: Accounting, Payroll & HR, Document management",
-          "SAP ERP, BPC, BO / BW on HANA, FC, S/4HANA",
-          "HCL Lotus (ex IBM Lotus Notes)",
-          "MS Project Server",
-          "Support, enhancements, administration and training"
-        ],
-        "metrics": [
+      "control": {
+        "short": "Control room",
+        "kicker": "Control room with screens",
+        "title": "Portfolio view and the AI assistant",
+        "steps": [
           {
-            "value": "Full cycle",
-            "label": "from analysis to support"
+            "label": "The big picture",
+            "kind": "Dashboard",
+            "body": [
+              "Data from every area meets in one place: quality, deadlines, acceptance, sales, procurement.",
+              "The dashboard is built from widgets for each role."
+            ]
           },
           {
-            "value": "3 industries",
-            "label": "transport, real estate, retail"
+            "label": "Delay and penalty risk",
+            "kind": "Risks",
+            "body": [
+              "Forecast of handover delays and penalties under Federal Law 214. The Bank of Russia key rate is filled in automatically.",
+              "Scenarios: slots per day, staff, handover order — reduce the risk in advance."
+            ]
+          },
+          {
+            "label": "Approvals and “My tasks”",
+            "kind": "Approval",
+            "body": [
+              "Routes of up to 10 stages, SLA in working days, observers and delegation.",
+              "All of an employee's tasks in one list with overdue marks."
+            ]
+          },
+          {
+            "label": "An AI assistant on your own model",
+            "kind": "AI",
+            "body": [
+              "“What's on me?”, remark statistics as a table and chart, help on the system.",
+              "The assistant sees and does only what the user can. Changes apply only with the “Apply” button."
+            ],
+            "note": {
+              "title": "Contour",
+              "text": "The model runs on the customer's servers: data never goes to external AI services."
+            }
+          }
+        ]
+      },
+      "bim": {
+        "short": "3D models",
+        "kicker": "Design office",
+        "title": "Revit 3D models",
+        "steps": [
+          {
+            "label": "In development",
+            "kind": "Soon",
+            "body": [
+              "Working with Autodesk Revit building models is being prepared for release. The feature set will be announced separately."
+            ]
           }
         ]
       }
     },
     "scene": {
-      "aria": "Isometric airport map with highlighted departments",
-      "departments": {
-        "aodb": "AODB & integration",
-        "rms": "RMS · vehicles",
-        "coreon": "Coreon · tasks",
-        "informing": "Passenger info",
-        "twin": "Digital twin",
-        "forecast": "AI forecast",
-        "gis": "GIS",
-        "rosa": "ROSA · events",
-        "parking": "Coparking",
-        "erp": "1C & ERP"
+      "aria": "Isometric construction site: each area is a PDP module",
+      "openZone": "Open area",
+      "objects": {
+        "street": "Street",
+        "fence": "Customer contour",
+        "tenders": "Tender office",
+        "pto": "Planning office",
+        "warehouse": "Warehouse",
+        "frame": "Building 2",
+        "section": "Building 1",
+        "uk": "Management",
+        "control": "Control room",
+        "server": "Server room",
+        "norm": "Standards control",
+        "nextPhase": "Phase 2",
+        "sales": "Sales office",
+        "showroom": "Showroom"
       },
-      "aodb": {
-        "schedule": "Schedule slots",
-        "integration": "System integration"
-      },
-      "rms": {
-        "dispatcher": "Digital dispatcher",
-        "travel": "min",
-        "arrived": "On stand"
-      },
-      "coreon": {
-        "lanes": [
-          "Tugs",
-          "Fuel",
-          "Baggage"
-        ],
-        "now": "Now"
-      },
-      "informing": {
-        "departures": "DEPARTURES",
-        "boarding": "BOARDING",
-        "gate": "GATE 12",
-        "update": "3 s refresh"
-      },
-      "twin": {
-        "horizon": "+12 mo",
-        "flows": "Passenger flows",
-        "flowValue": "{value, number}M/mo",
-        "months": [
-          "JAN",
-          "FEB",
-          "MAR",
-          "APR",
-          "MAY",
-          "JUN",
-          "JUL",
-          "AUG",
-          "SEP",
-          "OCT",
-          "NOV",
-          "DEC"
-        ]
-      },
-      "forecast": {
-        "forecast": "Forecast",
-        "fact": "Actual",
-        "accuracy": "±1%"
-      },
-      "gis": {
-        "birds": "Bird control",
-        "layer": "GIS layer"
-      },
-      "rosa": {
-        "event": "Adverse weather",
-        "checklist": "CHECKLIST",
-        "tag": "ROSA"
-      },
-      "parking": {
-        "free": "Free",
-        "plate": "A 777 AA 77",
-        "violation": "Violation"
-      },
-      "erp": {
-        "floors": [
-          "1C:PAYROLL",
-          "1C:DOCFLOW",
-          "SAP ERP · BPC",
-          "HCL LOTUS",
-          "MS PROJECT"
-        ]
-      },
-      "openDepartment": "Open department",
-      "buildings": {
-        "terminal": "TERMINAL",
-        "gates": "GATES 11 — 13",
-        "hub": "AODB HUB",
-        "atc": "ATC",
-        "hangar": "HANGAR · MRO",
-        "forecastYard": "AI · FORECAST"
+      "zones": {
+        "tenders": {
+          "egrul": "Tax ID → register",
+          "accreditation": "Security check",
+          "blacklist": "Blacklisted",
+          "published": "BoQ · 7 days left",
+          "etalon": "Reference estimate",
+          "anomaly": "Price anomaly",
+          "winner": "Winner"
+        },
+        "planning": {
+          "gpr": "Schedule",
+          "structure": "Volume by floor",
+          "overPlan": "Over the plan",
+          "fact": "Accepted volume"
+        },
+        "materials": {
+          "batch": "Batch under inspection",
+          "slot": "Slot 10:30",
+          "violation": "No quality certificate",
+          "accepted": "Accepted to report"
+        },
+        "works": {
+          "handover": "Section handover",
+          "remark": "Due in 3 days",
+          "inWork": "In progress",
+          "review": "Photo after",
+          "accepted": "Certificate · 5% held",
+          "manager": "Manager ✓",
+          "norm": "Standards ✓"
+        },
+        "mobile": {
+          "app": "PDP for employees",
+          "voice": "“Crack in the screed”",
+          "offline": "Offline · data from 09:40",
+          "synced": "No duplicates",
+          "push": "Remark assigned"
+        },
+        "readiness": {
+          "chess": "Unit grid",
+          "mass": "12 acceptances at once",
+          "critical": "Serious remarks",
+          "ready": "SNAG list"
+        },
+        "sales": {
+          "paid": "Booking paid",
+          "scan": "Passport by scan ✓",
+          "rejected": "Certificate: re-upload",
+          "signing": "Signing 14:00",
+          "escrow": "Escrow",
+          "oneDeal": "Unit already in a deal"
+        },
+        "handover": {
+          "slot": "Tue, 11:30",
+          "inspection": "Remark at inspection",
+          "reinspection": "Fixed",
+          "keys": "Keys handed over",
+          "survey": "Survey"
+        },
+        "operation": {
+          "ukAcceptance": "Common areas accepted",
+          "meters": "Readings",
+          "billing": "Synced with 1C",
+          "ticket": "Request · 2 days",
+          "warranty": "Contractor warranty"
+        },
+        "control": {
+          "dashboard": "Portfolio dashboard",
+          "risk": "Penalty risk",
+          "keyRate": "CBR key rate",
+          "sla": "SLA 2 days",
+          "ask": "What's on me?",
+          "answer": "7 remarks · 2 overdue",
+          "local": "Model in contour"
+        },
+        "bim": {
+          "soon": "Revit 3D model · soon"
+        }
       }
-    },
-    "nav": {
-      "label": "Neighbouring departments",
-      "back": "Airport map",
-      "prev": "Back",
-      "next": "Next"
     }
   },
   "documents": {
