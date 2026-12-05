@@ -14,6 +14,8 @@ import {
   type WorldBounds,
 } from '@/src/shared/lib/iso';
 
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 const CAMERA_PADDING = 24;
 const CAMERA_DURATION_MS = 1100;
 /** Размер до первого замера: совпадает с типичным десктопом, чтобы SSR-кадр был близок к реальному */
@@ -40,7 +42,6 @@ function unionBox(a: ViewBox, b: ViewBox, aspect: number): ViewBox {
   return { x: (x0 + x1 - w) / 2, y: (y0 + y1 - h) / 2, w, h };
 }
 
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 interface Size {
   w: number;
@@ -82,7 +83,9 @@ export function useIsoCamera({
   const frame = useRef(0);
   const settled = useRef(onSettled);
 
-  useEffect(() => {
+  // Layout-эффект и раньше перелёта: при мгновенной посадке (reduced motion) finish() вызывается
+  // в том же коммите, и обычный useEffect ещё не успел бы подставить свежий колбэк
+  useIsoLayoutEffect(() => {
     settled.current = onSettled;
   });
 
