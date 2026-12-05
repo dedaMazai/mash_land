@@ -31,7 +31,7 @@ export function IsoScene({ viewBox, label, svgRef, floor, className, children }:
       aria-label={label}
     >
       <defs>
-        <pattern id="ko-hatch" width={HATCH_SIZE} height={HATCH_SIZE} patternUnits="userSpaceOnUse" patternTransform="rotate(-50)">
+        <pattern id="pdp-hatch" width={HATCH_SIZE} height={HATCH_SIZE} patternUnits="userSpaceOnUse" patternTransform="rotate(-50)">
           <line className={cls.hatchLine} x1={0} y1={0} x2={0} y2={HATCH_SIZE} />
         </pattern>
       </defs>

@@ -9,7 +9,7 @@ import cls from './Iso.module.scss';
 export interface IsoTagProps {
   at: Vec3;
   children: string;
-  tone?: 'paper' | 'signal' | 'brand';
+  tone?: 'paper' | 'signal' | 'brand' | 'ok' | 'warn' | 'alert';
   /** Смещение бирки вверх в экранных пикселях */
   lift?: number;
   /** `end` — плашка уходит влево от ножки (ножка у правого края): бирка не заходит на объект справа */
@@ -50,7 +50,17 @@ function IsoTagBase({ at, children, tone = 'paper', lift = 18, align = 'center',
   const origin = { '--ox': `${round2(px)}px`, '--oy': `${round2(py)}px` } as CSSProperties;
   return (
     <g
-      className={classNames(cls.tag, { [cls.tagSignal]: tone === 'signal', [cls.tagBrand]: tone === 'brand' }, className)}
+      className={classNames(
+        cls.tag,
+        {
+          [cls.tagSignal]: tone === 'signal',
+          [cls.tagBrand]: tone === 'brand',
+          [cls.tagOk]: tone === 'ok',
+          [cls.tagWarn]: tone === 'warn',
+          [cls.tagAlert]: tone === 'alert',
+        },
+        className,
+      )}
       style={origin}
     >
       <path className={cls.ink} d={`M${round2(px)} ${round2(py)}V${round2(top + TAG_H)}`} />

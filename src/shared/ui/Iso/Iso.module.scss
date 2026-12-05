@@ -129,6 +129,38 @@ $ink-width-bold: 1.8px;
   --f-hatch: 0;
 }
 
+.toneOkSoft {
+  --f-top: var(--iso-ok-soft);
+  --f-left: var(--iso-ok-soft);
+  --f-right: var(--iso-ok-soft);
+  --f-ink: var(--iso-ok);
+  --f-hatch: 0;
+}
+
+.toneWarnSoft {
+  --f-top: var(--iso-warn-soft);
+  --f-left: var(--iso-warn-soft);
+  --f-right: var(--iso-warn-soft);
+  --f-ink: var(--iso-warn);
+  --f-hatch: 0;
+}
+
+.toneAlertSoft {
+  --f-top: var(--iso-alert-soft);
+  --f-left: var(--iso-alert-soft);
+  --f-right: var(--iso-alert-soft);
+  --f-ink: var(--iso-alert);
+  --f-hatch: 0;
+}
+
+// Грунт стройплощадки: тёплый серый, чуть отличный от асфальта улицы
+.toneSoil {
+  --f-top: var(--iso-soil);
+  --f-left: var(--iso-soil-side);
+  --f-right: var(--iso-soil-side);
+  --f-hatch: 0;
+}
+
 .toneInk {
   --f-top: var(--iso-ink);
   --f-left: var(--iso-ink);
@@ -207,7 +239,7 @@ $ink-width-bold: 1.8px;
 }
 
 .hatch {
-  fill: url(#ko-hatch);
+  fill: url(#pdp-hatch);
   pointer-events: none;
   opacity: var(--f-hatch);
   transition: opacity $iso-fade;
@@ -294,6 +326,28 @@ $ink-width-bold: 1.8px;
 
 .tagBrand .tagText {
   fill: var(--brand-contrast);
+}
+
+// Статусные бирки: заливка статуса, текст — фон страницы (контраст в обеих темах)
+.tagOk .tagBox {
+  fill: var(--iso-ok);
+  stroke: var(--iso-ok);
+}
+
+.tagWarn .tagBox {
+  fill: var(--iso-warn);
+  stroke: var(--iso-warn);
+}
+
+.tagAlert .tagBox {
+  fill: var(--iso-alert);
+  stroke: var(--iso-alert);
+}
+
+.tagOk .tagText,
+.tagWarn .tagText,
+.tagAlert .tagText {
+  fill: var(--bg-primary);
 }
 
 // ===================

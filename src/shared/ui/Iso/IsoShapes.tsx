@@ -31,6 +31,10 @@ export type IsoTone =
   | 'ok'
   | 'warn'
   | 'alert'
+  | 'okSoft'
+  | 'warnSoft'
+  | 'alertSoft'
+  | 'soil'
   | 'ink'
   | 'screen'
   | 'ghost';
@@ -49,6 +53,10 @@ const TONE_CLASS: Record<IsoTone, string> = {
   ok: cls.toneOk,
   warn: cls.toneWarn,
   alert: cls.toneAlert,
+  okSoft: cls.toneOkSoft,
+  warnSoft: cls.toneWarnSoft,
+  alertSoft: cls.toneAlertSoft,
+  soil: cls.toneSoil,
   ink: cls.toneInk,
   screen: cls.toneScreen,
   ghost: cls.toneGhost,

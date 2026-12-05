@@ -33,3 +33,5 @@ export type { IsoTreeProps, TreeKind } from './IsoTree';
 export type { IsoTagProps } from './IsoTag';
 export { Beacon, Beads, Mover, Pulse, dwellCurve } from './IsoMotion';
 export type { BeaconProps, BeadsProps, MoverAxis, MoverPose, MoverProps, PulseProps } from './IsoMotion';
+export { ACTOR_DURATION_MS, IsoActor } from './IsoActor';
+export type { IsoActorProps, IsoActorTarget } from './IsoActor';

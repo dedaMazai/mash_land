@@ -24,3 +24,5 @@ export { getTickerTime, setTickerPaused, setTickerVisible, subscribeTicker } fro
 export type { TickHandler } from './ticker';
 export { easeInOutCubic, easeOutCubic, easeOutBack, clamp01, pingPong } from './easing';
 export { useTicker } from './useTicker';
+export { ACTOR_EASE, arcLift, enterPose, lerpPose, poseTransform, samePose } from './tween';
+export type { ActorEase, ActorEnter, ActorPose } from './tween';
