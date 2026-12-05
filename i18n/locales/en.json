@@ -1007,7 +1007,7 @@
     "indexTitle": "Pioneer Digital Platform documentation",
     "indexLead": "Functional specification, web and mobile user guides, installation guide. Documents are in Russian; we send current editions on request.",
     "stats": {
-      "systems": "{count, plural, one {system} other {systems}}",
+      "systems": "{count, plural, one {section} other {sections}}",
       "documents": "{count, plural, one {document} other {documents}}",
       "language": "document language",
       "languageValue": "RU",

@@ -1007,7 +1007,7 @@
     "indexTitle": "Документация Pioneer Digital Platform",
     "indexLead": "Описание функциональных характеристик, руководства пользователя веба и приложения, инструкция по установке. Документы на русском языке; актуальные редакции присылаем по запросу.",
     "stats": {
-      "systems": "{count, plural, one {система} few {системы} other {систем}}",
+      "systems": "{count, plural, one {раздел} few {раздела} other {разделов}}",
       "documents": "{count, plural, one {документ} few {документа} other {документов}}",
       "language": "язык документов",
       "languageValue": "RU",

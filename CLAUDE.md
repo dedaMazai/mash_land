@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-Kod Otkrytiya Landing — marketing website for «Код открытия», the IT company supporting Sheremetyevo Airport. Next.js 16 / React 19 / TypeScript / Tailwind CSS 4 + SCSS Modules.
+Pioneer Digital Platform (PDP) Landing — marketing website for PDP, the digital construction management platform (tenders, construction control, acceptance, deals, handover, operation). Next.js 16 / React 19 / TypeScript / Tailwind CSS 4 + SCSS Modules. Product facts come from `PDP-ОПИСАНИЕ-СИСТЕМЫ.md` (section 21 lists what not to promise; the owner chose to show the gopdp.ru figures: m², projects, remarks, +7% / +20%, price).
 
-The landing is built around an interactive isometric airport map (custom SVG engine, no WebGL). Departments are clickable (numbered pins, building hotspots, list in the side panel); a click flies the camera to a close-up and opens the product card (AOS/AODB, AI forecast, passenger information, digital twin, RMS, Coreon, GIS, ROSA, 1C/ERP, Coparking). Page scroll is not tied to the scene. Palette follows svo.su (amber #FFAC02, graphite #131313). Multi-language (ru/en), dark/light theme (night airport), contact form (SMTP via nodemailer, Mail.ru).
+The landing is built around an interactive isometric construction site (custom SVG engine, no WebGL). Site areas are PDP modules (numbered pins, hotspots, legend in the side panel). A click flies the camera to the area, and the area tells its story step by step, like byte-sized-algorithms: actors (trucks, pallets, defect pins, documents, phone, bars) move between per-step poses, the card shows "step N of M" with a status lifecycle strip (current status highlighted). ←/→ walk steps and areas, Esc returns to the map, the URL is `#zone/step`. Page scroll is not tied to the scene. Design follows gopdp.ru: monochrome black/white, Golos Text, 20px radius, pill buttons; colour only for statuses (alert / work / ok). Dark theme is default; light and dark sections alternate via `.section-inverse`. Multi-language (ru/en), contact form (SMTP via nodemailer).
 
 ## Commands
 
@@ -15,21 +15,23 @@ yarn start               # Start production server
 yarn lint                # ESLint
 ```
 
-Package manager: yarn (yarn.lock). Content source for products: cd-it.ru.
+Package manager: yarn (yarn.lock). Content source: `PDP-ОПИСАНИЕ-СИСТЕМЫ.md`, design reference: gopdp.ru.
 
 ## Structure
 
 - `app/` (root, not `src/app`) — App Router: `[locale]/layout.tsx`, pages, `globals.css` (design tokens incl. `--iso-*`), OG images, `api/contact`.
 - `src/app` — theme provider, SCSS variables.
-- `src/views` — page compositions (`MainPage`, legal pages).
-- `src/widgets` — sections. `AirportJourney` is the main one:
-  - `model/layout.ts` — world coordinates of every airport object;
-  - `model/zones.ts` — products: camera close-up, focus tags, click hotspot, pin, docs link — single source for map, cards and navigation (order = tour order);
-  - `scene/parts` — models (buildings, aircraft, vehicles, ground), `scene/layers` — per-zone animated overlays;
+- `src/views` — page compositions (`MainPage`, documentation, legal pages).
+- `src/widgets` — sections. `SiteJourney` is the main one:
+  - `model/layout.ts` — world coordinates of every site object (tall buildings at the back, low ones in front — nothing hides behind the frame);
+  - `model/zones.ts` — areas = modules: camera close-up (`z` lifts the shot to a roof), focus tags, hotspot, pin, steps (`lifecycle`, optional per-step `camera`) — single source for map, cards and navigation (order = construction lifecycle);
+  - `model/flows.ts` — status lifecycles for the card strip; `model/state.ts` — per-step tones of shared objects (frame floor edges, unit-grid facade cells);
+  - `scene/parts` — models (ground, fence, cabins, frame, section, crane, structures, props), `scene/layers` — one story layer per area, `{ active, step, text }`, step `-1` = hidden;
   - `lib/useIsoCamera.ts` — camera fit + flight (CSS transform during flight, exact viewBox on landing);
-  - `scene/AirportScene.tsx` — transition order: old layer fades out → camera flies (scene frozen) → new layer fades in. Keep it: mixing states caused visible jumps.
-- `src/shared/lib/iso` — pure isometric math (25° projection, prisms, extrude, routes, camera, rAF ticker).
-- `src/shared/ui/Iso` — SVG primitives (`Prism`, `Plate`, `Extrude`, `Panel`, `Wall`, `IsoLabel`, `IsoTag`, `Beads`, `Pulse`, `Beacon`, `Mover`).
+  - `scene/SiteScene.tsx` — transition order: area change — old layer fades out → camera flies (scene frozen) → new layer fades in; step change — camera first (if the step has its own shot), then actors. Keep it: mixing states caused visible jumps.
+- Page sections: `Lifecycle`, `Modules`, `MobileApp` (`#app` — `#mobile` is an area), `Platform`, `Launch`, `Documents`, `Faq`, `Contact`.
+- `src/shared/lib/iso` — pure isometric math (25° projection, prisms, extrude, routes, camera, rAF ticker, actor tween).
+- `src/shared/ui/Iso` — SVG primitives (`Prism`, `Plate`, `Extrude`, `Panel`, `Wall`, `IsoLabel`, `IsoTag`, `Beads`, `Pulse`, `Beacon`, `Mover`) and step actors: `IsoActor` (pose tween via ref: `to`, `from`, `enter`, `arc`, `delay`) and `IsoBar` (animated height).
 - `i18n/` — next-intl routing and `locales/{ru,en}.json` (keys must stay in parity).
 
 ## Key Rules
@@ -38,7 +40,8 @@ Package manager: yarn (yarn.lock). Content source for products: cd-it.ru.
 - **TypeScript**: strict mode, NO `any`, interfaces for all props, no `@ts-ignore` without comment.
 - **i18n**: all user-facing text via `useTranslations` (including labels drawn inside the SVG scene — `journey.scene.*`).
 - **Styling**: SCSS Modules + CSS custom properties; Tailwind 4 is available (`@import "tailwindcss"`). No inline styles except CSS custom properties (`--var`). SCSS variables in `src/app/styles/variables.scss`.
-- **Scene performance & calm**: animate via the shared ticker / CSS, write SVG attributes through refs (no React state per frame); avoid `mix-blend-mode`, `backdrop-filter`, filters and fine repeating patterns over the scene; few large slow beads, no blinking; keep primitives memoized.
+- **Scene performance & calm**: animate via the shared ticker / CSS / `IsoActor`, write SVG attributes through refs (no React state per frame); avoid `mix-blend-mode`, `backdrop-filter`, filters and fine repeating patterns over the scene; few large slow beads, no blinking; keep primitives memoized. Status colour goes on edges and small actors, not on large surfaces.
+- **Scene tags** (`IsoTag`) scale around their own point: never put them inside a translated `IsoActor` — wrap them in `Show` (opacity only).
 - **Click map**: never reorder interactive SVG nodes on hover (it swallows the click) — draw a non-interactive copy on top instead.
 - **Overflow**: prefer `overflow-x: clip` over `hidden` on page-level ancestors.
 - **Barrel exports**: named only, no `default`, no `export *`.
