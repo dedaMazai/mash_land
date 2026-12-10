@@ -3,9 +3,19 @@ import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { Button } from '@/src/shared/ui/Button';
 import { ContactModalProvider, ContactRequestButton } from '@/src/widgets/Contact';
-import { CONTACTS, DOC_SYSTEMS, docsPath, type DocSystemSlug } from '@/src/shared/config';
+import {
+  CONTACTS,
+  DOC_SYSTEMS,
+  DOC_VERSIONS,
+  docsPath,
+  latestDocVersion,
+  latestDocsPath,
+  type DocSystemSlug,
+} from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { getDocumentation } from './content';
+import type { DocEntry } from './content';
+import { findDownload, latestDocCount, shelfFormats, systemShelf } from './lib/files';
 import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
@@ -18,6 +28,8 @@ import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 interface DocumentationSystemViewProps {
   locale: string;
   slug: DocSystemSlug;
+  /** Версия документации; у систем без версий — не задана */
+  version?: string;
 }
 
 const SECTIONS = ['documents', 'features', 'support'] as const;
@@ -26,13 +38,21 @@ const SUPPORT = ['install', 'training', 'maintenance'] as const;
 const pad = (index: number) => String(index + 1).padStart(2, '0');
 
 /**
- * DocumentationSystemView — документация одной системы: шапка со стопкой документов,
- * состав документации, функциональные характеристики, поддержка и соседние системы
+ * DocumentationSystemView — документация одной системы (одной версии): шапка со стопкой документов,
+ * версии и состав документации с файлами, функциональные характеристики, поддержка и соседние системы
  */
-export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ locale, slug }) => {
+export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ locale, slug, version }) => {
   const t = useTranslations('documentation');
   const { systems } = getDocumentation(locale);
   const system = systems[slug];
+
+  // Документы версии — в порядке полки хранилища; описания — из контента по id
+  const shelf = systemShelf(slug, version);
+  const documents: readonly DocEntry[] = shelf
+    ? shelf.documents.flatMap((stored) => system.documents.filter((doc) => doc.id === stored.id))
+    : system.documents;
+  const versions = DOC_VERSIONS[slug];
+  const latest = latestDocVersion(slug);
 
   const position = DOC_SYSTEMS.indexOf(slug);
   const prev = systems[DOC_SYSTEMS[(position - 1 + DOC_SYSTEMS.length) % DOC_SYSTEMS.length]];
@@ -49,7 +69,12 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
               items={[
                 { label: t('breadcrumbs.home'), href: '/' },
                 { label: t('breadcrumbs.docs'), href: docsPath() },
-                { label: system.code },
+                ...(version
+                  ? [
+                      { label: system.code, href: latestDocsPath(slug) },
+                      { label: t('version.crumb', { version }) },
+                    ]
+                  : [{ label: system.code }]),
               ]}
             />
             <DocSystemTabs
@@ -58,9 +83,10 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
               current={slug}
               items={DOC_SYSTEMS.map((item) => ({
                 slug: item,
+                href: latestDocsPath(item),
                 code: systems[item].code,
                 name: systems[item].name,
-                count: systems[item].documents.length,
+                count: latestDocCount(item),
               }))}
             />
           </div>
@@ -108,19 +134,26 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
             </div>
 
             <div className={cls.heroArt}>
-              <DocStack count={system.documents.length} />
+              <DocStack count={documents.length} />
               <dl className={cls.facts}>
                 <div>
-                  <dt>{t('stats.documents', { count: system.documents.length })}</dt>
-                  <dd>{system.documents.length}</dd>
+                  <dt>{t('stats.documents', { count: documents.length })}</dt>
+                  <dd>{documents.length}</dd>
                 </div>
-                <div>
-                  <dt>{t('stats.language')}</dt>
-                  <dd>{t('stats.languageValue')}</dd>
-                </div>
+                {version ? (
+                  <div>
+                    <dt>{t('stats.version')}</dt>
+                    <dd>{version}</dd>
+                  </div>
+                ) : (
+                  <div>
+                    <dt>{t('stats.language')}</dt>
+                    <dd>{t('stats.languageValue')}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>{t('stats.format')}</dt>
-                  <dd>{t('stats.formatValue')}</dd>
+                  <dd>{shelf ? shelfFormats([shelf]) : '—'}</dd>
                 </div>
               </dl>
             </div>
@@ -150,12 +183,12 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
                     return (
                       <li key={item}>
                         <DocSwitchLink
-                          href={docsPath(item)}
+                          href={latestDocsPath(item)}
                           className={classNames(cls.asideLink, { [cls.asideLinkActive]: isCurrent })}
                           aria-current={isCurrent ? 'page' : undefined}
                         >
                           <span className={cls.asideCode}>{systems[item].code}</span>
-                          <span className={cls.asideCount}>{systems[item].documents.length}</span>
+                          <span className={cls.asideCount}>{latestDocCount(item)}</span>
                         </DocSwitchLink>
                       </li>
                     );
@@ -171,12 +204,35 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
                   {t('sections.documents')}
                 </h2>
                 <p className={cls.sectionLead}>{t('requestNote')}</p>
+                {versions.length > 0 && (
+                  <nav className={cls.versions} aria-label={t('version.label')}>
+                    <span className={cls.versionsLabel}>{t('version.label')}</span>
+                    <ul>
+                      {versions.map((item) => {
+                        const isCurrent = item === version;
+                        return (
+                          <li key={item}>
+                            <DocSwitchLink
+                              href={docsPath(slug, item)}
+                              className={classNames(cls.version, { [cls.versionActive]: isCurrent })}
+                              aria-current={isCurrent ? 'page' : undefined}
+                            >
+                              {t('version.current', { version: item })}
+                              {item === latest && <span className={cls.versionLatest}>{t('version.latest')}</span>}
+                            </DocSwitchLink>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </nav>
+                )}
                 <ol className={cls.docList}>
-                  {system.documents.map((doc, index) => (
+                  {documents.map((doc, index) => (
                     <DocItem
                       key={doc.id}
                       doc={doc}
                       number={pad(index)}
+                      download={findDownload(shelf, doc.id)}
                       topic={slug}
                       defaultOpen={index === 0}
                     />
@@ -233,12 +289,12 @@ export const DocumentationSystemView: FC<DocumentationSystemViewProps> = ({ loca
               </section>
 
               <nav className={cls.pager} aria-label={t('pager.label')}>
-                <DocSwitchLink href={docsPath(prev.slug)} className={cls.pagerLink}>
+                <DocSwitchLink href={latestDocsPath(prev.slug)} className={cls.pagerLink}>
                   <span className={cls.pagerDir}><ArrowGlyph dir="prev" /> {t('pager.prev')}</span>
                   <span className={cls.pagerCode}>{prev.code}</span>
                   <span className={cls.pagerName}>{prev.name}</span>
                 </DocSwitchLink>
-                <DocSwitchLink href={docsPath(next.slug)} className={classNames(cls.pagerLink, {}, [cls.pagerNext])}>
+                <DocSwitchLink href={latestDocsPath(next.slug)} className={classNames(cls.pagerLink, {}, [cls.pagerNext])}>
                   <span className={cls.pagerDir}>{t('pager.next')} <ArrowGlyph /></span>
                   <span className={cls.pagerCode}>{next.code}</span>
                   <span className={cls.pagerName}>{next.name}</span>

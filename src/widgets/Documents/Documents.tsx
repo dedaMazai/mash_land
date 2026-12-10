@@ -7,7 +7,7 @@ import { Container } from '@/src/shared/ui/Container';
 import { Section } from '@/src/shared/ui/Section';
 import { SectionHeading } from '@/src/shared/ui/SectionHeading';
 import { EASE_EDITORIAL, viewportOnce } from '@/src/shared/lib/motion';
-import { DOCS_PATH, docsPath, isDocSystem, type DocSystemSlug } from '@/src/shared/config';
+import { DOCS_PATH, isDocSystem, latestDocsPath, type DocSystemSlug } from '@/src/shared/config';
 import cls from './Documents.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
@@ -30,7 +30,7 @@ interface DocumentsProps {
 
 /**
  * Documents — документация к системам: описания функциональных характеристик
- * и руководства пользователя; карточки ведут на страницы /documents/{slug}
+ * и руководства пользователя; карточки ведут на актуальные версии /documents/{slug}/{version}
  */
 export function Documents({ number }: DocumentsProps) {
   const t = useTranslations('documents');
@@ -54,7 +54,7 @@ export function Documents({ number }: DocumentsProps) {
               viewport={viewportOnce}
               transition={{ duration: 0.5, delay: index * 0.06, ease: EASE_EDITORIAL }}
             >
-              <Link className={cls.card} href={docsPath(item.slug)}>
+              <Link className={cls.card} href={latestDocsPath(item.slug)}>
                 <span className={cls.code}>{item.code}</span>
                 <span className={cls.title}>{item.title}</span>
                 <span className={cls.docs}>{item.docs}</span>

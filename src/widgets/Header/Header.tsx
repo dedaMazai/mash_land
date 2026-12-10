@@ -7,7 +7,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/src/shared/ui/Button';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { ThemeToggle } from '@/src/shared/ui/ThemeToggle';
-import { LanguageSwitch } from '@/src/shared/ui/LanguageSwitch';
+import { EnglishVersionLink } from '@/src/shared/ui/LanguageSwitch';
 import { Container } from '@/src/shared/ui/Container';
 import { BrandMark } from '@/src/shared/ui/BrandMark';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
@@ -168,7 +168,8 @@ export function Header() {
 
           <div className={cls.actions}>
             <ThemeToggle className={cls.themeToggle} size="md" />
-            <LanguageSwitch className={cls.langSwitch} />
+            {/* Переключатель локали скрыт: английская версия пока — прежний лендинг /en */}
+            <EnglishVersionLink className={cls.langSwitch} />
             <Button as="link" href="/#contact" variant="filled" size="m" className={cls.ctaButton}>
               {t('submitRequest')}
             </Button>
@@ -240,7 +241,7 @@ export function Header() {
               <div className={cls.mobileActions}>
                 <div className={cls.mobileActionsRow}>
                   <ThemeToggle size="md" />
-                  <LanguageSwitch />
+                  <EnglishVersionLink />
                 </div>
                 <AnchorLink
                   href="/#contact"

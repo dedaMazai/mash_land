@@ -1,14 +1,18 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { ContactRequestLink, type ContactTopic } from '@/src/widgets/Contact';
+import { FileDownload } from '@/src/shared/ui/FileDownload';
 import type { DocEntry } from '../content/types';
+import type { DocDownload } from '../lib/files';
 import cls from '../Documentation.module.scss';
 import { ArrowGlyph } from '@/src/shared/ui/ArrowGlyph';
 
 interface DocItemProps {
   doc: DocEntry;
   number: string;
-  /** Тема заявки для «Запросить», пока файла нет (на общей странице — без темы) */
+  /** Файл документа; нет — показываем «по запросу» и кнопку заявки */
+  download?: DocDownload;
+  /** Тема заявки для «Запросить», если файла нет (на общей странице — без темы) */
   topic?: ContactTopic;
   /** Разделы раскрыты сразу (первый документ — основной) */
   defaultOpen?: boolean;
@@ -23,9 +27,9 @@ const FileIcon: FC = () => (
 
 /**
  * DocItem — строка документа: номер, тип, название, краткое содержание,
- * разделы и файл. Файлов пока нет — показываем «по запросу» и кнопку заявки (окно с формой)
+ * разделы и файл. Файл скачивается через fetch; если файла нет — «по запросу» и кнопка заявки (окно с формой)
  */
-export const DocItem: FC<DocItemProps> = ({ doc, number, topic, defaultOpen = false }) => {
+export const DocItem: FC<DocItemProps> = ({ doc, number, download, topic, defaultOpen = false }) => {
   const t = useTranslations('documentation');
 
   return (
@@ -55,13 +59,17 @@ export const DocItem: FC<DocItemProps> = ({ doc, number, topic, defaultOpen = fa
       <div className={cls.docFile}>
         <span className={cls.fileMeta}>
           <FileIcon />
-          {t('fileFormat')}
-          {!doc.file && <span className={cls.fileStatus}>{t('fileStatus')}</span>}
+          {download ? download.format : t('fileStatus')}
         </span>
-        {doc.file ? (
-          <a href={doc.file} className={cls.fileAction} download>
+        {download ? (
+          <FileDownload
+            href={download.href}
+            fileName={download.saveAs}
+            className={cls.fileAction}
+            aria-label={t('downloadAria', { title: doc.title, format: download.format })}
+          >
             {t('download')} <ArrowGlyph dir="down" />
-          </a>
+          </FileDownload>
         ) : (
           <ContactRequestLink
             topic={topic}

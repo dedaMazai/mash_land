@@ -30,7 +30,9 @@ Package manager: yarn (yarn.lock). Content source for products: cd-it.ru.
   - `scene/AirportScene.tsx` — transition order: old layer fades out → camera flies (scene frozen) → new layer fades in. Keep it: mixing states caused visible jumps.
 - `src/shared/lib/iso` — pure isometric math (25° projection, prisms, extrude, routes, camera, rAF ticker).
 - `src/shared/ui/Iso` — SVG primitives (`Prism`, `Plate`, `Extrude`, `Panel`, `Wall`, `IsoLabel`, `IsoTag`, `Beads`, `Pulse`, `Beacon`, `Mover`).
-- `i18n/` — next-intl routing and `locales/{ru,en}.json` (keys must stay in parity).
+- `i18n/` — next-intl routing and `locales/{ru,en}.json` (keys must stay in parity). Russian has no prefix (`localePrefix: 'as-needed'`) so old cd-it.ru URLs keep working; `/ru/…` → 301 to unprefixed (proxy.ts). The new English version is not published yet: `/en` serves the old static English landing from `public/en` (proxy rewrite), the header shows an EN link instead of `LanguageSwitch`.
+- Documentation: pages `/documents`, `/documents/{system}/{version}` (systems without versions — `/documents/{system}`; versioned `/documents/{system}` redirects to the latest). Versions and files — `src/shared/config/documentation.ts` (`DOC_VERSIONS`, `DOC_SHELVES`); document descriptions — `src/views/DocumentationPage/content`. Files live in `storage/documents/{collection}/{version?}/{file}` (outside `public/`, so direct URLs are 404) and are served only by `app/download/[...path]/route.ts` (`/download/{collection}/{version?}/docs/{file}`), downloaded on the client via fetch (`shared/ui/FileDownload`). New version: add folder + `DOC_SHELVES` entry + version first in `DOC_VERSIONS`. Old API `/api/documents/{folder}/downloadDocument` → 301 to `/download/…`.
+- `/parking` — Coparking product page (`src/views/ParkingPage`), texts in `parking.*`.
 
 ## Key Rules
 

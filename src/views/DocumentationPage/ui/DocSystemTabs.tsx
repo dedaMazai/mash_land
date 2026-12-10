@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, type FC } from 'react';
-import { docsPath, type DocSystemSlug } from '@/src/shared/config';
+import type { DocSystemSlug } from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { DocSwitchLink, isPlainClick } from './DocSwitchLink';
 import cls from '../Documentation.module.scss';
 
 export interface DocSystemTab {
   slug: DocSystemSlug;
+  /** Актуальная версия документации системы */
+  href: string;
   code: string;
   name: string;
   count: number;
@@ -36,7 +38,7 @@ export const DocSystemTabs: FC<DocSystemTabsProps> = ({ items, current, label })
           return (
             <li key={item.slug}>
               <DocSwitchLink
-                href={docsPath(item.slug)}
+                href={item.href}
                 className={classNames(cls.tab, { [cls.tabActive]: item.slug === chosen })}
                 aria-current={isCurrent ? 'page' : undefined}
                 title={item.name}

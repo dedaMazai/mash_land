@@ -2,9 +2,17 @@ import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { ContactModalProvider, ContactRequestButton } from '@/src/widgets/Contact';
-import { CONTACTS, DOC_SYSTEMS, docsPath } from '@/src/shared/config';
+import {
+  CONTACTS,
+  DOC_SYSTEMS,
+  PARKING_PATH,
+  findDocShelf,
+  latestDocVersion,
+  latestDocsPath,
+} from '@/src/shared/config';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { getDocumentation } from './content';
+import { findDownload, latestDocCount, systemShelf } from './lib/files';
 import { Breadcrumbs } from './ui/Breadcrumbs';
 import { DocItem } from './ui/DocItem';
 import { DocStack } from './ui/DocStack';
@@ -25,8 +33,12 @@ const pad = (index: number) => String(index + 1).padStart(2, '0');
  */
 export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale }) => {
   const t = useTranslations('documentation');
+  const tParking = useTranslations('parking');
   const { systems, procurement } = getDocumentation(locale);
-  const totalDocs = DOC_SYSTEMS.reduce((sum, slug) => sum + systems[slug].documents.length, 0);
+  const procurementShelf = findDocShelf('procurement');
+  const parkingShelf = findDocShelf('parking');
+  const parkingCount = parkingShelf?.documents.length ?? 0;
+  const totalDocs = DOC_SYSTEMS.reduce((sum, slug) => sum + latestDocCount(slug), 0) + parkingCount;
 
   return (
     <ContactModalProvider>
@@ -48,16 +60,16 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
               <DocStack count={totalDocs} />
               <dl className={cls.facts}>
                 <div>
-                  <dt>{t('stats.systems', { count: DOC_SYSTEMS.length })}</dt>
-                  <dd>{DOC_SYSTEMS.length}</dd>
+                  <dt>{t('stats.systems', { count: DOC_SYSTEMS.length + 1 })}</dt>
+                  <dd>{DOC_SYSTEMS.length + 1}</dd>
                 </div>
                 <div>
                   <dt>{t('stats.documents', { count: totalDocs })}</dt>
                   <dd>{totalDocs}</dd>
                 </div>
                 <div>
-                  <dt>{t('stats.format')}</dt>
-                  <dd>{t('stats.formatValue')}</dd>
+                  <dt>{t('stats.language')}</dt>
+                  <dd>{t('stats.languageValue')}</dd>
                 </div>
               </dl>
             </div>
@@ -73,19 +85,25 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
             <ul className={cls.systems}>
               {DOC_SYSTEMS.map((slug) => {
                 const system = systems[slug];
-                const rest = system.documents.length - PREVIEW_DOCS;
+                const shelf = systemShelf(slug);
+                const docs = shelf
+                  ? shelf.documents.flatMap((stored) => system.documents.filter((doc) => doc.id === stored.id))
+                  : system.documents;
+                const version = latestDocVersion(slug);
+                const rest = docs.length - PREVIEW_DOCS;
                 return (
                   <li key={slug}>
-                    <DocSwitchLink href={docsPath(slug)} className={cls.systemCard}>
+                    <DocSwitchLink href={latestDocsPath(slug)} className={cls.systemCard}>
                       <span className={cls.systemTop}>
                         <span className={cls.systemCode}>{system.code}</span>
                         <span className={cls.systemCount}>
-                          {t('documentsCount', { count: system.documents.length })}
+                          {version && `${t('version.current', { version })} · `}
+                          {t('documentsCount', { count: docs.length })}
                         </span>
                       </span>
                       <span className={cls.systemName}>{system.name}</span>
                       <span className={cls.systemDocs}>
-                        {system.documents.slice(0, PREVIEW_DOCS).map((doc) => (
+                        {docs.slice(0, PREVIEW_DOCS).map((doc) => (
                           <span key={doc.id} className={cls.systemDoc}>{doc.title}</span>
                         ))}
                         {rest > 0 && <span className={cls.systemMore}>+{rest}</span>}
@@ -97,6 +115,24 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
                   </li>
                 );
               })}
+              {/* Копаркинг: документы на странице продукта, как на прежнем сайте */}
+              <li>
+                <DocSwitchLink href={PARKING_PATH} className={cls.systemCard}>
+                  <span className={cls.systemTop}>
+                    <span className={cls.systemCode}>{t('parkingCard.code')}</span>
+                    <span className={cls.systemCount}>{t('documentsCount', { count: parkingCount })}</span>
+                  </span>
+                  <span className={cls.systemName}>{t('parkingCard.name')}</span>
+                  <span className={cls.systemDocs}>
+                    {parkingShelf?.documents.map((doc) => (
+                      <span key={doc.id} className={cls.systemDoc}>{tParking(`docs.${doc.id}`)}</span>
+                    ))}
+                  </span>
+                  <span className={cls.systemOpen}>
+                    {t('parkingCard.open')} <ArrowGlyph />
+                  </span>
+                </DocSwitchLink>
+              </li>
             </ul>
           </section>
 
@@ -110,7 +146,7 @@ export const DocumentationIndexView: FC<DocumentationIndexViewProps> = ({ locale
 
             <ol className={cls.docList}>
               {procurement.map((doc, index) => (
-                <DocItem key={doc.id} doc={doc} number={pad(index)} />
+                <DocItem key={doc.id} doc={doc} number={pad(index)} download={findDownload(procurementShelf, doc.id)} />
               ))}
             </ol>
           </section>

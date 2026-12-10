@@ -1,5 +1,5 @@
 import type { Vec3, WorldBounds } from '@/src/shared/lib/iso';
-import { docsPath } from '@/src/shared/config';
+import { PARKING_PATH, latestDocsPath } from '@/src/shared/config';
 import {
   DEPOT,
   FORECAST_YARD,
@@ -57,7 +57,7 @@ export interface Zone {
   camera: WorldBounds;
   /** 'all' — ничего не гасим */
   focus: readonly SceneTag[] | 'all';
-  /** Страница документации на сайте: /documents/{slug} */
+  /** Документация на сайте: актуальная версия /documents/{slug}/{version}, у Копаркинга — его страница */
   docs?: string;
 }
 
@@ -104,7 +104,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['hub'],
     hotspot: { ...HUB, h: HUB.h + 14 },
     pin: [HUB.x + HUB.w / 2, HUB.y + HUB.d / 2, HUB.h + 40],
-    docs: docsPath('aos'),
+    docs: latestDocsPath('aos'),
   },
   {
     id: 'forecast',
@@ -112,7 +112,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['forecast'],
     hotspot: { ...FORECAST_YARD, h: 40 },
     pin: [FORECAST_YARD.x + 105, FORECAST_YARD.y + 85, 70],
-    docs: docsPath('aos'),
+    docs: latestDocsPath('aos'),
   },
   {
     id: 'informing',
@@ -120,7 +120,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['terminal'],
     hotspot: { x: TERMINAL.x, y: TERMINAL.y, w: TERMINAL_SPLIT - TERMINAL.x, d: TERMINAL.d, h: TERMINAL.h + 6 },
     pin: [TERMINAL.x + 165, TERMINAL.y + 60, TERMINAL.h + 30],
-    docs: docsPath('aos'),
+    docs: latestDocsPath('aos'),
   },
   {
     id: 'twin',
@@ -128,7 +128,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['terminal'],
     hotspot: { x: TERMINAL_SPLIT, y: TERMINAL.y, w: TERMINAL.x + TERMINAL.w - TERMINAL_SPLIT, d: TERMINAL.d, h: TERMINAL.h + 6 },
     pin: [TERMINAL_SPLIT + 135, TERMINAL.y + 60, TERMINAL.h + 30],
-    docs: docsPath('aos'),
+    docs: latestDocsPath('aos'),
   },
   {
     id: 'rms',
@@ -136,7 +136,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['apron', 'aircraft', 'vehicles'],
     hotspot: { x: 300, y: 430, w: 520, d: 180, h: 20 },
     pin: [470, 560, 30],
-    docs: docsPath('aos'),
+    docs: latestDocsPath('aos'),
   },
   {
     id: 'coreon',
@@ -144,7 +144,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['apron', 'vehicles', 'hangar'],
     hotspot: COREON_BLOCK,
     pin: [DEPOT.x + DEPOT.w / 2, DEPOT.y + DEPOT.d / 2, 34],
-    docs: docsPath('coreon'),
+    docs: latestDocsPath('coreon'),
   },
   {
     id: 'gis',
@@ -152,7 +152,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['airfield', 'aircraft'],
     hotspot: AIRFIELD_BLOCK,
     pin: [520, 725, 20],
-    docs: docsPath('gis'),
+    docs: latestDocsPath('gis'),
   },
   {
     id: 'rosa',
@@ -160,7 +160,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['airfield', 'tower'],
     hotspot: { x: TOWER.x - 12, y: TOWER.y - 12, w: TOWER.w + 24, d: TOWER.d + 24, h: TOWER.h + 24 },
     pin: [TOWER.x + TOWER.w / 2, TOWER.y + TOWER.d / 2, TOWER.h + 56],
-    docs: docsPath('rosa'),
+    docs: latestDocsPath('rosa'),
   },
   {
     id: 'erp',
@@ -175,6 +175,7 @@ export const PRODUCTS: readonly Product[] = [
     focus: ['parking', 'road'],
     hotspot: { ...PARKING, h: 10 },
     pin: [PARKING.x + PARKING.w / 2, PARKING.y + PARKING.d / 2, 24],
+    docs: `${PARKING_PATH}#documents`,
   },
 ];
 

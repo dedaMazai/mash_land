@@ -7,10 +7,11 @@ import { Header } from '@/src/widgets/Header';
 import { Footer } from '@/src/widgets/Footer';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
-import { routing } from '@/i18n/routing';
+import { LEGACY_EN_PATH, routing } from '@/i18n/routing';
 import { setRequestLocale } from 'next-intl/server';
 import { classNames } from '@/src/shared/lib/classNames/classNames';
 import { getBaseUrl } from '@/src/shared/lib/utils';
+import { pageUrl } from '@/src/shared/lib/seo';
 import { ScrollToTop } from '@/src/shared/lib/ScrollToTop';
 import { CookieConsent } from '@/src/shared/ui/CookieConsent';
 import cls from './style.module.scss';
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   }
 
   const baseUrl = getBaseUrl();
-  const ogImageUrl = `${baseUrl}/${locale}/opengraph-image`;
+  const ogImageUrl = pageUrl(locale, '/opengraph-image');
 
   return {
     metadataBase: new URL(baseUrl),
@@ -78,11 +79,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         'max-snippet': -1,
       },
     },
+    // Английская версия — прежний лендинг /en (см. i18n/routing.ts)
     alternates: {
-      canonical: `${baseUrl}/${locale}`,
+      canonical: pageUrl(locale, '/'),
       languages: {
-        'en': `${baseUrl}/en`,
-        'ru': `${baseUrl}/ru`,
+        'ru': `${baseUrl}/`,
+        'en': `${baseUrl}${LEGACY_EN_PATH}`,
       },
     },
     icons: {
@@ -100,7 +102,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: {
       title: messages.metadata.openGraph?.title || messages.metadata.title,
       description: messages.metadata.openGraph?.description || messages.metadata.description,
-      url: baseUrl,
+      url: pageUrl(locale, '/'),
       siteName: messages.metadata.openGraph?.siteName || messages.metadata.siteName || 'Код открытия',
       images: {
         url: ogImageUrl,
@@ -117,7 +119,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: messages.metadata.twitter?.title || messages.metadata.title,
       description: messages.metadata.twitter?.description || messages.metadata.description,
       images: {
-        url: `${baseUrl}/${locale}/twitter-image`,
+        url: pageUrl(locale, '/twitter-image'),
         width: 1200,
         height: 630,
         alt: messages.metadata.twitter?.title || 'Код открытия',

@@ -35,7 +35,8 @@
     "mainNav": "Main navigation",
     "homeAria": "Kod Otkrytiya — home",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "englishVersion": "EN"
   },
   "about": {
     "title": "About us",
@@ -167,7 +168,9 @@
       "consent": "Personal data consent",
       "cookieSettings": "Cookie settings",
       "faq": "FAQ",
-      "documents": "Documentation"
+      "documents": "Documentation",
+      "parking": "Coparking",
+      "procurement": "Procurement"
     },
     "address": "47A Pokrovka St., Moscow 101000",
     "copyright": "© {year} Kod Otkrytiya. All rights reserved.",
@@ -192,7 +195,11 @@
     "back": "Back",
     "loading": "Loading...",
     "error": "Error",
-    "success": "Success"
+    "success": "Success",
+    "download": {
+      "loading": "Downloading…",
+      "error": "Could not download the file. Please try again."
+    }
   },
   "404": {
     "title": "This page doesn't exist",
@@ -209,7 +216,8 @@
     "closeNotification": "Close notification",
     "footerNav": "Footer navigation",
     "required": "required field",
-    "closeDialog": "Close dialog"
+    "closeDialog": "Close dialog",
+    "englishVersion": "English version of the site"
   },
   "errorPage": {
     "kicker": "Error",
@@ -619,13 +627,13 @@
   "documents": {
     "title": "Documentation",
     "subtitle": "Specifications and manuals",
-    "lead": "Functional specifications and user manuals for each system: what is included, the sections of each document and how to get it.",
+    "lead": "Functional specifications and operation manuals for every system, by version, ready to download.",
     "open": "View documents",
     "items": [
       {
         "code": "AOS",
         "title": "Airport operations information system",
-        "docs": "Functional specification · Assumptions · Schedule · Dispatching · Simulation · Passenger information",
+        "docs": "Functional specification · Assumptions · Schedule · Dispatching · Simulation · Passenger information · Mobile app",
         "slug": "aos"
       },
       {
@@ -643,7 +651,7 @@
       {
         "code": "ROSA",
         "title": "Airport event registration and handling",
-        "docs": "System description and rollout procedure",
+        "docs": "Functional specification · Operation manual",
         "slug": "rosa"
       }
     ],
@@ -654,9 +662,11 @@
   "documentation": {
     "meta": {
       "indexTitle": "Documentation",
-      "indexDescription": "Documentation for Kod Otkrytiya systems: functional specifications and user manuals for AOS, GIS, Coreon and ROSA, plus procurement documents.",
+      "indexDescription": "Kod Otkrytiya documentation: functional specifications and operation manuals for AOS, GIS, Coreon and ROSA by version, plus procurement documents.",
       "systemTitle": "{code} documentation — {name}",
-      "systemDescription": "{code}: {name}. Document set, functional overview and how to obtain the documents."
+      "systemDescription": "{code}: {name}. Functional specification and operation manuals — download the documents.",
+      "versionTitle": "{code} {version} documentation — {name}",
+      "versionDescription": "{code} {version}: {name}. Functional specification and operation manuals for version {version} — download the documents."
     },
     "breadcrumbs": {
       "label": "Breadcrumbs",
@@ -665,14 +675,14 @@
     },
     "kicker": "Documentation",
     "indexTitle": "Specifications and manuals for our systems",
-    "indexLead": "Functional specifications and user manuals for Kod Otkrytiya systems. The documents are in Russian; we send the current editions on request.",
+    "indexLead": "Functional specifications and operation manuals for Kod Otkrytiya systems, by version. The documents are in Russian and available for download.",
     "stats": {
       "systems": "{count, plural, one {system} other {systems}}",
       "documents": "{count, plural, one {document} other {documents}}",
       "language": "document language",
       "languageValue": "RU",
       "format": "file format",
-      "formatValue": "PDF"
+      "version": "documentation version"
     },
     "systemsKicker": "Systems",
     "systemsTitle": "Choose a system",
@@ -684,7 +694,6 @@
       "overview": "Overview",
       "procurement": "Procurement"
     },
-    "fileFormat": "PDF",
     "fileStatus": "on request",
     "download": "Download",
     "request": "Request",
@@ -701,7 +710,7 @@
       "support": "Operation and support"
     },
     "featuresLead": "A short summary of what the system does. The full picture is in the functional specification.",
-    "requestNote": "Document files are provided on request: leave a request and we will email you the current edition.",
+    "requestNote": "Documents of the current version are available for download. Need another revision or the full set by email? Leave a request.",
     "support": {
       "install": {
         "title": "Installation",
@@ -727,7 +736,7 @@
     "procurement": {
       "kicker": "Procurement",
       "title": "Procurement documents",
-      "lead": "Procurement procedures of Kod Otkrytiya LLC. The documents are being prepared for publication on the website; until then we send them on request."
+      "lead": "Procurement regulations and the 2026 procurement plan of Kod Otkrytiya LLC."
     },
     "help": {
       "title": "Can’t find the document you need?",
@@ -735,6 +744,104 @@
       "cta": "Leave a request"
     },
     "requestSetMessage": "Please send me the full {code} documentation set: {name}.",
-    "requestDocMessage": "Please send me the document “{title}”."
+    "requestDocMessage": "Please send me the document “{title}”.",
+    "version": {
+      "label": "Documentation versions",
+      "current": "Version {version}",
+      "latest": "current",
+      "crumb": "Version {version}"
+    },
+    "downloadAria": "Download “{title}”, {format}",
+    "parkingCard": {
+      "code": "Coparking",
+      "name": "Smart parking system",
+      "open": "Product page"
+    }
+  },
+  "parking": {
+    "meta": {
+      "title": "Coparking – smart parking system",
+      "description": "Coparking is software for automated monitoring of parking space occupancy, overall load calculation and detection of parking violations and emergencies using computer vision."
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "home": "Home",
+      "current": "Coparking"
+    },
+    "kicker": "Product",
+    "title": "Coparking – smart parking system",
+    "lead": "Coparking is software for automated monitoring of parking space occupancy, overall load calculation and detection of parking violations and emergencies using computer vision.",
+    "cameraAlt": "Coparking camera above the parking lot detecting occupied and free spaces",
+    "showOnMap": "Show on the map",
+    "user": {
+      "title": "Better experience for drivers",
+      "text": "Coparking makes using a parking lot intuitive and efficient. Key features live in one digital space, so drivers get the information they need quickly and react to changes right away:",
+      "imageAlt": "Coparking features for parking users",
+      "items": [
+        {
+          "title": "Free space monitoring",
+          "text": "real-time information on occupied and free spaces."
+        },
+        {
+          "title": "Car finder",
+          "text": "find your car by its plate number, with its location on the map and a route to it."
+        },
+        {
+          "title": "Violation alerts",
+          "text": "automatic notifications about blocked exits, cars taking several spaces and other incidents."
+        },
+        {
+          "title": "Fines and parking payment",
+          "text": "the camera detects a violation and links it to the plate and parking ticket; the fine is added to the receipt when the driver pays for parking."
+        }
+      ]
+    },
+    "admin": {
+      "title": "Features for administrators",
+      "text": "Coparking helps parking owners run the business more efficiently, cutting costs and raising revenue. The system automates occupancy control, simplifies handling violations and makes administration transparent:",
+      "imageAlt": "Coparking features for parking administrators",
+      "items": [
+        {
+          "title": "Occupancy control",
+          "text": "see space occupancy in a convenient interface."
+        },
+        {
+          "title": "Violations",
+          "text": "automatic detection, incident logging and exit blocking for violators."
+        },
+        {
+          "title": "Analytics and reports",
+          "text": "load statistics and export to Excel."
+        },
+        {
+          "title": "Video surveillance",
+          "text": "access to camera recordings for the last 30 days."
+        },
+        {
+          "title": "Fines",
+          "text": "fines are automatically added to the parking payment."
+        }
+      ],
+      "summary": "Real-time data and detailed analytics help optimise occupancy, improve customer service and respond to incidents faster. It is not just a handy tool but a competitive advantage that makes parking smarter, safer and more profitable."
+    },
+    "price": {
+      "title": "Price per parking space",
+      "text": "The price is calculated individually. Contact us by phone or email for a consultation.",
+      "install": "The software is installed by our specialists. No installation is required on the customer side."
+    },
+    "documents": {
+      "title": "Documentation",
+      "lead": "Coparking operation manual and functional specification."
+    },
+    "request": {
+      "title": "Leave a request",
+      "text": "Leave a request and we will find a solution for your parking lot!",
+      "cta": "Leave a request",
+      "message": "I would like to receive the Coparking presentation."
+    },
+    "docs": {
+      "parking-manual": "Coparking operation manual",
+      "parking-spec": "Coparking functional specification"
+    }
   }
 }

@@ -17,6 +17,16 @@ const serverConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  // Файлы документации (storage/documents) не в public/ — в standalone-сборку их кладём явно
+  outputFileTracingIncludes: {
+    '/download/[...path]': ['./storage/documents/**/*'],
+  },
+  // Страницы прежнего сайта, которых больше нет, — постоянная переадресация (301).
+  // Проверяются до proxy.ts, поэтому работают и для закрытого паролем сайта.
+  // Префикс /ru снимает proxy.ts: здесь правило срабатывало бы и на внутренний rewrite next-intl
+  async redirects() {
+    return [{ source: '/about', destination: '/#about', statusCode: 301 }];
+  },
   async headers() {
     return [
       {

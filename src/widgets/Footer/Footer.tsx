@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Container } from '@/src/shared/ui/Container';
 import { AnchorLink } from '@/src/shared/ui/AnchorLink';
 import { openCookieSettings } from '@/src/shared/ui/CookieConsent';
-import { CONTACTS, DOCS_PATH, OPERATOR, operatorIds } from '@/src/shared/config';
+import { CONTACTS, DOCS_PATH, OPERATOR, PARKING_PATH, operatorIds } from '@/src/shared/config';
 import cls from './Footer.module.scss';
 
 /**
@@ -22,6 +22,8 @@ export function Footer() {
     { label: t('links.about'), href: '/#about' },
     { label: tNav('products'), href: '/#journey' },
     { label: t('links.documents'), href: DOCS_PATH },
+    { label: t('links.parking'), href: PARKING_PATH },
+    { label: t('links.procurement'), href: `${DOCS_PATH}#procurement` },
     { label: t('links.faq'), href: '/#faq' },
     { label: tNav('contact'), href: '/#contact' },
   ];

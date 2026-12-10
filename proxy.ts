@@ -1,12 +1,18 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { routing } from './i18n/routing';
+import { LEGACY_EN_PATH, routing } from './i18n/routing';
 import { SITE_GATE_COOKIE, siteGateToken } from '@/src/shared/config/siteGate';
 
 const intlMiddleware = createMiddleware(routing);
 
-// Страницы, которым нужен выбор языка (прежний matcher next-intl)
-const INTL_PATH = /^\/(?!api|trpc|_next|_vercel|.*\..*).*/;
+// Страницы, которым нужен выбор языка (прежний matcher next-intl); /download — файлы документации
+const INTL_PATH = /^\/(?!api|download|trpc|_next|_vercel|.*\..*).*/;
+// Версии документации — страницы с точкой в адресе (/documents/aos/0.2), а не файлы
+const DOCS_VERSION_PATH = /^\/(?:[a-z]{2}\/)?documents\/[a-z]+\/\d+(?:\.\d+)+$/;
+// Заголовок, которым next-intl помечает внутренний rewrite на страницу локали
+const INTL_LOCALE_HEADER = 'x-next-intl-locale';
+// Адреса с префиксом русской локали: /ru/documents → /documents (301)
+const DEFAULT_LOCALE_PREFIX = new RegExp(`^/${routing.defaultLocale}(?=/|$)`);
 
 const GATE_TEXT = {
   ru: {
@@ -99,7 +105,29 @@ export default async function proxy(request: NextRequest) {
     return gatePage(request);
   }
 
-  return INTL_PATH.test(pathname) ? intlMiddleware(request) : NextResponse.next();
+  // Next вызывает proxy повторно и для внутреннего rewrite next-intl (/documents → /ru/documents):
+  // такой запрос уже помечен локалью — пропускаем, иначе /ru/… снова переадресуется на /documents
+  if (request.headers.has(INTL_LOCALE_HEADER)) return NextResponse.next();
+
+  // Английская версия — пока прежний статический лендинг cd-it.ru/en (public/en/index.html).
+  // Его ресурсы подключены относительными путями (en/css/…), поэтому адрес — без слэша на конце
+  if (pathname === LEGACY_EN_PATH) {
+    return NextResponse.rewrite(new URL(`${LEGACY_EN_PATH}/index.html`, request.url));
+  }
+  // Страниц новой английской версии пока нет: /en/… (кроме файлов лендинга) ведёт на лендинг
+  if (pathname.startsWith(`${LEGACY_EN_PATH}/`) && !pathname.includes('.')) {
+    return NextResponse.redirect(new URL(LEGACY_EN_PATH, request.url), 301);
+  }
+
+  if (!INTL_PATH.test(pathname) && !DOCS_VERSION_PATH.test(pathname)) return NextResponse.next();
+
+  const response = intlMiddleware(request);
+  // /ru/… next-intl сам переадресует на адрес без префикса, но временно (307) — делаем постоянной.
+  const location = response.headers.get('location');
+  if (location && DEFAULT_LOCALE_PREFIX.test(pathname) && response.status >= 300 && response.status < 400) {
+    return NextResponse.redirect(new URL(location, request.url), 301);
+  }
+  return response;
 }
 
 // Закрыто всё, кроме ассетов сборки, приёма пароля и иконки для страницы входа.
